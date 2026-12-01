@@ -780,6 +780,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .bstamps { gap: 22px 8px; padding: 26px 18px; }
 .bstamps .bitem { gap: 8px; }
 .bstamps .bsmall { line-height: 1.4; }
+.bstamps .bsmall.bal { text-wrap: balance; }
+.bprog { font: 500 calc(11px * var(--fs, 1)) var(--mono); color: var(--accent); margin-top: -4px; }
 .bstamp {
   width: 70px; height: 70px; box-sizing: border-box; border-radius: 50%; border: 1.5px dashed var(--track); color: var(--track);
   display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl;
@@ -802,7 +804,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   font: 700 calc(32px * var(--fsl, 1)) "Noto Serif TC", serif; letter-spacing: .08em; margin: 6px 0;
 }
 .aw-stamp.square { border-radius: 28px; }
-.aw-title { font-size: calc(24px * var(--fs, 1)); font-weight: 500; }
+.aw-title { font-size: calc(24px * var(--fs, 1)); font-weight: 500; text-wrap: balance; }
 .aw-sub { font-size: calc(15px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
 .aw-ok { align-self: stretch; min-height: 50px; margin-top: 8px; border: none; border-radius: 16px; background: var(--accent); color: #fff; font-size: calc(16px * var(--fs, 1)); font-weight: 500; cursor: pointer; }
 .btabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
@@ -1145,6 +1147,30 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .rc-rec-what { font-size: calc(13px * var(--fs, 1)); color: var(--muted-2); white-space: nowrap; }
 .rc-rec-note { margin-top: 3px; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
 .rc-err { margin: 18px 4px 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--ink); }
+.rc-what .rc-wide { grid-column: 1 / -1; }
+.rc-foot { text-wrap: pretty; }
+.rc-nomusic { margin: -12px 4px 0; line-height: 1.6; }
+/* 朗誦・百字明咒：跟著錄音，他唱完一遍算一遍。畫面中間是第幾遍、21 個小點、咒文；字的大小跟著螢幕高度縮一點，矮的手機也放得下 9 行 */
+.bz-box { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 10px 0 14px; }
+.bz-count { flex: none; display: flex; align-items: baseline; gap: 8px; }
+.bz-unit { font-size: calc(17px * var(--fs, 1)); color: var(--ink-2); }
+.bz-num { font: 300 calc(clamp(36px, 7vh, 52px) * var(--fsl, 1))/1 var(--mono); color: var(--ink); }
+.bz-sub { flex: none; margin-top: 6px; font-size: calc(13px * var(--fs, 1)); line-height: 20px; color: var(--muted); text-align: center; }
+.bz-dots { flex: none; display: flex; align-items: center; margin-top: 12px; }
+.bz-dots span { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--track); margin-right: 4px; }
+.bz-dots span:nth-child(7n) { margin-right: 12px; }
+.bz-dots span:last-child { margin-right: 0; }
+.bz-dots span.on { background: var(--accent); border-color: var(--accent); }
+.bz-dots span.cur { border: 2.5px solid var(--accent); }
+.bz-text {
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px 8px;
+  border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-align: center;
+  font-size: calc(clamp(13.5px, 2.7vh, 16px) * var(--fs, 1)); line-height: 1.7; letter-spacing: .04em; word-break: keep-all; word-spacing: .5em; color: var(--ink);
+}
+.bz-text span { display: block; }
+.bz-streak { padding: 8px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); font-size: calc(14px * var(--fs, 1)); color: var(--ink-2); }
+/* 矮的手機：唸百字明咒時「暫停」「停止」並排，9 行咒文才能一次看完 */
+@media (max-height: 700px) { .rb-actions.bz { grid-template-columns: 1fr 1fr; } }
 .rc-run .run-inner { position: relative; }
 .rc-box { flex: 1; min-height: 140px; position: relative; margin: 12px 0 8px; }
 .rc-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
