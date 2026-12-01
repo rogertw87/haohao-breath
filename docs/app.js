@@ -85,7 +85,7 @@ function save() {
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
 function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 const todayLog = () => (state.log && state.log.date === today() ? state.log.items : {});
-function logDone(id, sec) {
+function logDone(id, sec, o) {
   const items = { ...todayLog() }, c = items[id] || { n: 0, sec: 0 };
   items[id] = { n: c.n + 1, sec: c.sec + sec };
   // 勳章：記下練習的日子、次數、時間，看有沒有拿到新的勳章
@@ -95,6 +95,7 @@ function logDone(id, sec) {
   if (h >= 4 && h < 7) b.early = true;
   if (h >= 22 || h < 4) b.late = true;
   b.best = Math.max(b.best, streak(b.days));
+  if (o && o.bz) { b.bz = { ...b.bz, [dt]: 1 }; b.bzBest = Math.max(b.bzBest, streak(b.bz)); }   // 今天唸滿 21 遍百字明咒
   const neu = earned(b).filter(k => !prev.includes(k));
   b.got = { ...b.got }; neu.forEach(k => { b.got[k] = dt; });
   state.log = { date: dt, items };
@@ -105,6 +106,7 @@ function logDone(id, sec) {
 
 // ---------- 勳章：銀河（練習天數）+ 印章 ----------
 const cnt = (id, k) => b => (b.n[id] || 0) >= k;
+const BZ_N = 21, BZ_DAYS = 30;   // 百字明咒：一次 21 遍；連續 30 天有一顆印章
 const STAMPS = [
   ['first', '初息', '第一次完成練習', b => b.total >= 1], ['box', '方塊', '方塊呼吸 10 次', cnt('box', 10)],
   ['478', '四七八', '吸／吐後閉氣 10 次', cnt('478', 10)], ['belly', '諧振', '諧振式呼吸 10 次', cnt('belly', 10)],
@@ -115,6 +117,8 @@ const STAMPS = [
   ['m100', '百分', '累積 100 分鐘', b => b.sec >= 6000], ['m300', '三百分', '累積 300 分鐘', b => b.sec >= 18000],
   ['m500', '五百分', '累積 500 分鐘', b => b.sec >= 30000], ['m700', '七百分', '累積 700 分鐘', b => b.sec >= 42000],
   ['m1000', '千分', '累積 1000 分鐘', b => b.sec >= 60000],
+  // 百字明：bzBest＝百字明咒最長連續幾天，達到過 30 天就一直留著。字裡是不斷行的空白，換行只會換在逗號後面
+  ['bz30', '百字明', '百字明咒\u00a021\u00a0遍，連續\u00a030\u00a0天', b => (b.bzBest || 0) >= BZ_DAYS],
 ];
 const ST_ROT = [-6, 4, -3, 7, -5, 3, -4, 6, -5, -7, 2, -2, 5, -5, 6, -3];
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -124,7 +128,7 @@ const awards = []; // 這次練完新拿到、還沒「收下」的勳章
 function bdg() {
   const b = state.bdg || {}, days = { ...(b.days || {}) }, l = state.log;
   if (l && l.items && Object.keys(l.items).length) days[l.date] = 1; // 舊的「今日紀錄」也算
-  return { days, n: b.n || {}, total: b.total || 0, sec: b.sec || 0, hold: b.hold || 0, early: !!b.early, late: !!b.late, best: b.best || 0, got: b.got || {} };
+  return { days, n: b.n || {}, total: b.total || 0, sec: b.sec || 0, hold: b.hold || 0, early: !!b.early, late: !!b.late, best: b.best || 0, got: b.got || {}, bz: b.bz || {}, bzBest: b.bzBest || 0 };
 }
 const earned = b => STAMPS.filter(x => x[3](b)).map(x => x[0]);
 // 連續天數：只算有練的日子；每週（一到日）可休息 1 天不中斷；今天還沒練不算中斷
@@ -328,7 +332,7 @@ function renderBadges() {
   // 印章
   $('bStamps').innerHTML = '';
   let n = 0;
-  STAMPS.forEach(([, name, rule, test], i) => {
+  STAMPS.forEach(([k, name, rule, test], i) => {
     const on = test(B); if (on) n++;
     const el = document.createElement('div');
     el.className = 'bitem';
@@ -336,6 +340,10 @@ function renderBadges() {
     el.firstChild.textContent = name;
     if (on) el.firstChild.style.transform = 'rotate(' + ST_ROT[i] + 'deg)';
     el.lastChild.textContent = rule;
+    if (k === 'bz30') {   // 還沒拿到之前，下面寫目前連續幾天
+      el.lastChild.classList.add('bal');
+      if (!on) { const p = document.createElement('span'); p.className = 'bprog'; p.textContent = Math.min(BZ_DAYS, streak(B.bz)) + ' / ' + BZ_DAYS + ' 天'; el.appendChild(p); }
+    }
     $('bStamps').appendChild(el);
   });
   $('bGalMeta').textContent = nd + ' 天';
@@ -1899,7 +1907,7 @@ function bpAction(a) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && bp) lockWake(); });
 
-// ---------- 朗誦：唸「唵阿吽」或「唵阿」，跟著錄音唸（畫面中間一個大字） ----------
+// ---------- 朗誦：唸「唵阿吽」、「唵阿」（畫面中間一個大字）或「百字明咒」（畫面中間是第幾遍和咒文），跟著錄音唸 ----------
 // 兩段錄音是瓊文、煜琪和心靈錄的，原檔只剪掉頭尾、開頭唸誦前的小雜音換成無聲，沒有重新壓縮。下面是照聲音分析出來的每個字起訖秒數
 // 3＝「唵阿吽」：吸一口氣，唵、阿接著唸，停一下再短短一聲吽，共 15 遍。每一口氣記：唵開始、阿開始、吽開始、吽結束
 // 2＝「唵阿」：一口氣唸一個字，唵、阿輪流，共 22 個字（11 遍）。每個字記：開始、結束
@@ -1912,6 +1920,18 @@ const RC_INFO = {
   3: { name: '唵阿吽', desc: '吸一口氣，唸「唵」接著唸「阿」，停一下再短短一聲「吽」；再吸氣，唸下一遍。', len: '5 分 14 秒', lenNote: '一遍一口氣，15 到 20 秒，中間吸氣 3 到 4 秒', what: '唵 → 阿 → 吽', whatNote: '唵 5 到 8 秒、阿 7 到 10 秒，吽很短，共 15 遍' },
   2: { name: '唵阿', desc: '吸一口氣，把一個字唸得又長又穩；再吸氣，唸下一個字。', len: '6 分 28 秒', lenNote: '一個字 10 到 15 秒，中間換氣 3 到 5 秒', what: '唵、阿輪流', whatNote: '一口氣唸一個字，共 22 個字（11 遍）' },
 };
+// 百字明咒：朋友 Andrew魯啦啦唱頌的錄音（和背景音樂裡的「百字明咒」是同一個檔）。錄音裡一共 13 遍，end＝每一遍唱完的秒數（從波形量出來的）
+// 一次 21 遍：整段放完，再從頭接 8 遍。text＝畫面上的咒文（字和空白都照原樣，只分成 9 行）
+const RC_BZ = {
+  src: 'audio/andrew.mp3', dur: 340.79, end: [28.24, 55.38, 81.83, 106.63, 133.45, 158.91, 183.19, 209.31, 235.68, 260.6, 288.69, 314.62, 340.21],
+  text: ['嗡 邊雜薩埵薩瑪雅 瑪努巴拉雅', '邊雜薩埵喋諾巴 地札則卓美巴哇', '蘇埵卡唷美巴哇 蘇波卡唷美巴哇', '阿努惹多美巴哇', '薩哇悉地美札雅剎 薩哇嘎瑪速札美', '積當希哩呀 咕嚕吽', '哈哈哈哈 後', '巴嘎溫 薩哇達他嘎達 邊雜瑪美穆雜', '邊雜巴哇 瑪哈薩瑪雅 薩埵 阿'],
+  name: '百字明咒', desc: '跟著 Andrew魯啦啦的唱頌，一起唸百字明咒。他唱完一遍就算一遍，一次 ' + BZ_N + ' 遍，不用自己數。', len: '9 分 10 秒', lenNote: '一遍大約 25 秒。他唱完一遍，畫面上就算一遍', what: BZ_N + ' 遍', whatNote: 'Andrew魯啦啦唱頌。錄音裡是 13 遍，放完會從頭接下去，到第 ' + BZ_N + ' 遍結束',
+};
+// 第 k 遍（1～21）唱完的時間；放到第 el 秒時已經唱完幾遍
+const bzEnd = k => (k <= 0 ? 0 : k <= RC_BZ.end.length ? RC_BZ.end[k - 1] : RC_BZ.dur + RC_BZ.end[k - 1 - RC_BZ.end.length]);
+RC_BZ.T = bzEnd(BZ_N);
+const bzCnt = el => { let k = 0; while (k < BZ_N && bzEnd(k + 1) <= el + 1e-6) k++; return k; };
+const rcBz = () => state.rcWhat === 'bz';
 const RC_TAU = 2 * Math.PI, RC_SERIF = '"Noto Serif TC","Songti TC","PMingLiU",serif';
 const rcE = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const rcA = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
@@ -2001,14 +2021,21 @@ function rcOpen() {
   screens.rcSetup.scrollTop = 0;
 }
 function rcRenderSetup() {
-  const n = rcN(), I = RC_INFO[n];
+  const bz = rcBz(), n = rcN(), I = bz ? RC_BZ : RC_INFO[n];
   $('rcDesc').textContent = I.desc;
-  rbOpts($('rcWhatOpts'), [['3', '唵阿吽'], ['2', '唵阿']], v => String(n) === v, v => { state.rcWhat = v; save(); $('rcErr').hidden = true; rcRenderSetup(); });
+  rbOpts($('rcWhatOpts'), [['3', '唵阿吽'], ['2', '唵阿'], ['bz', '百字明咒']], v => (bz ? 'bz' : String(n)) === v, v => { state.rcWhat = v; save(); $('rcErr').hidden = true; rcRenderSetup(); });
+  $('rcWhatOpts').lastChild.classList.add('rc-wide');   // 「百字明咒」自己佔一整列
+  // 錄音卡片下面的說明：百字明咒寫印章的規則和現在連續幾天
+  const B = bz ? bdg() : null, bzN = B ? streak(B.bz) : 0;
+  $('rcRecFoot').textContent = !bz ? '畫面會跟著錄音裡的聲音走，一起唸就好。'
+    : (B.bzBest >= BZ_DAYS ? '「百字明」印章已經拿到了。' : '每天 ' + BZ_N + ' 遍，連續 ' + BZ_DAYS + ' 天，印章冊會多一顆「百字明」。每週可以休息 1 天不中斷。') + (bzN > 0 ? '現在連續 ' + bzN + ' 天。' : '');
+  // 唸百字明咒的時候不放背景音樂：那一區收起來（原本選的還留著，換回唵阿吽就回來）
+  $('rcNoMusic').hidden = !bz; $('rcMusicTitle').hidden = bz; $('rcMusic').hidden = bz;
   $('rcRecLen').textContent = I.len; $('rcRecLenNote').textContent = I.lenNote; $('rcRecWhat').textContent = I.what; $('rcRecWhatNote').textContent = I.whatNote;
   $('rcStartT').textContent = I.len;
   // 背景音樂：和其他練習共用同一個設定
   musicGrid($('rcMusic'), state.music, k => { state.music = k; save(); rcRenderSetup(); });
-  $('rcMineBox').hidden = !mine.length;
+  $('rcMineBox').hidden = bz || !mine.length;
   $('rcMineRows').innerHTML = '';
   mine.forEach(mm => {
     const row = document.createElement('div');
@@ -2018,18 +2045,19 @@ function rcRenderSetup() {
     row.lastChild.addEventListener('click', () => delMine(mm));
     $('rcMineRows').appendChild(row);
   });
-  $('rcMusicHint').hidden = state.music === 'none';
+  $('rcMusicHint').hidden = bz || state.music === 'none';
 }
 function rcText(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 function rcPausedUi(on) { $('rcPauseBtn').hidden = on; $('rcResumeBtn').hidden = !on; }
 function rcKill() {
   cancelAnimationFrame(rcRaf);
-  if (rc && rc.au) { const au = rc.au; au.onpause = au.onended = au.onerror = null; try { au.pause(); } catch (e) {} }
+  if (rc && rc.au) { const au = rc.au; au.onpause = au.onended = au.onerror = au.ontimeupdate = null; try { au.pause(); } catch (e) {} }
   rc = null;
 }
 function rcStart() {
   clearAll(); stopMusic(true); stopPreview(); rcKill();
   ctx(); keepAlive.play().catch(() => {}); lockWake();
+  if (rcBz()) { rcBzStart(); return; }   // 唸百字明咒的時候不放背景音樂，只聽唱頌
   if (state.music !== 'none') playMusic(state.music);   // 背景音樂：和其他練習一樣，開始時播放
   const n = rcN(), S = rcSegs(n), au = new Audio(RC_REC[n].src);
   au.preload = 'auto'; au.setAttribute('playsinline', '');
@@ -2039,7 +2067,7 @@ function rcStart() {
   // 錄音被系統停掉（來電、拔耳機）：練習一起暫停
   au.onpause = () => { if (rc === b && !au.ended && b.pAt == null) rcPause(); };
   const p = au.play(); if (p && p.catch) p.catch(e => { if (rc === b && e && e.name !== 'AbortError') rcFail(); });
-  rcPausedUi(false);
+  rcPausedUi(false); rcBzUi(false);
   rcText('rcName', '朗誦・' + RC_INFO[n].name + '・跟著錄音');
   rcText('rcLeft', fmt(S.T)); rcText('rcLabel', '吸氣'); rcText('rcHint', '接著唸「唵」'); rcText('rcCnt', ''); rcText('rcRep', '第 1 遍・共 ' + S.sets + ' 遍');
   $('rcProgress').style.transition = 'none'; $('rcProgress').style.width = '0%'; void $('rcProgress').offsetWidth; $('rcProgress').style.transition = '';
@@ -2047,9 +2075,41 @@ function rcStart() {
   const tick = () => { rcTick(); rcRaf = requestAnimationFrame(tick); };
   rcRaf = requestAnimationFrame(tick);
 }
+// 百字明咒的畫面和唵阿吽的畫面二選一；矮的手機上唸百字明咒時「暫停」「停止」並排
+function rcBzUi(on) { $('bzBox').hidden = !on; $('rcBox').hidden = on; $('rcTextBox').hidden = on; $('rcActions').classList.toggle('bz', on); }
+function rcBzShow(k) { rcText('bzNum', String(k + 1)); [...$('bzDots').children].forEach((e, i) => { const c = i < k ? 'on' : i === k ? 'cur' : ''; if (e.className !== c) e.className = c; }); }
+// 百字明咒：跟著錄音，他唱完一遍算一遍，第 21 遍唱完就結束。錄音只有 13 遍，放完從頭接下去（loop＝已經放完幾輪）
+function rcBzStart() {
+  const au = new Audio(RC_BZ.src);
+  au.preload = 'auto'; au.setAttribute('playsinline', '');
+  const b = rc = { bz: true, S: { T: RC_BZ.T }, au, pAt: null, left: -1, br: null, loop: 0, k: 0 };
+  au.onended = () => { if (rc !== b) return; if (b.loop >= 1) { rcFinish(); return; } b.loop++; try { au.currentTime = 0; } catch (e) {} const p = au.play(); if (p && p.catch) p.catch(() => {}); };
+  au.onerror = () => { if (rc === b) rcFail(); };
+  au.onpause = () => { if (rc === b && !au.ended && b.pAt == null) rcPause(); };   // 錄音被系統停掉（來電、拔耳機）：練習一起暫停
+  au.ontimeupdate = () => { if (rc === b) rcBzTick(); };   // 螢幕關掉、切到別的分頁時，照樣數得到第 21 遍
+  const p = au.play(); if (p && p.catch) p.catch(e => { if (rc === b && e && e.name !== 'AbortError') rcFail(); });
+  rcPausedUi(false); rcBzUi(true);
+  rcText('rcName', '朗誦・' + RC_BZ.name); rcText('rcLeft', fmt(Math.round(RC_BZ.T))); rcText('bzSub', '共 ' + BZ_N + ' 遍');
+  $('bzDots').innerHTML = ''; for (let i = 0; i < BZ_N; i++) $('bzDots').appendChild(document.createElement('span'));
+  $('bzText').innerHTML = ''; RC_BZ.text.forEach(t => { const s = document.createElement('span'); s.textContent = t; $('bzText').appendChild(s); });
+  $('bzText').scrollTop = 0; rcBzShow(0);
+  $('rcProgress').style.transition = 'none'; $('rcProgress').style.width = '0%'; void $('rcProgress').offsetWidth; $('rcProgress').style.transition = '';
+  show('rcRun');
+  const tick = () => { rcTick(); rcRaf = requestAnimationFrame(tick); };
+  rcRaf = requestAnimationFrame(tick);
+}
+function rcBzTick() {
+  const b = rc; if (!b || !b.bz) return;
+  const el = b.loop * RC_BZ.dur + (b.au.currentTime || 0), k = bzCnt(el);
+  if (k >= BZ_N) { rcFinish(); return; }
+  if (k !== b.k) { b.k = k; rcBzShow(k); }
+  const left = Math.max(0, Math.ceil(RC_BZ.T - el));
+  if (left !== b.left) { b.left = left; rcText('rcLeft', fmt(left)); $('rcProgress').style.width = Math.min(100, el / RC_BZ.T * 100) + '%'; }
+}
 function rcTick() {
   const b = rc; if (!b) return;
   if (syncPaused && b.pAt == null) rcPause();   // 聲音被系統停掉：整個練習一起暫停
+  if (b.bz) { rcBzTick(); return; }
   const el = b.au.currentTime || 0, c = rcAt(b.S, el);
   if (b.pAt == null) {
     if (c.i !== b.i) {   // 會跟著呼吸動的主題背景：吸氣算吸，唸字算吐（同一口氣唸好幾個字時算一整口氣）
@@ -2079,26 +2139,31 @@ function rcPause() {
   const b = rc; if (!b || b.pAt != null) return;
   b.pAt = performance.now(); try { b.au.pause(); } catch (e) {}
   rcPausedUi(true); rcText('rcLabel', '已暫停'); rcText('rcHint', '按「繼續」接著練習'); rcText('rcCnt', '');
+  if (b.bz) rcText('bzSub', '已暫停・按「繼續」接著練習');
 }
 function rcResume() {
   const b = rc; if (!b || b.pAt == null) return;
   if (syncPaused) resumeAllAudio(); else { ctx(); keepAlive.play().catch(() => {}); }
   if (b.br) b.br.t0 += performance.now() - b.pAt;
   b.pAt = null; b.i = -1; rcPausedUi(false);
+  if (b.bz) rcText('bzSub', '共 ' + BZ_N + ' 遍');
   const p = b.au.play(); if (p && p.catch) p.catch(() => {});
 }
 function rcEnd() { rcKill(); releaseWake(); stopMusic(); keepAlive.pause(); }
 // 錄音播完：響一聲鐘，記進今天的練習；中途停止不記錄
 function rcFinish() {
-  const b = rc, sec = Math.round(b.S.T), name = RC_INFO[b.n].name;
+  const b = rc, bz = !!b.bz, sec = Math.round(b.S.T), name = bz ? RC_BZ.name + ' ' + BZ_N + ' 遍' : RC_INFO[b.n].name;
   rcEnd();
   if (!syncPaused) { ctx(); [[1, .14, 2.6], [2.76, .04, 1.5], [5.4, .015, .8]].forEach(([m, v, d]) => {
     const now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
     o.frequency.value = 523.25 * m; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + .01); g.gain.exponentialRampToValueAtTime(.0001, now + d);
     o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + d + .05);
   }); }
-  logDone('recite', sec);
+  logDone('recite', sec, bz ? { bz: true } : null);
   $('rcDoneText').textContent = rcDur(sec) + '・' + name;
+  // 唸完百字明咒：多一行「連續第幾天」
+  $('bzStreak').hidden = !bz;
+  if (bz) { const B = bdg(), N = streak(B.bz), got = B.bzBest >= BZ_DAYS; $('bzStreak').textContent = got && N === BZ_DAYS ? '連續 ' + BZ_DAYS + ' 天，印章蓋好了' : got || N >= BZ_DAYS ? '連續第 ' + N + ' 天' : '連續第 ' + N + ' 天・再 ' + (BZ_DAYS - N) + ' 天蓋印章'; }
   show('rcDone');
   showAward();
 }
@@ -4271,16 +4336,17 @@ function myRec(others) {
     log = { date: l.date, items };
   }
   // 天數、最長閉氣、早晚、印章日期：合併時取聯集或最大，重複算也不會多
-  return { b: { days: b.days, n, total: Math.max(0, total), sec: Math.max(0, r1(sec)), hold: b.hold, early: b.early, late: b.late, best: b.best, got: b.got }, log };
+  return { b: { days: b.days, n, total: Math.max(0, total), sec: Math.max(0, r1(sec)), hold: b.hold, early: b.early, late: b.late, best: b.best, got: b.got, bz: b.bz, bzBest: b.bzBest }, log };
 }
 function combine(parts) {
-  const t = today(), b = { days: {}, n: {}, total: 0, sec: 0, hold: 0, early: false, late: false, best: 0, got: {} }, items = {};
+  const t = today(), b = { days: {}, n: {}, total: 0, sec: 0, hold: 0, early: false, late: false, best: 0, got: {}, bz: {}, bzBest: 0 }, items = {};
   parts.forEach(p => {
     const x = p.b || {};
     Object.assign(b.days, x.days || {});
     Object.keys(x.n || {}).forEach(k => { b.n[k] = (b.n[k] || 0) + x.n[k]; });
     b.total += x.total || 0; b.sec += x.sec || 0;
     b.hold = Math.max(b.hold, x.hold || 0); b.early = b.early || !!x.early; b.late = b.late || !!x.late; b.best = Math.max(b.best, x.best || 0);
+    Object.assign(b.bz, x.bz || {}); b.bzBest = Math.max(b.bzBest, x.bzBest || 0);
     Object.keys(x.got || {}).forEach(k => { if (!b.got[k] || x.got[k] < b.got[k]) b.got[k] = x.got[k]; });
     if (p.log && p.log.date === t) Object.keys(p.log.items || {}).forEach(k => {
       const c = items[k] || { n: 0, sec: 0 }, y = p.log.items[k];
@@ -4289,6 +4355,7 @@ function combine(parts) {
   });
   b.sec = r1(b.sec);
   b.best = Math.max(b.best, streak(b.days));
+  b.bzBest = Math.max(b.bzBest, streak(b.bz));
   earned(b).forEach(k => { if (!b.got[k]) b.got[k] = t; });   // 合起來才達到的印章（例如兩台加起來滿 100 分鐘）
   return { bdg: b, log: Object.keys(items).length ? { date: t, items } : null };
 }
