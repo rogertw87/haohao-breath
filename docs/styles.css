@@ -1147,7 +1147,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .rc-rec-what { font-size: calc(13px * var(--fs, 1)); color: var(--muted-2); white-space: nowrap; }
 .rc-rec-note { margin-top: 3px; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
 .rc-err { margin: 18px 4px 0; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--ink); }
-.rc-what .rc-wide { grid-column: 1 / -1; }
 .rc-foot { text-wrap: pretty; }
 .rc-nomusic { margin: -12px 4px 0; line-height: 1.6; }
 /* 朗誦・百字明咒：跟著錄音，他唱完一遍算一遍。畫面中間是第幾遍、21 個小點、咒文；字的大小跟著螢幕高度縮一點，矮的手機也放得下 9 行 */
@@ -1168,6 +1167,14 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   font-size: calc(clamp(13.5px, 2.7vh, 16px) * var(--fs, 1)); line-height: 1.7; letter-spacing: .04em; word-break: keep-all; word-spacing: .5em; color: var(--ink);
 }
 .bz-text span { display: block; }
+/* 大悲咒：咒文一段一段、左右對齊（百字明咒是一句一行、置中）；只有 7 個小點時分開一點 */
+.bz-text.para { text-align: justify; word-break: normal; word-spacing: normal; }
+.bz-text.para span + span { margin-top: .6em; }
+.bz-dots.few span { margin-right: 8px; }
+.bz-dots.few span:last-child { margin-right: 0; }
+/* 「唸什麼」四顆按鈕兩列：字大的時候「百字明咒」也要放得下 */
+.rc-what .music-opt { padding: 0 4px; }
+@media (max-width: 359px) { .rc-what .music-opt { letter-spacing: .12em; text-indent: .12em; } }
 .bz-streak { padding: 8px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); font-size: calc(14px * var(--fs, 1)); color: var(--ink-2); }
 /* 矮的手機：唸百字明咒時「暫停」「停止」並排，9 行咒文才能一次看完 */
 @media (max-height: 700px) { .rb-actions.bz { grid-template-columns: 1fr 1fr; } }
