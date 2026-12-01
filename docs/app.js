@@ -3811,9 +3811,10 @@ const OIL_FX={lay:true,
 const CD_GEO={W:688,H:944,fx:345,fy:250,bx:345,by:490};
 // 哪些練習把火焰放在動畫中間；k＝火焰相對大小，dy＝往下挪多少，fd＝燭身從火焰中心往下多少開始暗、到多少暗完（波形下面有一行小字，要早一點暗）
 // 冰人呼吸（圓圈中間有數字）、重生呼吸（水滴會經過中間）、白骨觀、朗誦、聆聽：中間有自己的東西，蠟燭留在右邊
-const CD_FLAME={box:{},'478':{fd:[40,104]},belly:{fd:[40,104]},nostril:{},res:{}};
+const CD_FLAME={box:{},'478':{fd:[32,82]},belly:{fd:[32,82]},nostril:{},res:{}};
+const CD_RUN=1.4;   // 練習時蠟燭的大小：1＝火焰大約佔方框的七成；1.4＝火焰和方框差不多高，燭身也跟著大
 const cdPlace=(st,W,H)=>{const L=st.lay||{},colW=Math.min(W,480),F=!L.home&&L.vis&&st.run?CD_FLAME[st.ex]:null;
-  if(F){const k=.5*Math.min(1.1,Math.max(.8,Math.min(L.vis.w,L.vis.h)/260))*(F.k||1),px=L.vis.x+L.vis.w/2,py=L.vis.y+L.vis.h/2+(F.dy||0);return {mode:'flame',k,px,py,fd:F.fd||[66,146],x:px-CD_GEO.fx*k,y:py-CD_GEO.fy*k};}
+  if(F){const k=.5*CD_RUN*Math.min(1.1,Math.max(.8,Math.min(L.vis.w,L.vis.h)/260))*(F.k||1),px=L.vis.x+L.vis.w/2,py=L.vis.y+L.vis.h/2+(F.dy||0);return {mode:'flame',k,px,py,fd:F.fd||[66,146],x:px-CD_GEO.fx*k,y:py-CD_GEO.fy*k};}
   const k=.5*colW/360,px=(W-colW)/2+.8*colW,py=Math.max(.694*H,H-.62*colW);return {mode:L.home?'home':st.run?'side':'dim',k,px,py,colW,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};};
 const CD_FX={lay:true,layMs:60,relay:true,init(){},move(){},
   draw(st,g,W,H){const cv=g.canvas;
