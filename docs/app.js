@@ -1991,7 +1991,7 @@ function rcColors() {
     m = /^#([0-9a-f]{6})$/i.exec(v); if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
     m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(v); return m ? [+m[1], +m[2], +m[3]] : null;
   }, get = (v, d) => rgb(cs.getPropertyValue(v)) || rgb(d), bg = get('--screen', '#eef4f5');
-  return rcC = { key, ink: get('--ink', '#15303a'), acc: get('--dot', '#5aaac0'), mut: get('--muted-2', '#5d7f8a'), dark: (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) < 110, sh: key === 'oil' || key === 'vfire' };
+  return rcC = { key, ink: get('--ink', '#15303a'), acc: get('--dot', '#5aaac0'), mut: get('--muted-2', '#5d7f8a'), dark: (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) < 110, sh: key === 'oil' || key === 'vfire' || key === 'candle' };
 }
 let rc = null, rcRaf = 0;
 function rcOpen() {
@@ -2122,7 +2122,7 @@ const LS_MAX = 3, LS_MINS = [10, 20, 30, 45, 60, 0], LS_FADES = [1, 10], LS_DIM_
 // 「接著播」：一段播完接下一段。最多 6 段；每段設播幾次（預設 1 次，最多 30 次）或幾分鐘；安靜只能設幾分鐘
 // 換段：慢慢交疊（前後各 2.5 秒）、直接接上、中間安靜（淡出 2 秒、安靜 10 秒、淡入 2 秒）
 const LQ_MAX = 6, LQ_XF = [['x', '慢慢交疊'], ['cut', '直接接上'], ['gap', '中間安靜']], LQ_HALF = 2.5, LQ_GAP = 10, LQ_GFADE = 2, LQ_NMAX = 30;
-const LQ_DARK = ['dark', 'night', 'fire', 'oil', 'vfire', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko'];   // 深色的主題：「一起播／接著播」選中的那一邊改用重點色
+const LQ_DARK = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko'];   // 深色的主題：「一起播／接著播」選中的那一邊改用重點色
 const lqOnceOk = k => typeof k === 'string' && k !== 'silence' && k !== 'none';   // 有音檔的聲音都可以設「播幾次」；安靜不行
 let ls = null, lsIv = 0, lsWarn = false, lsWarnT = 0;
 // 接著播：加一段／改一段的視窗 { i, k, m, n, d }、清單上展開的那一段、正在拖的那一段、每個聲音播一遍幾秒（-1 是讀不到）
@@ -3012,10 +3012,10 @@ function installAction(a, e) {
 // 已經從桌面圖示打開的話，就不顯示這個選項
 $('installItem').hidden = isStandalone();
 
-// ---------- 主題（首頁選單：淺色、深色、夜空、營火1、營火2（油畫）、營火3（影片）、螢火蟲、櫻花、脈輪1、脈輪2、中脈、仙女棒；顏色在 styles.css） ----------
+// ---------- 主題（首頁選單：淺色、深色、夜空、營火1、營火2（油畫）、營火3（影片）、燭光（影片）、螢火蟲、櫻花、脈輪1、脈輪2、中脈、仙女棒；顏色在 styles.css） ----------
 // 白骨1～3 不再是主題（選單拿掉了），只當作白骨觀練習裡的三種動畫；下面和 styles.css 裡 bone1～3 的背景、顏色目前用不到
-const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko'];
-const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko'];
+const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko'];
+const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko'];
 const SKY = { vfire: "url('assets/video/fire3-poster.jpg')", fireflies: "url('assets/themes2/fireflies.jpg')", sakura: "url('assets/themes2/sakura-run.jpg')",  // 各畫面的背景圖
   chakra: 'linear-gradient(180deg,#191340 0%,#120e2e 48%,#0b0a1c 100%)', chakra7: 'linear-gradient(180deg,#110d28 0%,#0b0920 50%,#060512 100%)', gold: 'linear-gradient(180deg,#1f1327 0%,#150d1b 50%,#0c0910 100%)',
   bone1: 'linear-gradient(180deg,#0c131a 0%,#0a1016 60%,#070b10 100%)', bone2: 'radial-gradient(ellipse at 50% 42%,#f7f3ea 0%,#f3eee3 55%,#e9e1cf 100%)', bone3: 'linear-gradient(180deg,#17120e 0%,#120e0b 60%,#0d0a08 100%)',
@@ -3066,7 +3066,7 @@ document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('
 // 只有一個畫布，跟著目前最上層的畫面（首頁或某個練習畫面）移動；換畫面時會接著動。切到別的 App 時瀏覽器會自動暫停。
 // 手機開了「減少動態效果」：營火改用畫好火星的靜態背景；螢火蟲、櫻花只畫一張靜止的。
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
+const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
 const fx = { c: null, raf: 0, last: null, kind: null, st: null, w: 0, h: 0, drawn: null };
 let brPhase = null;  // 練習時目前這一段（吸氣、閉氣或吐氣）什麼時候開始、有多長
 // 練習時吸飽的程度 0～1：吸氣慢慢變 1、吐氣慢慢變 0、閉氣時維持；不在練習（或冰人呼吸）就是 null
@@ -3804,7 +3804,33 @@ const OIL_FX={lay:true,
     g.globalCompositeOperation='source-over';oilScrim(g,W,H,L);
     const k=Math.max(.75,r.w/540);oilSparks(g,r,st.S,tt,1.3*k);oilSparks(g,r,st.S2,tt,1.4*k);
     g.globalCompositeOperation='lighter';oilFlecks(g,rm?oilStill(r):st.pk.gl.map(q=>[q.x,q.y,(1-q.t/q.life)*(.55+.45*Math.sin(q.t*22+q.ph))]));g.globalCompositeOperation='source-over';}};
+// ───────── 燭光主題：美芳拍的蠟燭影片（穩定過、32.5 秒、頭尾接得起來），放在全黑的畫面上；火焰照自己的節奏，不跟呼吸 ─────────
+// 影片 688×944：火焰中心大約 (345,250)，燭身中心 (345,490)。擺法：
+//   首頁、設定這些畫面：蠟燭在右邊，字在左邊；設定畫面再壓暗一點
+//   練習中（有動畫的練習）：火焰放在動畫的正中間，燭身往下慢慢暗掉，字才看得清楚
+const CD_GEO={W:688,H:944,fx:345,fy:250,bx:345,by:490};
+// 哪些練習把火焰放在動畫中間；k＝火焰相對大小，dy＝往下挪多少，fd＝燭身從火焰中心往下多少開始暗、到多少暗完（波形下面有一行小字，要早一點暗）
+// 冰人呼吸（圓圈中間有數字）、重生呼吸（水滴會經過中間）、白骨觀、朗誦、聆聽：中間有自己的東西，蠟燭留在右邊
+const CD_FLAME={box:{},'478':{fd:[40,104]},belly:{fd:[40,104]},nostril:{},res:{}};
+const cdPlace=(st,W,H)=>{const L=st.lay||{},colW=Math.min(W,480),F=!L.home&&L.vis&&st.run?CD_FLAME[st.ex]:null;
+  if(F){const k=.5*Math.min(1.1,Math.max(.8,Math.min(L.vis.w,L.vis.h)/260))*(F.k||1),px=L.vis.x+L.vis.w/2,py=L.vis.y+L.vis.h/2+(F.dy||0);return {mode:'flame',k,px,py,fd:F.fd||[66,146],x:px-CD_GEO.fx*k,y:py-CD_GEO.fy*k};}
+  const k=.5*colW/360,px=(W-colW)/2+.8*colW,py=Math.max(.694*H,H-.62*colW);return {mode:L.home?'home':st.run?'side':'dim',k,px,py,colW,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};};
+const CD_FX={lay:true,layMs:60,relay:true,init(){},move(){},
+  draw(st,g,W,H){const cv=g.canvas;
+    // 版面有更新才重算位置
+    if(st.pl!==st.lay||st.pcv!==cv||!st.p){st.pl=st.lay;st.pcv=cv;st.p=cdPlace(st,W,H);const r=cv.getBoundingClientRect();st.sig=[Math.round(r.left+st.p.x),Math.round(r.top+st.p.y),Math.round(CD_GEO.W*st.p.k)].join(',');}
+    const p=st.p,sig=st.sig;
+    // 影片本身是畫布底下的 <video>：把裝著它的框搬到算好的位置（位置有變、或框換了畫面才寫）
+    if(st.done!==sig||!st.box||!st.box.isConnected||st.box.style.opacity!=='1'){st.done=sig;const s=cv.parentElement,b=st.box=(s&&s.querySelector('[data-cdbox]'))||document.querySelector('[data-cdbox]');
+      if(b){const [x,y,w]=sig.split(',');b.style.width=w+'px';b.style.transform='translate('+x+'px,'+y+'px)';b.style.opacity='1';}}
+    // 字後面的暗影。首頁最亮；練習中蠟燭在右邊的那幾種暗一點；設定、完成這些有很多字的畫面最暗
+    let gr;
+    if(p.mode==='flame'){const s=p.k/.5,y0=p.py+p.fd[0]*s,y1=p.py+p.fd[1]*s;gr=g.createLinearGradient(0,y0,0,H);const a=Math.min(.98,Math.max(.02,(y1-y0)/Math.max(1,H-y0)));
+      gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(a,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,.96)');g.fillStyle=gr;g.fillRect(0,y0,W,H-y0);return;}
+    const c0=(W-p.colW)/2;g.fillStyle='rgba(0,0,0,'+({home:.12,side:.5}[p.mode]||.68)+')';g.fillRect(0,0,W,H);
+    gr=g.createLinearGradient(c0,0,c0+p.colW,0);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(.417,'rgba(0,0,0,.5)');gr.addColorStop(.75,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);}};
 const FXS = {
+ candle:CD_FX,
  // 仙女棒：一顆小火球，照自己的節奏一輪一輪地燒（一輪 58 秒），不跟著呼吸：花蕾 → 牡丹 → 松葉 → 垂柳 → 金雨 → 盛開，然後慢慢安靜下來，再從花蕾開始。
  // 有呼吸圓點的練習，圓點就是那顆火球；其他畫面是一根紙捻從上面垂下來，火球掛在尾端。開了「減少動態效果」就是一束靜止的火星
  senko:{lay:true,
@@ -4031,26 +4057,29 @@ function drawFx(now) {
   const host = fxHost(), c = fx.c, bnT = bnEl();
   if (!host) { c.hidden = true; fx.last = null; return; }
   if (c.parentNode !== host) host.prepend(c);
-  if (fx.v && (fx.v.parentNode !== host || fx.v.nextSibling !== c)) { host.insertBefore(fx.v, c); vidGo(fx.v); }   // 影片跟著畫布換到現在的畫面
+  const ve = fx.vw || fx.v;   // 燭光的影片裝在一層框裡，搬的是那層框
+  if (ve && (ve.parentNode !== host || ve.nextSibling !== c)) { host.insertBefore(ve, c); vidGo(fx.v); }   // 影片跟著畫布換到現在的畫面
   c.hidden = false;
   const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
   const still = reducedMotion();
   if (!fx.st || Math.abs(W - fx.w) > 40) { fx.st = {}; FXS[fx.kind].init(fx.st, W, H); fx.drawn = null; }
-  if (still && fx.drawn === host && W === fx.w && H === fx.h) return;   // 減少動態效果：畫面沒換就不重畫
+  if (still && fx.drawn === host && W === fx.w && H === fx.h && !(FXS[fx.kind].relay && now - (fx.layT || 0) > 400)) return;   // 減少動態效果：畫面沒換就不重畫（燭光要跟著動畫的位置，每 0.4 秒補畫一次）
   fx.w = W; fx.h = H;
   const k = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * k), ch = Math.round(H * k);
   if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
   const dt = still || fx.last == null ? 0 : Math.min(.05, Math.max(0, now - fx.last) / 1000); fx.last = now;
   const t = now / 1000, br = breathNow(), F = FXS[fx.kind];
-  if (F.lay && (fx.layHost !== host || now - (fx.layT || 0) > 300)) { fx.layHost = host; fx.layT = now; fx.st.lay = fxLay(host, c); }
+  if (F.lay && (fx.layHost !== host || now - (fx.layT || 0) > (F.layMs || 300))) { fx.layHost = host; fx.layT = now; fx.st.lay = fxLay(host, c); }
   fx.st.el = bnT; fx.st.ls = !!(ls && !screens.lsRun.hidden);
+  fx.st.run = /Run$|^run$/.test(host.id || ''); fx.st.ex = host === screens.run && cur != null && EX[cur] ? EX[cur].id : null;   // 燭光：是不是練習中、是哪個練習
   F.move(fx.st, dt, W, H, t, br);
   const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); F.draw(fx.st, g, W, H, t, br);
   fx.drawn = host;
 }
 // ---------- 影片主題（營火3）：<video> 跟著畫布放在同一個畫面裡、畫布底下 ----------
 // 一定要靜音＋playsinline 手機才會自動播；減少動態效果時不播；播不了（例如 iPhone 省電模式）就藏起來，露出底下同一格的靜止圖
-const VIDEO = { vfire: { src: 'assets/video/fire3.mp4', poster: 'assets/video/fire3-poster.jpg' } };
+// 燭光（box）：影片不鋪滿，裝在可以搬動的框裡，位置由 CD_FX 算
+const VIDEO = { vfire: { src: 'assets/video/fire3.mp4', poster: 'assets/video/fire3-poster.jpg' }, candle: { src: 'assets/candle/candle.mp4', poster: 'assets/candle/candle-poster.jpg', box: true } };
 function vidGo(v) {
   if (!v || !v.isConnected) return;
   if (reducedMotion()) { try { v.pause(); } catch (err) {} return; }
@@ -4066,13 +4095,15 @@ function vidWait() {
 }
 function syncVideo() {
   const V = VIDEO[state.theme];
-  if (!V) { if (fx.v) { fx.v.remove(); fx.v = null; } return; }
+  if (!V) { if (fx.v) { (fx.vw || fx.v).remove(); fx.v = null; fx.vw = null; } return; }
   if (fx.v && fx.v.dataset.k === state.theme) { if (fx.v.isConnected) vidGo(fx.v); return; }
-  if (fx.v) fx.v.remove();
-  const v = fx.v = document.createElement('video'); v.className = 'vidbg'; v.dataset.k = state.theme;
+  if (fx.v) (fx.vw || fx.v).remove();
+  fx.vw = null;
+  const v = fx.v = document.createElement('video'); v.className = V.box ? 'cdvid' : 'vidbg'; v.dataset.k = state.theme;
   v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
   ['muted', 'playsinline', 'webkit-playsinline', 'loop', 'disablepictureinpicture'].forEach(a => v.setAttribute(a, ''));
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.poster = V.poster; v.preload = reducedMotion() ? 'none' : 'auto'; v.src = V.src;
+  if (V.box) { const w = fx.vw = document.createElement('div'), b = document.createElement('div'); w.className = 'cdwrap'; w.setAttribute('aria-hidden', 'true'); b.className = 'cdbox'; b.dataset.cdbox = '1'; b.appendChild(v); w.appendChild(b); }
 }
 // 從別的 App 或分頁回來：馬上叫影片繼續播，過一下再叫一次（有的手機剛回來時還不讓播）
 const vidBack = () => { if (document.hidden || !fx.v) return; vidGo(fx.v); setTimeout(() => vidGo(fx.v), 500); setTimeout(() => vidGo(fx.v), 1500); };
