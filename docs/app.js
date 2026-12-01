@@ -2043,23 +2043,10 @@ function rcRenderSetup() {
   const B = bz ? bdg() : null, bzN = B ? streak(B[L.key] || {}) : 0;
   $('rcRecFoot').textContent = !bz ? '畫面會跟著錄音裡的聲音走，一起唸就好。'
     : ((B[L.key + 'Best'] || 0) >= L.days ? '「' + L.stamp + '」印章已經拿到了。' : '每天 ' + L.n + ' 遍，連續 ' + L.days + ' 天，印章冊會多一顆「' + L.stamp + '」。每週可以休息 1 天不中斷。') + (bzN > 0 ? '現在連續 ' + bzN + ' 天。' : '');
-  // 唸長咒的時候不放背景音樂：那一區收起來（原本選的還留著，換回唵阿吽就回來）
-  $('rcNoMusic').hidden = !bz; if (bz) $('rcNoMusic').textContent = '唸' + L.name + '的時候不放背景音樂，只聽' + L.verb + '。'; $('rcMusicTitle').hidden = bz; $('rcMusic').hidden = bz;
+  // 朗誦的時候都不放背景音樂，只聽錄音（背景音樂的設定留著，其他練習照常放）
+  $('rcNoMusic').textContent = bz ? '唸' + L.name + '的時候不放背景音樂，只聽' + L.verb + '。' : '朗誦的時候不放背景音樂，只聽錄音。';
   $('rcRecLen').textContent = I.len; $('rcRecLenNote').textContent = I.lenNote; $('rcRecWhat').textContent = I.what; $('rcRecWhatNote').textContent = I.whatNote;
   $('rcStartT').textContent = I.len;
-  // 背景音樂：和其他練習共用同一個設定
-  musicGrid($('rcMusic'), state.music, k => { state.music = k; save(); rcRenderSetup(); });
-  $('rcMineBox').hidden = bz || !mine.length;
-  $('rcMineRows').innerHTML = '';
-  mine.forEach(mm => {
-    const row = document.createElement('div');
-    row.className = 'mine-row';
-    row.innerHTML = '<span></span><button>刪除</button>';
-    row.firstChild.textContent = mm.name;
-    row.lastChild.addEventListener('click', () => delMine(mm));
-    $('rcMineRows').appendChild(row);
-  });
-  $('rcMusicHint').hidden = bz || state.music === 'none';
 }
 function rcText(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 function rcPausedUi(on) { $('rcPauseBtn').hidden = on; $('rcResumeBtn').hidden = !on; }
@@ -2071,8 +2058,8 @@ function rcKill() {
 function rcStart() {
   clearAll(); stopMusic(true); stopPreview(); rcKill();
   ctx(); keepAlive.play().catch(() => {}); lockWake();
-  if (rcBz()) { rcBzStart(); return; }   // 唸百字明咒、大悲咒的時候不放背景音樂，只聽唱誦
-  if (state.music !== 'none') playMusic(state.music);   // 背景音樂：和其他練習一樣，開始時播放
+  // 朗誦的時候都不放背景音樂，只聽錄音
+  if (rcBz()) { rcBzStart(); return; }
   const n = rcN(), S = rcSegs(n), au = new Audio(RC_REC[n].src);
   au.preload = 'auto'; au.setAttribute('playsinline', '');
   const b = rc = { n, S, au, pAt: null, i: -1, left: -1, br: null, cv: null };
