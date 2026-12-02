@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=77">
+<link rel="stylesheet" href="styles.css?v=78">
 </head>
 <body>
 <main class="home">
@@ -638,6 +638,11 @@
     <span class="section-title music-title">唸什麼</span>
     <div class="music-grid rc-what" id="rcWhatOpts"></div>
 
+    <div class="rc-dbn-box" id="rcDbNBox" hidden>
+      <span class="section-title music-title">唸幾遍</span>
+      <div class="music-grid rc-dbn" id="rcDbNOpts"></div>
+    </div>
+
     <span class="section-title music-title">這段錄音</span>
     <div class="panel rows">
       <div class="rc-rec"><div class="rc-rec-top"><span class="phase-row-label">長度</span><span class="rc-rec-len" id="rcRecLen"></span></div><div class="rc-rec-note" id="rcRecLenNote"></div></div>
@@ -824,6 +829,6 @@
   </div>
 </section>
 
-<script src="app.js?v=96"></script>
+<script src="app.js?v=97"></script>
 </body>
 </html>

@@ -57,12 +57,12 @@ const MUSIC_FILES = { handpan: 'audio/handpan.mp3', drums: 'audio/drums.mp3', ra
 const LOOPCUT = { campfire: [1.2, 1.8] };
 const KEY = 'haohao-breath-settings';
 
-const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmt = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', fsz: 0 });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0 });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -78,8 +78,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, litHide, todayHide, litCer, fsz } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, litHide, todayHide, litCer, fsz })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -120,7 +120,7 @@ const STAMPS = [
   ['m1000', '千分', '累積 1000 分鐘', b => b.sec >= 60000],
   // 百字明：bzBest＝百字明咒最長連續幾天，達到過 30 天就一直留著。字裡是不斷行的空白，換行只會換在逗號後面
   ['bz30', '百字明', '百字明咒\u00a021\u00a0遍，連續\u00a030\u00a0天', b => (b.bzBest || 0) >= BZ_DAYS],
-  ['db30', '大悲', '大悲咒\u00a07\u00a0遍，連續\u00a030\u00a0天', b => (b.dbBest || 0) >= DB_DAYS],
+  ['db30', '大悲', '大悲咒每天唸，連續\u00a030\u00a0天', b => (b.dbBest || 0) >= DB_DAYS],
 ];
 const ST_ROT = [-6, 4, -3, 7, -5, 3, -4, 6, -5, -7, 2, -2, 5, -5, 6, -3];
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1928,13 +1928,13 @@ const RC_INFO = {
 const RC_BZ = {
   src: 'audio/andrew.mp3', dur: 340.79, end: [28.24, 55.38, 81.83, 106.63, 133.45, 158.91, 183.19, 209.31, 235.68, 260.6, 288.69, 314.62, 340.21],
   text: ['嗡 邊雜薩埵薩瑪雅 瑪努巴拉雅', '邊雜薩埵喋諾巴 地札則卓美巴哇', '蘇埵卡唷美巴哇 蘇波卡唷美巴哇', '阿努惹多美巴哇', '薩哇悉地美札雅剎 薩哇嘎瑪速札美', '積當希哩呀 咕嚕吽', '哈哈哈哈 後', '巴嘎溫 薩哇達他嘎達 邊雜瑪美穆雜', '邊雜巴哇 瑪哈薩瑪雅 薩埵 阿'],
-  key: 'bz', n: BZ_N, days: BZ_DAYS, stamp: '百字明', verb: '唱頌',
+  key: 'bz', n: BZ_N, days: BZ_DAYS, stamp: '百字明', verb: '唱頌', rule: '每天 ' + BZ_N + ' 遍',
   name: '百字明咒', desc: '跟著 Andrew魯啦啦的唱頌，一起唸百字明咒。他唱完一遍就算一遍，一次 ' + BZ_N + ' 遍，不用自己數。', len: '9 分 10 秒', lenNote: '一遍大約 25 秒。他唱完一遍，畫面上就算一遍', what: BZ_N + ' 遍', whatNote: 'Andrew魯啦啦唱頌。錄音裡是 13 遍，放完會從頭接下去，到第 ' + BZ_N + ' 遍結束',
 };
 // 大悲咒：朋友雅茵唱誦的錄音（和背景音樂裡的「大悲咒」是同一個檔）。錄音裡一共 3 遍，end＝每一遍唱完的秒數（從波形量出來的）
 // 一次 7 遍：整段放兩次，再接 1 遍。text＝畫面上的咒文（使用者給的靈鷲山版本，只拿掉複製時斷行留下的空白，分成 5 段）
 const RC_DB = {
-  key: 'db', n: DB_N, days: DB_DAYS, stamp: '大悲', verb: '唱誦', para: true,
+  key: 'db', n: DB_N, days: DB_DAYS, stamp: '大悲', verb: '唱誦', para: true, rule: '每天唸完一次（幾遍都算）',
   src: 'audio/dabei.mp3', dur: 225.98, end: [74.48, 150.3, 224.21],
   text: ['南無喝囉怛那哆囉夜耶．南無阿唎耶，婆盧羯帝爍缽囉耶．菩提薩埵婆耶．摩訶薩埵婆耶．摩訶迦盧尼迦耶．唵，薩皤囉罰曳．數怛那怛寫．南無悉吉慄埵伊蒙阿唎耶．婆盧吉帝室佛囉愣馱婆．南無那囉謹墀．醯利摩訶皤哆沙咩．', '薩婆阿他豆輸朋，阿逝孕，薩婆薩哆那摩婆薩哆，那摩婆伽，摩罰特豆．怛姪他．唵，阿婆盧醯．盧迦帝．迦羅帝．夷醯唎．摩訶菩提薩埵，薩婆薩婆．摩囉摩囉，摩醯摩醯唎馱孕．俱盧俱盧羯蒙．度盧度盧罰闍耶帝．摩訶罰闍耶帝．陀囉陀囉．地唎尼．室佛囉耶．', '遮囉遮囉．摩麼罰摩囉．穆帝隸．伊醯伊醯．室那室那．阿囉參佛囉舍利．罰沙罰參．佛囉舍耶．呼嚧呼嚧摩囉．呼嚧呼嚧醯利．娑囉娑囉，悉唎悉唎．蘇嚧蘇嚧．', '菩提夜菩提夜．菩馱夜菩馱夜．彌帝唎夜．那囉謹墀．地利瑟尼那．波夜摩那．娑婆訶．悉陀夜．娑婆訶．摩訶悉陀夜．娑婆訶．悉陀喻藝．室皤囉耶．娑婆訶．那囉謹墀．娑婆訶．摩囉那囉．娑婆訶．悉囉僧阿穆佉耶，娑婆訶．娑婆摩訶阿悉陀夜．娑婆訶．', '者吉囉阿悉陀夜．娑婆訶．波陀摩羯悉陀夜．娑婆訶．那囉謹墀皤伽囉耶．娑婆訶．摩婆利勝羯囉夜．娑婆訶．南無喝囉怛那哆囉夜耶，南無阿唎耶．婆嚧吉帝．爍皤囉夜．娑婆訶．唵，悉殿都．漫多囉．跋陀耶，娑婆訶．'],
   name: '大悲咒', desc: '跟著雅茵的唱誦，一起唸大悲咒。她唱完一遍就算一遍，一次 ' + DB_N + ' 遍，不用自己數。', len: '8 分 46 秒', lenNote: '一遍大約 75 秒。她唱完一遍，畫面上就算一遍', what: DB_N + ' 遍', whatNote: '雅茵唱誦。錄音裡是 3 遍，放完會從頭接下去，到第 ' + DB_N + ' 遍結束',
@@ -1945,7 +1945,16 @@ const RC_LONG = { bz: RC_BZ, db: RC_DB }, LC_ST = { bz30: RC_BZ, db30: RC_DB };
 const lcEnd = (L, k) => (k <= 0 ? 0 : Math.floor((k - 1) / L.end.length) * L.dur + L.end[(k - 1) % L.end.length]);
 const lcCnt = (L, el) => { let k = 0; while (k < L.n && lcEnd(L, k + 1) <= el + 1e-6) k++; return k; };
 RC_BZ.T = lcEnd(RC_BZ, BZ_N); RC_DB.T = lcEnd(RC_DB, DB_N);
-const rcLong = () => RC_LONG[state.rcWhat] || null;
+// 大悲咒可以選唸幾遍；rcLong＝照設定算好遍數、長度和說明的那一段長咒
+const RC_DB_NS = [3, 7, 21, 108];
+const dbN = () => (RC_DB_NS.includes(+state.rcDbN) ? +state.rcDbN : DB_N);
+const rcLong = () => {
+  const L = RC_LONG[state.rcWhat]; if (L !== RC_DB) return L || null;
+  const n = dbN(), T = lcEnd(RC_DB, n);
+  return { ...RC_DB, n, T, len: rcDur(Math.round(T)), what: n + ' 遍',
+    desc: '跟著雅茵的唱誦，一起唸大悲咒。她唱完一遍就算一遍，一次 ' + n + ' 遍，不用自己數。',
+    whatNote: n <= RC_DB.end.length ? '雅茵唱誦。錄音裡剛好是 3 遍，放完就結束' : '雅茵唱誦。錄音裡是 3 遍，放完會從頭接下去，到第 ' + n + ' 遍結束' };
+};
 const rcBz = () => !!rcLong();
 const RC_TAU = 2 * Math.PI, RC_SERIF = '"Noto Serif TC","Songti TC","PMingLiU",serif';
 const rcE = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -2042,11 +2051,25 @@ function rcRenderSetup() {
   // 錄音卡片下面的說明：長咒寫印章的規則和現在連續幾天
   const B = bz ? bdg() : null, bzN = B ? streak(B[L.key] || {}) : 0;
   $('rcRecFoot').textContent = !bz ? '畫面會跟著錄音裡的聲音走，一起唸就好。'
-    : ((B[L.key + 'Best'] || 0) >= L.days ? '「' + L.stamp + '」印章已經拿到了。' : '每天 ' + L.n + ' 遍，連續 ' + L.days + ' 天，印章冊會多一顆「' + L.stamp + '」。每週可以休息 1 天不中斷。') + (bzN > 0 ? '現在連續 ' + bzN + ' 天。' : '');
+    : ((B[L.key + 'Best'] || 0) >= L.days ? '「' + L.stamp + '」印章已經拿到了。' : L.rule + '，連續 ' + L.days + ' 天，印章冊會多一顆「' + L.stamp + '」。每週可以休息 1 天不中斷。') + (bzN > 0 ? '現在連續 ' + bzN + ' 天。' : '');
   // 朗誦的時候都不放背景音樂，只聽錄音（背景音樂的設定留著，其他練習照常放）
   $('rcNoMusic').textContent = bz ? '唸' + L.name + '的時候不放背景音樂，只聽' + L.verb + '。' : '朗誦的時候不放背景音樂，只聽錄音。';
   $('rcRecLen').textContent = I.len; $('rcRecLenNote').textContent = I.lenNote; $('rcRecWhat').textContent = I.what; $('rcRecWhatNote').textContent = I.whatNote;
   $('rcStartT').textContent = I.len;
+  // 大悲咒：唸幾遍
+  const db = bz && L.key === 'db';
+  $('rcDbNBox').hidden = !db;
+  if (db) {
+    $('rcDbNOpts').innerHTML = '';
+    RC_DB_NS.forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'music-opt' + (k === L.n ? ' on' : '');
+      b.innerHTML = '<b></b><small></small>';
+      b.firstChild.textContent = k + ' 遍'; b.lastChild.textContent = fmt(Math.round(lcEnd(RC_DB, k)));
+      b.addEventListener('click', () => { state.rcDbN = k; save(); rcRenderSetup(); });
+      $('rcDbNOpts').appendChild(b);
+    });
+  }
 }
 function rcText(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 function rcPausedUi(on) { $('rcPauseBtn').hidden = on; $('rcResumeBtn').hidden = !on; }
@@ -2091,7 +2114,8 @@ function rcBzStart() {
   const p = au.play(); if (p && p.catch) p.catch(e => { if (rc === b && e && e.name !== 'AbortError') rcFail(); });
   rcPausedUi(false); rcBzUi(true);
   rcText('rcName', '朗誦・' + L.name); rcText('rcLeft', fmt(Math.round(L.T))); rcText('bzSub', '共 ' + L.n + ' 遍');
-  $('bzDots').innerHTML = ''; for (let i = 0; i < L.n; i++) $('bzDots').appendChild(document.createElement('span'));
+  $('bzDots').innerHTML = ''; if (L.n <= 21) for (let i = 0; i < L.n; i++) $('bzDots').appendChild(document.createElement('span'));
+  $('bzDots').style.display = L.n > 21 ? 'none' : '';   // 108 遍：點太多，不畫
   $('bzDots').classList.toggle('few', L.n <= 7);
   $('bzText').innerHTML = ''; L.text.forEach(t => { const s = document.createElement('span'); s.textContent = t; $('bzText').appendChild(s); });
   $('bzText').classList.toggle('para', !!L.para);
@@ -2170,7 +2194,7 @@ function rcFinish() {
   show('rcDone');
   showAward();
 }
-const rcDur = sec => { const m = Math.floor(sec / 60), r = sec % 60; return m ? (r ? m + ' 分 ' + r + ' 秒' : m + ' 分鐘') : r + ' 秒'; };
+const rcDur = sec => { sec = Math.round(sec); const m = Math.floor(sec / 60), r = sec % 60; if (m >= 60) { const h = Math.floor(m / 60), mm = m % 60; return h + ' 小時' + (mm ? ' ' + mm + ' 分' : ''); } return m ? (r ? m + ' 分 ' + r + ' 秒' : m + ' 分鐘') : r + ' 秒'; };
 // 錄音播不出來：回到設定，說明原因
 function rcFail() { rcEnd(); syncPaused = false; showResumeTip(false); rcRenderSetup(); $('rcErr').textContent = '錄音播不出來。請確認網路後再試一次。'; $('rcErr').hidden = false; show('rcSetup'); }
 function rcStop() { rcEnd(); syncPaused = false; showResumeTip(false); rcRenderSetup(); show('rcSetup'); }
@@ -4239,7 +4263,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;

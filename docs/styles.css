@@ -1175,6 +1175,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* 「唸什麼」四顆按鈕兩列：字大的時候「百字明咒」也要放得下 */
 .rc-what .music-opt { padding: 0 4px; }
 @media (max-width: 359px) { .rc-what .music-opt { letter-spacing: .12em; text-indent: .12em; } }
+/* 大悲咒：唸幾遍（3、7、21、108 遍），每個按鈕下面寫要多久 */
+.rc-dbn-box { display: flex; flex-direction: column; }
+.rc-dbn { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 24px; }
+.rc-dbn .music-opt { height: auto; min-height: 60px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.rc-dbn .music-opt b { font-size: calc(17px * var(--fs, 1)); font-weight: 500; white-space: nowrap; }
+.rc-dbn .music-opt small { font: 400 calc(11px * var(--fs, 1)) "JetBrains Mono", ui-monospace, monospace; opacity: .75; white-space: nowrap; }
 .bz-streak { padding: 8px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); font-size: calc(14px * var(--fs, 1)); color: var(--ink-2); }
 /* 矮的手機：唸百字明咒時「暫停」「停止」並排，9 行咒文才能一次看完 */
 @media (max-height: 700px) { .rb-actions.bz { grid-template-columns: 1fr 1fr; } }
