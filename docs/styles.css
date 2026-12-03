@@ -1122,6 +1122,29 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* 一般練習的暫停／繼續／停止 */
 .run-btns { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .run-btns .run-stop { background: none; }
+/* ---------- 諧振式呼吸「慢慢變慢」 ---------- */
+/* 設定：固定速度／慢慢變慢 */
+.belly-modes { margin-bottom: 10px; }
+.belly-modes .music-opt { min-height: 44px; }
+.hint.bs-sum { margin-bottom: 6px; line-height: 1.6; }
+.hint.bs-care { margin-top: 0; line-height: 1.6; }
+/* 練習：現在每分鐘幾次（波形上面）、速度線（倒數下面）、「先停在這個速度」（暫停和停止改成並排，讓出位置） */
+.bs-rate { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-bottom: -16px; }
+.bs-rate span { font-size: calc(15px * var(--fs, 1)); color: var(--ink-2); }
+.bs-rate b { font: 300 calc(34px * var(--fsl, 1))/1 var(--mono); min-width: 2.5ch; text-align: center; }
+.bs-chart { width: 300px; display: flex; flex-direction: column; gap: 2px; }
+.bs-chart-row { display: flex; gap: 6px; }
+.bs-chart-row svg { display: block; flex: none; }
+.bs-chart-y { width: 24px; flex: none; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font: 400 calc(10px * var(--fs, 1))/12px var(--mono); color: var(--muted-2); }
+.bs-chart-x { display: flex; justify-content: space-between; padding-left: 30px; font: 400 calc(10px * var(--fs, 1)) var(--mono); color: var(--muted-2); }
+.bs-plan { stroke: var(--track); }
+.bs-done { stroke: var(--accent); }
+.bs-mark { fill: var(--accent); stroke: var(--screen); }
+.run-btns.bs { grid-template-columns: 1fr 1fr; }
+.run-btns.bs .bs-hold { grid-column: 1 / -1; height: 48px; font-size: calc(15px * var(--fs, 1)); }
+/* 矮的手機：上下留白小一點、每一塊靠近一點；更矮的放不下速度線，就不顯示 */
+@media (max-height: 700px) { #run.bs .run-inner { padding-top: 28px; padding-bottom: 20px; } #run.bs .stage { gap: 14px; } #run.bs .bs-rate { margin-bottom: -2px; } }
+@media (max-height: 600px) { #run.bs .bs-chart { display: none; } }
 .bp-run .run-inner { position: relative; }
 .bp-stage { justify-content: flex-end; padding-bottom: 28px; }
 .bp-credit { margin: 0; font-size: calc(12px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
