@@ -62,7 +62,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0 });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0 });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -78,8 +78,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -440,6 +440,75 @@ const seq478 = () => (fKey() === '4086' ? [[0, '吸氣'], [2, '吐氣'], [3, '�
 const seqOf = ex => ex.id === '478' ? seq478() : (n3(ex) ? ex.seq.filter(([bi]) => bi !== 3) : ex.seq || ex.base.map((b, i) => [i, b[3] || b[2]]));
 const cycleOf = ex => { const s = secsOf(ex); return seqOf(ex).reduce((a, [bi]) => a + s[bi], 0); };
 
+// ---------- 諧振式呼吸：慢慢變慢 ----------
+// 從比較快的速度開始，每一口氣比上一口長一點點，慢到目標（原本的每分鐘次數）就停在那裡
+const bsNum = b => (Math.round(b * 10) / 10).toFixed(1).replace(/\.0$/, '');   // 每分鐘幾次：8.1、6
+// 從每分鐘幾次開始（至少比目標多 1 次，最多 20 次）、花幾分鐘慢下來（1 到 60 分鐘；10 分鐘以內一次調 1 分鐘，超過 10 分鐘一次調 5 分鐘）
+const bsFromOf = ex => Math.min(20, Math.max(bpmOf(ex) + 1, Math.round(+state.bellyFrom || 12)));
+const bsRampOf = () => Math.min(60, Math.max(1, Math.round(+state.bellyRamp || 3)));
+function bsAdj(ex, k, d) {
+  if (k === 'bellyFrom') state.bellyFrom = Math.min(20, Math.max(bpmOf(ex) + 1, bsFromOf(ex) + d));
+  else { const v = bsRampOf(), n = d > 0 ? (v < 10 ? v + 1 : Math.floor(v / 5) * 5 + 5) : (v <= 10 ? v - 1 : Math.ceil(v / 5) * 5 - 5); state.bellyRamp = Math.min(60, Math.max(1, n)); }
+  save(); renderSetup();
+}
+function bsSum(ex, open) {
+  const f = bsFromOf(ex), t = bpmOf(ex), R = bsRampOf(), m = state.minutes;
+  if (!open && R > m) return '總練習長度只有 ' + m + ' 分鐘，所以整段都在慢慢變慢，最後才到每分鐘 ' + t + ' 次。想用 ' + R + ' 分鐘慢下來，請把總練習長度調長，或選「不限時間」。';
+  if (!open && R === m) return '整段 ' + m + ' 分鐘都在慢慢變慢，最後才到每分鐘 ' + t + ' 次。想在 ' + t + ' 次多練一會兒，可以把總練習長度調長。';
+  return '前 ' + R + ' 分鐘，從每分鐘 ' + f + ' 次慢慢變成 ' + t + ' 次；' + (open ? '之後' : '剩下的時間') + '停在 ' + t + ' 次。';
+}
+// bs：這一次練習的排法（沒有選慢慢變慢時是 null）。p0／p1＝第一口氣／目標的一吸一吐幾秒，inc＝每一口氣比上一口多幾秒，R＝大約幾秒慢下來
+// per／cum＝已經開始的每一口氣：幾秒、從第幾秒開始（從第一口氣算起，暫停的時間不算）；hold＝按了「先停在這個速度」
+let bs = null;
+function bsNew(ex, total) {
+  const p1 = 60 / bpmOf(ex), p0 = 60 / bsFromOf(ex), R = Math.min(bsRampOf() * 60, total || 1e9), N = Math.max(2, Math.round(R / ((p0 + p1) / 2)));
+  return { p0, p1, R, inc: (p1 - p0) / (N - 1), per: [], cum: [], hold: false, total: total || 0 };
+}
+const bsNextP = (b, last) => b.hold ? last : Math.min(b.p1, last + b.inc);
+// 第 t 秒在哪一口氣：st＝那一口氣從第幾秒開始，p＝那一口氣幾秒。還沒開始的口氣照現在的規則往下排
+function bsAt(t) {
+  const b = bs, n = b.cum.length; let i = n - 1;
+  while (i > 0 && b.cum[i] > t) i--;
+  if (n && i < n - 1) return { st: b.cum[i], p: b.cum[i + 1] - b.cum[i] };
+  let st = n ? b.cum[i] : 0, p = n ? b.per[i] : b.p0;
+  while (t >= st + p) { st += p; p = bsNextP(b, p); }
+  return { st, p };
+}
+const bsLv = t => { if (t < 0) return 0; const a = bsAt(t); return (1 - Math.cos(2 * Math.PI * (t - a.st) / a.p)) / 2; };   // 0＝吐完，1＝吸滿
+const bsNow = () => waveStart == null ? 0 : ((gPause0 || performance.now()) - waveStart) / 1000;
+// 波形：畫現在前面 10 秒到這一口氣結束後 11 秒；每一口氣開始、或按了「先停在這個速度」時重畫
+function bsPath() {
+  const t = bsNow(), a = bsAt(Math.max(0, t)), t1 = Math.max(t, a.st + a.p) + 11, pts = [];
+  for (let x = t - 10; x <= t1; x += .125) pts.push((x * 16).toFixed(1) + ' ' + (140 - 120 * bsLv(x)).toFixed(1));
+  return 'M' + pts.join(' L');
+}
+// 練習畫面上的字和速度線：現在每分鐘幾次、這一輪幾秒、速度線（練過的照實際，還沒練的照現在的規則排）、按鈕的字
+function bsDraw() {
+  const b = bs; if (!b) return;
+  const t = Math.max(0, bsNow()), n = b.cum.length, per = n ? b.per[n - 1] : b.p0, top = per >= b.p1 - 1e-6, pts = [];
+  for (let i = 0; i < n; i++) pts.push([b.cum[i], b.per[i]]);
+  if (!n) pts.push([0, b.p0]);
+  let st = pts[pts.length - 1][0], p = pts[pts.length - 1][1], reach = top ? st : null;
+  const lim = b.total || Math.max(b.R * 1.5, t + 30);
+  for (let k = 0; k < 4000 && st < lim && reach == null; k++) { st += p; p = bsNextP(b, p); pts.push([st, p]); if (p >= b.p1 - 1e-6) reach = st; }
+  const X1 = b.total || Math.max(b.R * 1.5, t + 30, reach != null ? reach + 30 : 0);
+  const X = v => (4 + 262 * v / X1).toFixed(1), Y = q => (6 + 40 * (Math.min(b.p1, Math.max(b.p0, q)) - b.p0) / ((b.p1 - b.p0) || 1)).toFixed(1);
+  const last = pts[pts.length - 1];
+  let k = 0; while (k < pts.length - 1 && pts[k + 1][0] <= t) k++;
+  const nx = pts[k + 1], f = nx ? Math.min(1, Math.max(0, (t - pts[k][0]) / ((nx[0] - pts[k][0]) || 1))) : 0, yv = nx ? pts[k][1] + (nx[1] - pts[k][1]) * f : pts[k][1], tx = Math.min(t, X1);
+  $('bsPlan').setAttribute('d', 'M' + pts.map(([a, q]) => X(a) + ' ' + Y(q)).join(' L') + ' L' + X(Math.max(X1, last[0])) + ' ' + Y(last[1]));
+  $('bsDone').setAttribute('d', 'M' + pts.slice(0, k + 1).map(([a, q]) => X(a) + ' ' + Y(q)).join(' L') + ' L' + X(tx) + ' ' + Y(yv));
+  $('bsMark').setAttribute('cx', X(tx)); $('bsMark').setAttribute('cy', Y(yv));
+  const hi = bsNum(60 / b.p0), lo = bsNum(60 / b.p1), now = bsNum(60 / per);
+  $('bsHi').textContent = hi; $('bsLo').textContent = lo; $('bsEndT').textContent = fmt(Math.round(X1));
+  $('bsChart').setAttribute('aria-label', '速度變化：從每分鐘 ' + hi + ' 次到 ' + lo + ' 次，現在 ' + now + ' 次');
+  $('bsRateVal').textContent = now;
+  $('cycleSec').textContent = fmtS(Math.round(per * 10) / 10) + ' · ' + (top ? '已經到目標' : b.hold ? '先停在這個速度' : '慢慢變慢中');
+  $('bsHoldBtn').textContent = b.hold ? '繼續變慢' : '先停在這個速度';
+  $('bsHoldBtn').style.visibility = top ? 'hidden' : '';
+}
+function bsHoldTgl() { if (!bs) return; bs.hold = !bs.hold; $('wavePath').setAttribute('d', bsPath()); bsDraw(); }
+
 function adj(ex, i, d) {
   if (ex.id === '478') {
     const s = secsOf(ex).slice(), n = d > 0 ? Math.floor(s[i]) + 1 : Math.ceil(s[i]) - 1;
@@ -506,7 +575,13 @@ function drawBall(phase, prog, now) {
 
 function tick() {
   const ex = EX[cur];
-  if (ex && waveStart != null) {
+  if (ex && bs && ex.id === 'belly') {
+    if (waveStart != null) {
+      const tm = bsNow();
+      $('waveDot').style.transform = 'translate(150px,' + (140 - 120 * bsLv(tm)).toFixed(2) + 'px)';
+      $('waveG').setAttribute('transform', 'translate(' + (150 - tm * 16).toFixed(2) + ' 0)');
+    }
+  } else if (ex && waveStart != null) {
     const w = waveSegs(ex), now = performance.now(), tm = ((now - waveStart) / 1000) % w.T;
     if (ex.id === 'res') {
       const sg = segAt(w, tm);
@@ -928,8 +1003,23 @@ function renderSetup() {
 
   $('adjust').hidden = !!ex.fixed;
   $('rhythmTitle').textContent = ex.bpm ? '呼吸次數' : '每段秒數';
+  // 諧振式呼吸：固定速度／慢慢變慢
+  const isBelly = ex.id === 'belly', slow = isBelly && !!state.bellySlow;
+  $('bellyModes').hidden = !isBelly;
+  $('bellyModes').innerHTML = '';
+  if (isBelly) [[false, '固定速度'], [true, '慢慢變慢']].forEach(([k, l]) => {
+    const b = document.createElement('button');
+    b.className = 'music-opt' + (slow === k ? ' on' : '');
+    b.textContent = l; b.setAttribute('aria-pressed', slow === k);
+    b.addEventListener('click', () => { state.bellySlow = k; save(); renderSetup(); });
+    $('bellyModes').appendChild(b);
+  });
   const rows = ex.id === '478'
     ? seqOf(ex).map(([bi]) => ({ label: ex.base[bi][2], val: fmtS(secs[bi]), i: bi }))
+    : slow
+    ? [{ label: '開始：每分鐘', val: bsFromOf(ex) + ' 次', dec: () => bsAdj(ex, 'bellyFrom', -1), inc: () => bsAdj(ex, 'bellyFrom', 1) },
+       { label: '慢到：每分鐘', val: bpmOf(ex) + ' 次', i: 0 },
+       { label: '花多久慢下來', val: bsRampOf() + ' 分鐘', dec: () => bsAdj(ex, 'bellyRamp', -1), inc: () => bsAdj(ex, 'bellyRamp', 1) }]
     : ex.bpm
     ? [{ label: '每分鐘', val: bpmOf(ex) + ' 次', i: 0 }]
     : (n3(ex) ? ex.base.slice(0, 3) : ex.base).map((b, i) => ({ label: b[2], val: fmtS(secs[i]), i }));
@@ -952,12 +1042,14 @@ function renderSetup() {
     row.querySelector('.phase-row-label').textContent = r.label;
     row.querySelector('.step-val').textContent = r.val;
     const [dec, inc] = row.querySelectorAll('.step');
-    dec.addEventListener('click', () => adj(ex, r.i, -1));
-    inc.addEventListener('click', () => adj(ex, r.i, 1));
+    dec.addEventListener('click', r.dec || (() => adj(ex, r.i, -1)));
+    inc.addEventListener('click', r.inc || (() => adj(ex, r.i, 1)));
     $('phaseRows').appendChild(row);
   });
   const r1 = Math.round(cycle * 10) / 10;
-  $('cycleText').textContent = ex.bpm
+  $('cycleText').classList.toggle('bs-sum', slow);
+  $('bsCare').hidden = !slow;
+  $('cycleText').textContent = slow ? bsSum(ex, noEnd(ex)) : ex.bpm
     ? '每 ' + fmtS(r1) + '一吸一吐，吸氣與吐氣各 ' + fmtS(Math.round(cycle * 5) / 10)
     : '一輪 ' + fmtS(r1) + '，' + state.minutes + ' 分鐘約 ' + Math.floor(state.minutes * 60 / cycle) + ' 輪';
 
@@ -1049,12 +1141,23 @@ function dotTarget(ex, i) {
 }
 // 跑第 i 個階段；0 秒的階段直接跳過
 function run(i) {
-  const ex = EX[cur], seq = seqOf(ex), secs = secsOf(ex), [bi, label] = seq[i], t = secs[bi];
+  const ex = EX[cur], seq = seqOf(ex), secs = secsOf(ex), [bi, label] = seq[i], B = ex.id === 'belly' ? bs : null;
+  let t = secs[bi];
+  // 慢慢變慢：吸氣（每一口氣的開頭）時記下這一口氣從第幾秒開始、幾秒；吸和吐各一半
+  if (B) {
+    if (i === 0) {
+      const now = performance.now();
+      if (!B.cum.length) { waveStart = now; B.cum.push(0); B.per.push(B.p0); }
+      else { B.cum.push((now - waveStart) / 1000); B.per.push(bsNextP(B, B.per[B.per.length - 1])); }
+    }
+    t = B.per[B.per.length - 1] / 2;
+  }
   clearPhase();
   const k = ex.base[bi][0];
   stopBreath();
   if (t) { if (ex.id === 'belly') { if (state.bellyCue === 'bell') cueFx(k, 0, null, 'bell'); else drumFx(k === IN); } else cueFx(k, 0, k === HOLD ? prevKind(ex, seq, i) : null); }
-  if (i === 0) waveStart = performance.now();
+  if (i === 0 && !B) waveStart = performance.now();
+  if (B) { if (i === 0) $('wavePath').setAttribute('d', bsPath()); bsDraw(); }
   const el = dotEl(ex);
   if (el) {
     const nc = dotTarget(ex, i);
@@ -1076,13 +1179,14 @@ const noEnd = ex => ex.id === 'belly' && !!state.bellyNoEnd;
 // 不限時間：從第一段開始到現在練了幾秒（暫停的時間不算）
 const gEl = () => g ? Math.max(0, ((gPause0 || performance.now()) - g.goAt) / 1000) : 0;
 function updateTotal() {
+  bsDraw();   // 慢慢變慢：速度線上的圓點跟著時間走
   if (g && g.open) { $('totalText').textContent = fmt(Math.floor(gEl())); return; }
   $('totalText').textContent = fmt(totalLeft);
   $('progress').style.width = Math.min(100, 100 - (totalLeft / (state.minutes * 60)) * 100) + '%';
 }
 
 function start() {
-  clearAll();
+  clearAll(); bs = null;
   // 按下開始後先等 2.5 秒（讓音樂先進來、準備好），再開始第一段
   const LEAD = 2500;
   duck = 1;
@@ -1119,6 +1223,11 @@ function start() {
   show('run');
 
   waveStart = null;
+  // 諧振式呼吸選了「慢慢變慢」：多出現在每分鐘幾次、速度線和「先停在這個速度」，暫停和停止並排
+  bs = ex.id === 'belly' && state.bellySlow ? bsNew(ex, total) : null;
+  screens.run.classList.toggle('bs', !!bs); $('runBtns').classList.toggle('bs', !!bs);
+  $('bsRate').hidden = $('bsChart').hidden = $('bsHoldBtn').hidden = !bs;
+  if (bs) { $('wavePath').setAttribute('d', bsPath()); bsDraw(); }
   raf = requestAnimationFrame(tick);
   // g：這次練習的時間表（暫停時整個往後挪）。goAt 準備好、開始第一段，endAt 練完；open＝不限時間，沒有 endAt
   const now = performance.now();
@@ -2942,7 +3051,8 @@ document.addEventListener('click', e => {
   else if (a.startsWith('ls-')) lsAction(a.slice(3));
   else if (a.startsWith('bp-')) bpAction(a.slice(3));
   else if (a.startsWith('rc-')) rcAction(a.slice(3));
-  else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; save(); renderSetup(); }
+  else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
+  else if (a === 'bs-hold') bsHoldTgl();
 });
 $('minutes').addEventListener('input', e => {
   state.minutes = Math.min(30, Math.max(1, +e.target.value));
@@ -4263,7 +4373,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;

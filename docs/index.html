@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=78">
+<link rel="stylesheet" href="styles.css?v=79">
 </head>
 <body>
 <main class="home">
@@ -106,8 +106,10 @@
           <span class="section-title" id="rhythmTitle"></span>
           <button class="reset" data-action="reset">恢復預設</button>
         </div>
+        <div class="n-modes belly-modes" id="bellyModes" hidden></div>
         <div class="panel rows" id="phaseRows"></div>
         <p class="hint" id="cycleText"></p>
+        <p class="hint bs-care" id="bsCare" hidden>變慢的時候不用吸得更深。如果頭暈或心跳很快，就吸淺一點、順一點，或先回到平常的呼吸。</p>
       </div>
 
       <div class="section-head">
@@ -173,6 +175,9 @@
         <path class="ball-main" data-k="ball" d="M184 125A34 34 0 1 1 116 125A34 34 0 1 1 184 125Z"></path>
       </svg>
 
+      <!-- 諧振式呼吸「慢慢變慢」：現在每分鐘幾次 -->
+      <div class="bs-rate" id="bsRate" data-fxclear hidden><span>每分鐘</span><b id="bsRateVal"></b><span>次</span></div>
+
       <!-- 其他練習：波形圖 -->
       <div class="anim anim-wave" id="animWave" data-fxvis hidden>
         <div class="wave-box">
@@ -190,10 +195,26 @@
         <span class="phase-label" id="phaseLabel"></span>
         <span class="phase-count" id="countText"></span>
       </div>
+
+      <!-- 諧振式呼吸「慢慢變慢」：速度線。整段練習每一口氣多快，圓點是現在走到哪裡 -->
+      <div class="bs-chart" id="bsChart" role="img" data-fxclear hidden>
+        <div class="bs-chart-row" aria-hidden="true">
+          <div class="bs-chart-y"><span id="bsHi"></span><span id="bsLo"></span></div>
+          <svg width="270" height="52" viewBox="0 0 270 52">
+            <line class="wave-guide" x1="0" y1="6" x2="270" y2="6" stroke-width="1"></line>
+            <line class="wave-guide" x1="0" y1="46" x2="270" y2="46" stroke-width="1"></line>
+            <path class="bs-plan" id="bsPlan" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path class="bs-done" id="bsDone" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle class="bs-mark" id="bsMark" r="4.5" stroke-width="2"></circle>
+          </svg>
+        </div>
+        <div class="bs-chart-x" aria-hidden="true"><span>0:00</span><span id="bsEndT"></span></div>
+      </div>
     </div>
 
     <button class="resume-tip" id="resumeTip" data-action="resume" hidden>聲音已暫停，點一下繼續</button>
-    <div class="run-btns">
+    <div class="run-btns" id="runBtns">
+      <button class="btn btn-secondary bs-hold" id="bsHoldBtn" data-action="bs-hold" hidden>先停在這個速度</button>
       <button class="btn btn-secondary" id="gPauseBtn" data-action="g-pause">暫停</button>
       <button class="btn btn-primary" id="gResumeBtn" data-action="g-resume" hidden>繼續</button>
       <button class="btn btn-secondary run-stop" id="gStopBtn" data-action="stop">停止</button>
@@ -829,6 +850,6 @@
   </div>
 </section>
 
-<script src="app.js?v=97"></script>
+<script src="app.js?v=98"></script>
 </body>
 </html>
