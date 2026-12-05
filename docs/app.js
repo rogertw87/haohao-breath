@@ -673,7 +673,7 @@ function stopMusic(immediate) {
 }
 
 // ---------- 我的錄音（使用者自己上傳，只存在這台裝置的瀏覽器裡，不會上傳到網站） ----------
-const MINE_MAX = 10, MINE_MB = 60;
+const MINE_MAX = 10, MINE_MB = 200;   // 最多幾個、每個最多幾 MB。檔案存在這台裝置的瀏覽器裡，太大可能存不進去，所以還是留一個上限
 let mine = [];        // [{ id, name }]
 const myUrls = {};    // id → 播放用的網址
 const stripExt = n => String(n || '').replace(/\.[^.]+$/, '') || '錄音';
@@ -726,7 +726,7 @@ function addMine(f) {
       lsRenderSetup(); return;
     }
     state.music = 'mine:' + id; save(); renderMusicSetup();
-  }).catch(() => alert('無法儲存這個檔案，請換一個試試。'));
+  }).catch(() => alert('無法儲存這個檔案。可能是這台裝置留給網站的空間不夠，請換小一點的檔案試試。'));
 }
 function delMine(m) {
   if (!confirm('要刪除「' + m.name + '」嗎？')) return;
