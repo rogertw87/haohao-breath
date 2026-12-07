@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=81">
+<link rel="stylesheet" href="styles.css?v=82">
 </head>
 <body>
 <main class="home">
@@ -63,8 +63,8 @@
   </div>
   <div class="home-inner">
     <h1 class="title">好好呼吸</h1>
-    <!-- 提醒自己：「我的句子」裡自己加的句子，每天在這裡看到（還沒有就不出現）；點一下去新增、修改 -->
-    <button class="remind" id="remindHome" data-action="remind-open" hidden><span class="remind-in"><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></span></button>
+    <!-- 提醒自己：「我的句子」裡自己加的句子，每天在這裡看到（還沒有就不出現）；點一下收起來，今天不再出現，明天再出現 -->
+    <button class="remind" id="remindHome" data-action="remind-hide" title="點一下收起來，明天再出現" hidden><span class="remind-in"><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></span></button>
     <!-- 點亮：銀河（或地藏王菩薩的畫）練到哪裡，提醒今天練了沒；點一下打開勳章 -->
     <button class="lit" id="lit" data-action="lit-close" hidden>
       <div class="lit-pic">
@@ -259,7 +259,7 @@
   </div>
 </section>
 
-<!-- 我的句子（原本叫「提醒自己的話」）：清單、新增、修改、刪除、一次貼很多句（從「抽牌」的畫面，或點首頁標題下面那一塊進來） -->
+<!-- 我的句子（原本叫「提醒自己的話」）：清單、新增、修改、刪除、一次貼很多句（從「抽牌」的畫面進來） -->
 <section class="screen remind-page" id="remindPage" hidden>
   <div class="remind-inner">
     <div class="remind-list" id="remindList">
@@ -910,6 +910,6 @@
   </div>
 </section>
 
-<script src="app.js?v=101"></script>
+<script src="app.js?v=102"></script>
 </body>
 </html>

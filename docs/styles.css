@@ -252,8 +252,11 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .btn-secondary { border: 1px solid var(--line-2); background: var(--card); color: var(--ink); }
 
 /* ---------- 我的句子（原本叫「提醒自己的話」） ---------- */
-/* 首頁標題下面的那一塊（還沒有提醒就不出現） */
-.remind { display: block; width: 100%; margin: -18px 0 34px; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; text-align: left; text-shadow: inherit; cursor: pointer; }
+/* 首頁標題下面的那一塊（還沒有提醒就不出現）。點一下：淡掉、收起來（和「點亮銀河」「今天的統計」一樣） */
+.remind { display: block; width: 100%; margin: -18px 0 34px; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; text-align: left; text-shadow: inherit; cursor: pointer;
+  max-height: 480px; overflow: hidden; transition: opacity .25s ease, max-height .32s ease, margin .32s ease, padding .32s ease; }
+.remind.bye { opacity: 0; max-height: 0; margin: 0; padding-top: 0; padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .remind { transition: none; } }
 .remind:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
 /* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，右邊留空不要疊到 */
 :root[data-theme="chakra"] .remind, :root[data-theme="chakra7"] .remind, :root[data-theme="gold"] .remind, :root[data-theme="senko"] .remind { padding-right: 78px; }
