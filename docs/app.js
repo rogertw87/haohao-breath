@@ -62,7 +62,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {} });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {}, draw: {} });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -78,8 +78,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -934,12 +934,13 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
   document.body.style.overflow = mode ? 'hidden' : '';
   galSync();
-  remindRender();   // 提醒自己的話：回首頁、練完的時候都照今天的日期重畫
+  remindRender();   // 提醒自己的那幾句：回首頁、練完的時候都照今天的日期重畫
+  drawRender();     // 首頁「抽牌」那一列的小字、抽牌的畫面
 }
 function bind(key, val) { document.querySelectorAll('[data-bind="' + key + '"]').forEach(el => { el.textContent = val; }); }
 
@@ -969,6 +970,12 @@ function renderHome() {
     } else row.addEventListener('click', () => openEx(i));
     list.appendChild(row);
   });
+  // 最下面一列「抽牌」：隨時抽一張自己寫的句子來看。名字下面的小字由 drawRender() 填
+  const dr = document.createElement('button');
+  dr.className = 'row row-draw'; dr.dataset.action = 'draw-open';
+  dr.innerHTML = '<span class="row-main"><span class="row-icon">' + DRAW_ICON + '</span><span class="row-text"><span class="row-name">抽牌</span><span class="row-sub" id="drawSub"></span></span></span>';
+  list.appendChild(dr);
+  drawRender();
 }
 
 const MODES = {
@@ -3016,16 +3023,17 @@ $('lsRunVols').addEventListener('pointerdown', () => { lsVolHold = true; });
 ['pointerdown', 'input', 'keydown'].forEach(ev => $('lsRun').addEventListener(ev, () => { if (ls) ls.poke = performance.now(); }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ls) { lockWake(); lsTick(); } });
 
-// ---------- 提醒自己的話 ----------
-// 使用者自己新增的幾句話，每天在首頁最上面和練習完成的畫面看到。網站本身不放任何內容。
-// state.remind：清單 [{ id, t 內容, c 新增的時間 }]，照新增的先後排；state.remindMode：每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。這兩項跟著雲端同步
+// ---------- 我的句子（原本叫「提醒自己的話」） ----------
+// 使用者自己新增的句子：每天在首頁最上面和練習完成的畫面看到，也可以在「抽牌」裡隨時抽一張來看。網站本身不放任何內容。
+// state.remind：清單 [{ id, t 內容, c 新增的時間 }]，照新增的先後排；state.remindMode：首頁每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。這兩項跟著雲端同步
 // state.remindPick：輪流的時候，這台裝置每天顯示了哪一句 { h: { 日期: id }, last: 上一次顯示的那一句 }。各台裝置自己記，不同步
-var REMIND_MAX = 60, REMIND_SHOW = 3;   // 一句最多幾個字；「全部」時最多顯示幾句
-var remindUi = { mode: 'list', id: null, msg: '', del: false };   // 「提醒自己的話」的畫面：清單／新增／修改、正在改哪一句、剛剛做了什麼、是不是在問要不要刪
+var REMIND_MAX = 100, REMIND_SHOW = 3;   // 一句最多幾個字；首頁「全部」時最多顯示幾句
+// 「我的句子」的畫面：清單／新增／修改／一次貼很多句、正在改哪一句、剛剛做了什麼、是不是在問要不要刪、從哪裡進來的（'home' 首頁那一塊，'draw' 抽牌的畫面；按返回回到那裡）
+var remindUi = { mode: 'list', id: null, msg: '', del: false, from: 'home' };
 function remindLen(s) { return Array.from(String(s)).length; }   // 照「字」算，表情符號算一個字
 function remindCut(s) { return Array.from(String(s)).slice(0, REMIND_MAX).join(''); }
 function remindAll() { return (Array.isArray(state.remind) ? state.remind : []).filter(x => x && typeof x.id === 'string' && typeof x.t === 'string' && x.t.trim()); }
-// 今天要顯示的提醒
+// 今天首頁要顯示的提醒
 function remindNow() {
   const R = remindAll();
   if (!R.length) return [];
@@ -3055,13 +3063,14 @@ function remindRender() {
     el.hidden = !now.length;
   });
 }
-// 「提醒自己的話」的畫面
+// 「我的句子」的畫面
 function remindRenderPage() {
-  remindEnsure();   // 新的一天第一件事就是打開這個畫面：先決定今天輪到哪一句，「今天」的標記才對
+  remindEnsure();   // 新的一天第一件事就是打開這個畫面：先決定今天輪到哪一句，「首頁」的標記才對
   const R = remindAll(), n = R.length, now = remindNow(), one = state.remindMode === 'one', U = remindUi;
-  const form = U.mode !== 'list', editing = U.mode === 'edit' && R.some(x => x.id === U.id);
-  $('remindList').hidden = form;
+  const form = U.mode === 'add' || U.mode === 'edit', bulk = U.mode === 'bulk', editing = U.mode === 'edit' && R.some(x => x.id === U.id);
+  $('remindList').hidden = form || bulk;
   $('remindForm').hidden = !form;
+  $('remindBulk').hidden = !bulk;
   if (form) {
     $('remindFormTitle').textContent = editing ? '修改這一句' : '新增一句';
     $('remindDel').hidden = !editing || U.del;
@@ -3069,9 +3078,10 @@ function remindRenderPage() {
     remindCount();
     return;
   }
+  if (bulk) { remindBulkCount(); return; }
   $('remindStore').textContent = sync ? '會跟著雲端同步，存在你自己的 Google 雲端硬碟，別人看不到。' : '只存在這台裝置上，不會傳到網站。';
   document.querySelectorAll('#remindList [data-mode]').forEach(b => { const on = (b.dataset.mode === 'one') === one; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('remindInfo').textContent = U.msg || (!n ? '' : one ? '一共 ' + n + ' 句，照順序每天一句。' : n > REMIND_SHOW ? '一共 ' + n + ' 句。每天顯示最前面的 ' + REMIND_SHOW + ' 句。' : '一共 ' + n + ' 句，每天都顯示。');
+  $('remindInfo').textContent = U.msg || (!n ? '' : '一共 ' + n + ' 句，每一句都抽得到。' + (one ? '首頁照順序每天一句。' : n > REMIND_SHOW ? '首頁顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
   $('remindEmpty').hidden = n > 0;
   const box = $('remindItems');
   box.textContent = '';
@@ -3079,7 +3089,7 @@ function remindRenderPage() {
     const b = document.createElement('button'), top = document.createElement('span'), no = document.createElement('span'), t = document.createElement('span');
     b.className = 'remind-item'; b.dataset.action = 'remind-edit'; b.dataset.id = x.id;
     top.className = 'remind-item-top'; no.textContent = '第 ' + (i + 1) + ' 句'; top.appendChild(no);
-    if (now.includes(x)) { const tag = document.createElement('span'); tag.className = 'remind-today'; tag.textContent = '今天'; top.appendChild(tag); }
+    if (now.includes(x)) { const tag = document.createElement('span'); tag.className = 'remind-today'; tag.textContent = '首頁'; top.appendChild(tag); }
     t.className = 'remind-item-t'; t.textContent = x.t;
     b.append(top, t); box.appendChild(b);
   });
@@ -3093,13 +3103,38 @@ function remindCount(e) {
 }
 $('remindText').addEventListener('input', remindCount);
 $('remindText').addEventListener('compositionend', () => remindCount());
-// 換到清單、新增或修改。表單剛打開時把要修改的那一句放進欄位
-function remindGo(mode, id, msg) {
-  remindUi = { mode: mode || 'list', id: id == null ? null : id, msg: msg || '', del: false };
-  if (remindUi.mode !== 'list') { const it = remindAll().find(x => x.id === remindUi.id); $('remindText').value = remindUi.mode === 'edit' && it ? it.t : ''; }
+// 一次貼很多句：一行一句，空的行不算；太長的只留前面 REMIND_MAX 個字
+function remindParse() {
+  let over = 0;
+  const a = $('remindBulkText').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { if (remindLen(l) > REMIND_MAX) { over++; return remindCut(l).trim(); } return l; });
+  return { a, over };
+}
+function remindBulkCount() {
+  const r = remindParse(), n = r.a.length, b = $('remindBulkSave');
+  $('remindBulkInfo').textContent = !n ? '還沒有貼上任何句子。' : '看到 ' + n + ' 句。' + (r.over ? '其中 ' + r.over + ' 句超過 ' + REMIND_MAX + ' 個字，只留前 ' + REMIND_MAX + ' 個字。' : '');
+  b.textContent = n ? '加入 ' + n + ' 句' : '加入';
+  b.setAttribute('aria-disabled', !n);
+}
+$('remindBulkText').addEventListener('input', remindBulkCount);
+function remindBulkSave() {
+  const r = remindParse();
+  if (!r.a.length) return;
+  const now = Date.now(), head = now.toString(36) + Math.random().toString(36).slice(2, 6);
+  state.remind = [...remindAll(), ...r.a.map((t, i) => ({ id: head + i.toString(36), t, c: now + i }))];   // 代號一句一個，新增的時間照貼上的順序往後排
+  drawReset();
+  save();
+  remindRender(); drawRender();
+  remindGo('list', null, '加入了 ' + r.a.length + ' 句，現在就抽得到。');
+}
+// 換到清單、新增、修改或一次貼很多句。表單剛打開時把要修改的那一句放進欄位。from 沒給就照原本的
+function remindGo(mode, id, msg, from) {
+  remindUi = { mode: mode || 'list', id: id == null ? null : id, msg: msg || '', del: false, from: from || remindUi.from || 'home' };
+  const m = remindUi.mode;
+  if (m === 'add' || m === 'edit') { const it = remindAll().find(x => x.id === remindUi.id); $('remindText').value = m === 'edit' && it ? it.t : ''; }
+  if (m === 'bulk') $('remindBulkText').value = '';
   remindRenderPage();
   screens.remind.scrollTop = 0;
-  if (remindUi.mode === 'add') { try { $('remindText').focus(); } catch (e) {} }
+  if (m === 'add' || m === 'bulk') { try { $(m === 'add' ? 'remindText' : 'remindBulkText').focus(); } catch (e) {} }
 }
 function remindSave() {
   const tv = remindCut($('remindText').value.trim()).trim();
@@ -3107,9 +3142,10 @@ function remindSave() {
   const L = remindAll(), editing = remindUi.mode === 'edit' && L.some(x => x.id === remindUi.id);
   const id = editing ? remindUi.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   state.remind = editing ? L.map(x => (x.id === id ? { id, t: tv, c: x.c } : x)) : [...L, { id, t: tv, c: Date.now() }];
+  drawReset();
   save();
-  remindRender();
-  remindGo('list', null, editing ? '改好了。' : state.remindMode !== 'one' && state.remind.length > REMIND_SHOW ? '加進去了。每天只顯示最前面的 ' + REMIND_SHOW + ' 句，這一句排在後面；改成「輪流一句」就輪得到。' : '加進去了。');
+  remindRender(); drawRender();
+  remindGo('list', null, editing ? '改好了。' : '加進去了，現在就抽得到。' + (state.remindMode !== 'one' && state.remind.length > REMIND_SHOW ? '首頁只顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
 }
 // 刪掉一句。刪的如果是「上一次顯示的那一句」，把記號退到它的前一句，這樣今天會改顯示它的下一句
 function remindDel() {
@@ -3118,25 +3154,96 @@ function remindDel() {
     const P = state.remindPick || {};
     if (P.last === remindUi.id) state.remindPick = { h: P.h || {}, last: i > 0 ? L[i - 1].id : null };
     state.remind = L.filter(x => x.id !== remindUi.id);
+    drawReset();
     save();
-    remindRender();
+    remindRender(); drawRender();
   }
   remindGo('list', null, i >= 0 ? '刪掉了。' : '');
 }
 function remindAction(a, b) {
-  if (a === 'open') { setMenu(false); remindGo(); show('remind'); }
-  else if (a === 'close') show(null);
+  if (a === 'open') { setMenu(false); remindGo('list', null, '', 'home'); show('remind'); }   // 點首頁標題下面的那一塊
+  else if (a === 'close') { if (remindUi.from === 'draw') drawOpen(); else show(null); }   // 從抽牌進來的回到抽牌，從首頁進來的回首頁
   else if (a === 'add') remindGo('add');
+  else if (a === 'bulk') remindGo('bulk');
   else if (a === 'cancel') remindGo();
   else if (a === 'edit') remindGo('edit', b.dataset.id);
   else if (a === 'mode') { state.remindMode = b.dataset.mode === 'one' ? 'one' : 'all'; save(); remindUi.msg = ''; remindRender(); remindRenderPage(); }
   else if (a === 'save') remindSave();
+  else if (a === 'bulk-save') remindBulkSave();
   else if (a === 'del') { remindUi.del = true; remindRenderPage(); }
   else if (a === 'del-no') { remindUi.del = false; remindRenderPage(); }
   else if (a === 'del-yes') remindDel();
 }
-// 過了半夜、切回這個畫面：照今天的日期重畫（輪流的那一句會換）
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') remindRender(); });
+
+// ---------- 抽牌 ----------
+// 首頁最下面的一列。點進去是一疊蓋著的牌，點一下翻開一張；抽的是「我的句子」裡自己加的句子。
+// 不限次數；一輪不重複，像真的一副牌，抽過的先放旁邊，全部抽完才重新洗牌。新增、修改、刪除句子以後重新洗牌。
+// state.draw：這台裝置這一輪抽過哪幾句、最近抽到哪一句、是哪一天抽的 { seen: [id], cur: id, day: 日期 }。各台裝置自己記，不同步
+// 圖示：兩張疊在一起的撲克牌，前面那一張有一個黑桃
+const DRAW_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true">'
+  + '<rect x="6" y="7" width="13" height="18" rx="2.5" transform="rotate(-14 12.5 16)" style="fill:var(--chip);stroke:var(--accent);stroke-width:1.8"></rect>'
+  + '<rect x="12.5" y="7" width="13" height="18" rx="2.5" transform="rotate(9 19 16)" style="fill:var(--card);stroke:var(--accent);stroke-width:1.8"></rect>'
+  + '<path d="M0 -6.6 C-1.6 -4.4 -5.6 -1.9 -5.6 1.3 C-5.6 3.2 -4.2 4.4 -2.6 4.4 C-1.6 4.4 -0.7 4 -0.2 3.2 C-0.3 4.6 -0.9 5.8 -1.9 6.6 L1.9 6.6 C0.9 5.8 0.3 4.6 0.2 3.2 C0.7 4 1.6 4.4 2.6 4.4 C4.2 4.4 5.6 3.2 5.6 1.3 C5.6 -1.9 1.6 -4.4 0 -6.6 Z" transform="translate(19 16.2) rotate(9) scale(.66)" style="fill:var(--accent);stroke:none"></path></svg>';
+var drawUi = { ph: 'back' };   // 'back' 牌蓋著；'face' 翻開了；'down' 正在蓋回去，等一下換下一張再翻開
+var drawT = 0;
+function drawState() { const D = state.draw; return D && typeof D === 'object' && !Array.isArray(D) ? D : {}; }
+function drawSeen() { const s = drawState().seen; return Array.isArray(s) ? s : []; }
+// 新增、修改、刪除句子以後重新洗牌（今天抽到的那一張還留著）
+function drawReset() { state.draw = { ...drawState(), seen: [] }; }
+// 最近抽到的那一句（被刪掉了就沒有）
+function drawCard() { const id = drawState().cur; return remindAll().find(x => x.id === id) || null; }
+// 抽一張：這一輪還沒抽過的裡面隨機一句；都抽過了就重新洗牌（重新洗牌後的第一張不會和剛剛那張一樣）
+function drawTake() {
+  const R = remindAll(), D = drawState();
+  if (!R.length) return false;
+  let seen = drawSeen().filter(id => R.some(x => x.id === id)), pool = R.filter(x => !seen.includes(x.id));
+  if (!pool.length) { seen = []; pool = R.length > 1 ? R.filter(x => x.id !== D.cur) : R; }
+  const it = pool[Math.floor(Math.random() * pool.length)];
+  state.draw = { seen: [...seen, it.id], cur: it.id, day: today() };
+  save();
+  return true;
+}
+// 首頁那一列的小字，和抽牌的畫面
+function drawRender() {
+  const R = remindAll(), n = R.length, card = drawCard(), cur = card && drawState().day === today() ? card : null;
+  const sub = $('drawSub');
+  // 小字：今天抽到的那一句（過了半夜就收起來）
+  if (sub) sub.textContent = !n ? '先加幾句想提醒自己的話' : cur ? '今天抽到：' + cur.t : '從你寫的 ' + n + ' 句裡抽一張';
+  if (screens.draw.hidden) return;
+  if (!card && drawUi.ph !== 'back') drawUi.ph = 'back';   // 開著的那一張被刪掉了（例如另一台裝置刪的，同步過來）：回到蓋著的樣子
+  const ph = drawUi.ph, up = ph === 'face', seen = drawSeen(), left = R.filter(x => !seen.includes(x.id)).length, len = card ? remindLen(card.t) : 0;
+  screens.draw.classList.toggle('dk', DARK_THEMES.includes(state.theme));
+  $('drawCount').textContent = !n ? '' : left > 0 ? '這一輪還有 ' + left + ' 張' : n + ' 張都抽過了，再抽會重新洗牌';
+  $('drawDeck').hidden = !n;
+  $('drawNone').hidden = n > 0;
+  $('drawFlip').classList.toggle('up', up);
+  // 牌正在蓋回去的時候先不換字，蓋好了才換成下一張。字多的用小一點的字
+  if (ph !== 'down') { const t = $('drawText'); t.textContent = card ? card.t : ''; t.className = 'draw-text' + (len > 70 ? ' xl' : len > 40 ? ' lg' : ''); }
+  $('drawCard').setAttribute('aria-label', up && card ? '抽到的牌：' + card.t + '。再點一下，換下一張' : '蓋著的一疊牌，點一下翻開最上面那一張');
+  $('drawHint').textContent = !n ? '' : ph === 'back' ? '點一下牌，翻開' : '再點一下牌，換下一張';
+  $('drawMain').textContent = !n ? '＋ 新增一句' : ph === 'back' ? '抽一張' : '再抽一張';
+  $('drawMine').textContent = n ? '我的句子（' + n + ' 句）' : '我的句子';
+}
+function drawOpen() { clearTimeout(drawT); drawUi.ph = 'back'; show('draw'); screens.draw.scrollTop = 0; }
+function drawAction(a) {
+  if (a === 'open') { setMenu(false); drawOpen(); }
+  else if (a === 'close') { clearTimeout(drawT); drawUi.ph = 'back'; $('drawFlip').classList.remove('up'); show(null); }
+  else if (a === 'mine') { clearTimeout(drawT); remindGo('list', null, '', 'draw'); show('remind'); }
+  else if (a === 'take') {
+    // 還沒有句子：直接去新增第一句
+    if (!remindAll().length) { show('remind'); remindGo('add', null, '', 'draw'); return; }
+    if (drawUi.ph === 'back') { if (drawTake()) drawUi.ph = 'face'; drawRender(); }
+    else if (drawUi.ph === 'face') {
+      // 牌開著：蓋回去，換一張再翻開。開了「減少動態效果」就直接換
+      if (reducedMotion()) { drawTake(); drawRender(); return; }
+      drawUi.ph = 'down'; drawRender();
+      clearTimeout(drawT);
+      drawT = setTimeout(() => { if (screens.draw.hidden || drawUi.ph !== 'down') return; drawUi.ph = drawTake() ? 'face' : 'back'; drawRender(); }, 420);
+    }
+  }
+}
+// 過了半夜、切回這個畫面：照今天的日期重畫（輪流的那一句會換，「今天抽到」會收起來）
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { remindRender(); drawRender(); } });
 
 // ---------- 事件 ----------
 document.addEventListener('click', e => {
@@ -3175,6 +3282,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('bp-')) bpAction(a.slice(3));
   else if (a.startsWith('rc-')) rcAction(a.slice(3));
   else if (a.startsWith('remind-')) remindAction(a.slice(7), b);
+  else if (a.startsWith('draw-')) drawAction(a.slice(5));
   else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
   else if (a === 'bs-hold') bsHoldTgl();
 });
@@ -4519,7 +4627,7 @@ function setFlat(st) {
     if (k === 'custom' || k === 'wh') Object.keys(v || {}).forEach(j => put(k + '.' + j, v[j]));
     // 聆聽選的聲音：自己上傳的錄音只在那台裝置上，不同步
     else if (k === 'lsSel') put(k, (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && !x.startsWith('mine:')));
-    // 提醒自己的話：一句一項（remind.代號），兩台裝置各自新增的合起來都在，不會互相蓋掉；刪掉的也有時間，不會被另一台加回來
+    // 我的句子：一句一項（remind.代號），兩台裝置各自新增的合起來都在，不會互相蓋掉；刪掉的也有時間，不會被另一台加回來
     else if (k === 'remind') (Array.isArray(v) ? v : []).forEach(x => { if (x && /^[a-z0-9]+$/i.test(x.id) && typeof x.t === 'string' && x.t.trim()) put(k + '.' + x.id, { t: x.t, c: +x.c || 0 }); });
     else put(k, v);
   });
@@ -4545,7 +4653,7 @@ function applySet(f) {
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
   });
-  // 提醒自己的話：把一句一項的排回清單，照新增的先後
+  // 我的句子：把一句一項的排回清單，照新增的先後
   const rm = o.remind && typeof o.remind === 'object' && !Array.isArray(o.remind) ? o.remind : {};
   state.remind = Object.keys(rm).filter(id => rm[id] && typeof rm[id].t === 'string' && rm[id].t.trim()).map(id => ({ id, t: remindCut(rm[id].t), c: +rm[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
   if (state.remindMode !== 'one') state.remindMode = 'all';
@@ -4676,6 +4784,7 @@ function refreshSynced() {
   if (!screens.whSetup.hidden) whRenderSetup();
   if (!screens.lsSetup.hidden) lsRenderSetup();
   remindRender();
+  drawRender();
   if (!screens.remind.hidden && remindUi.mode === 'list') remindRenderPage();   // 正在打字的時候不動它
 }
 function syncNow() {
@@ -4843,7 +4952,7 @@ function paintSync() {
   }
   const nd = state.sy ? Object.keys(state.sy.others || {}).length + 1 : 1;
   $('syncNote').textContent = (sync && nd > 1 ? '這個帳號裡有 ' + nd + ' 台裝置的紀錄，已經合在一起。' : '') +
-    '同步的有練習紀錄、勳章、冰人呼吸的閉氣紀錄、練習設定和提醒自己的話；音量和自己上傳的錄音只留在這台裝置。資料存在你自己的 Google 雲端硬碟裡一個隱藏的專用資料夾，只有好好呼吸讀得到，別人（包括做這個網站的人）都看不到。';
+    '同步的有練習紀錄、勳章、冰人呼吸的閉氣紀錄、練習設定和「我的句子」；音量和自己上傳的錄音只留在這台裝置。資料存在你自己的 Google 雲端硬碟裡一個隱藏的專用資料夾，只有好好呼吸讀得到，別人（包括做這個網站的人）都看不到。';
   // 勳章頁的說明
   $('bStore').textContent = sync ? '紀錄會同步到你的 Google 雲端硬碟（' + (sync.email || '已登入') + '），換手機、用電腦登入同一個帳號就看得到。'
     : '紀錄只存在這支手機，換手機或清除瀏覽器資料會不見。';

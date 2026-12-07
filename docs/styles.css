@@ -251,7 +251,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .btn-primary { border: none; background: var(--ink); color: var(--screen); }
 .btn-secondary { border: 1px solid var(--line-2); background: var(--card); color: var(--ink); }
 
-/* ---------- 提醒自己的話 ---------- */
+/* ---------- 我的句子（原本叫「提醒自己的話」） ---------- */
 /* 首頁標題下面的那一塊（還沒有提醒就不出現） */
 .remind { display: block; width: 100%; margin: -18px 0 34px; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; text-align: left; text-shadow: inherit; cursor: pointer; }
 .remind:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
@@ -269,7 +269,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 @media (prefers-reduced-motion: reduce) { .remind-done { animation: none; } }
 /* 內容比螢幕高的時候（很小的手機、特大的字、很長的提醒）完成畫面可以往下捲，不會被切掉 */
 #done .run-inner, #whDone .run-inner, #rbDone .run-inner, #bpDone .run-inner, #rcDone .run-inner { overflow-y: auto; }
-/* 「提醒自己的話」的畫面：清單、新增、修改。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
+/* 「我的句子」的畫面：清單、新增、修改、一次貼很多句。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
 .remind-page { z-index: 4; }
 .remind-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 44px 20px 40px; box-sizing: border-box; background: color-mix(in srgb, var(--screen) 74%, transparent); }
 .remind-list, .remind-form { flex: 1; display: flex; flex-direction: column; gap: 14px; }
@@ -300,6 +300,50 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .remind-link { align-self: center; min-height: 44px; margin-top: auto; padding: 0 8px; border: none; background: none; font-size: calc(14px * var(--fs, 1)); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .remind-ask { display: flex; align-items: center; gap: 8px; margin-top: auto; }
 .remind-ask > span { flex: 1; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+
+/* 首頁的提醒：一句最多顯示兩行（句子可以到 100 個字） */
+.remind .remind-lines span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* 我的句子：「一次貼很多句」 */
+.remind-bulk-link { margin: -8px 0 -10px; }
+#remindBulkSave { margin-top: 6px; }
+#remindBulkSave[aria-disabled="true"] { opacity: .4; }
+
+/* ---------- 抽牌 ---------- */
+/* 首頁最下面那一列：名字下面多一行小字（今天抽到的那一句） */
+.row-draw { padding-top: 19px; padding-bottom: 19px; }
+.row-text { display: block; flex: 1; min-width: 0; }
+.row-draw .row-main { flex: 1; }
+.row-draw .row-name { display: block; }
+.row-sub { display: block; font-size: calc(14px * var(--fs, 1)); line-height: 1.5; color: var(--ink); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-draw .row-icon svg { width: 30px; height: 30px; }
+/* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，小字右邊留空不要疊到 */
+:root[data-theme="chakra"] .row-draw, :root[data-theme="chakra7"] .row-draw, :root[data-theme="gold"] .row-draw, :root[data-theme="senko"] .row-draw { padding-right: 78px; }
+/* 抽牌的畫面。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
+/* 牌背的顏色：淺色主題用標題的顏色；深色主題（.dk）用壓暗的同一個顏色 */
+.draw-page { z-index: 4; --draw-back: var(--ink-2); --draw-ln: color-mix(in srgb, var(--screen) 55%, transparent); }
+.draw-page.dk { --draw-back: color-mix(in srgb, var(--ink-2) 38%, var(--screen)); --draw-ln: color-mix(in srgb, var(--ink-2) 70%, transparent); }
+.draw-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 44px 20px 40px; box-sizing: border-box; background: color-mix(in srgb, var(--screen) 74%, transparent); }
+.draw-page .back { padding: 8px 4px; }
+.draw-inner .btn { flex: none; }
+.draw-count, .draw-hint { min-height: calc(24px * var(--fs, 1)); }
+.draw-hint { text-align: center; }
+.draw-deck { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.draw-card { display: block; position: relative; flex: none; width: min(calc(220px * var(--fs, 1)), calc(100% - 16px)); height: calc(308px * var(--fs, 1)); margin: 0 8px 8px 0; padding: 0; border: none; border-radius: 16px; background: none; text-shadow: none; cursor: pointer; }
+.draw-stack { position: absolute; inset: 0; border-radius: 16px; background: var(--draw-back); box-shadow: inset 0 0 0 1px var(--draw-ln); transform: translate(4px, 4px); }
+.draw-stack-2 { transform: translate(8px, 8px); }
+.draw-stage { display: block; position: absolute; inset: 0; perspective: 900px; }
+.draw-flip { display: block; position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
+.draw-flip.up { transform: rotateY(180deg); }
+.draw-back, .draw-face { position: absolute; inset: 0; box-sizing: border-box; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.draw-back { background: radial-gradient(circle at 50% 50%, transparent 0 21px, var(--draw-ln) 21px 22.5px, transparent 22.5px 33px, var(--draw-ln) 33px 34px, transparent 34px), var(--draw-back); box-shadow: inset 0 0 0 7px var(--draw-back), inset 0 0 0 8px var(--draw-ln), 0 8px 20px var(--shadow); }
+.draw-face { transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; padding: 30px 17px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 20px var(--shadow); color: var(--ink); }
+.draw-text { display: block; font-size: calc(17px * var(--fs, 1)); line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
+.draw-text.lg { font-size: calc(15px * var(--fs, 1)); }
+.draw-text.xl { font-size: calc(14px * var(--fs, 1)); }
+.draw-none { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0; padding: 30px 12px; text-align: center; font-size: calc(15px * var(--fs, 1)); line-height: 1.9; color: var(--muted); }
+#drawMine { margin-top: -6px; }
+/* 開了「減少動態效果」：牌不翻，直接換 */
+@media (prefers-reduced-motion: reduce) { .draw-flip { transition: none; } }
 
 /* ---------- 練習畫面 ---------- */
 .run-inner {
