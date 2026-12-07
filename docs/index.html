@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=79">
+<link rel="stylesheet" href="styles.css?v=80">
 </head>
 <body>
 <main class="home">
@@ -53,6 +53,7 @@
         </div>
       </div>
       <button class="menu-item" data-action="badges-open"><svg viewBox="0 0 24 24"><path d="M8.5 3l2.6 6.4M15.5 3l-2.6 6.4M12 9.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11"></path></svg><span>勳章</span></button>
+      <button class="menu-item" data-action="remind-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14V16H10l-5 4Z"></path><path d="M9 9h6M9 12h4"></path></svg><span>提醒自己的話</span></button>
       <button class="menu-item" id="syncItem" data-action="sync-open" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.4 9.1 4.7 4.7 0 0 0 7 18.5Z"></path><path id="syncMark" d=""></path></svg><span>雲端同步</span><span class="sync-st" id="syncSt" hidden></span></button>
       <a class="menu-item" href="help.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01"></path></svg><span>使用說明</span></a>
       <a class="menu-item" href="thanks.html"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg><span>感謝</span></a>
@@ -63,6 +64,8 @@
   </div>
   <div class="home-inner">
     <h1 class="title">好好呼吸</h1>
+    <!-- 提醒自己的話：自己新增的幾句話，每天在這裡看到（還沒有就不出現）；點一下去新增、修改 -->
+    <button class="remind" id="remindHome" data-action="remind-open" hidden><span class="remind-in"><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></span></button>
     <!-- 點亮：銀河（或地藏王菩薩的畫）練到哪裡，提醒今天練了沒；點一下打開勳章 -->
     <button class="lit" id="lit" data-action="lit-close" hidden>
       <div class="lit-pic">
@@ -229,10 +232,36 @@
       <span class="done-tag">完成</span>
       <span class="done-time" id="doneTime">3:00</span>
       <span class="done-name" data-bind="name"></span>
+      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="start">再練一次</button>
       <button class="btn btn-secondary" data-action="close">回首頁</button>
+    </div>
+  </div>
+</section>
+
+<!-- 提醒自己的話：清單、新增、修改、刪除（選單，或點首頁那一塊進來） -->
+<section class="screen remind-page" id="remindPage" hidden>
+  <div class="remind-inner">
+    <div class="remind-list" id="remindList">
+      <button class="back" data-action="remind-close">← 返回</button>
+      <h2 class="ex-name remind-title">提醒自己的話</h2>
+      <p class="remind-sub">想每天提醒自己的話，用自己的話寫。會出現在首頁最上面，和練習完成的畫面。<span id="remindStore"></span></p>
+      <button class="btn btn-primary" data-action="remind-add">＋ 新增一句</button>
+      <div class="remind-mode"><span>每天顯示</span><button class="remind-pill" data-action="remind-mode" data-mode="all" aria-pressed="true">全部</button><button class="remind-pill" data-action="remind-mode" data-mode="one" aria-pressed="false">輪流一句</button></div>
+      <p class="remind-sub remind-info" id="remindInfo" aria-live="polite"></p>
+      <p class="remind-sub remind-empty" id="remindEmpty">還沒有提醒自己的話。按上面的「新增一句」，寫一句想每天看到的話。</p>
+      <div class="remind-items" id="remindItems"></div>
+    </div>
+    <div class="remind-form" id="remindForm" hidden>
+      <button class="back" data-action="remind-cancel">← 取消</button>
+      <h2 class="ex-name remind-title" id="remindFormTitle">新增一句</h2>
+      <label class="remind-field"><span>提醒自己的話</span><textarea id="remindText" rows="3" placeholder="用自己的話寫，短短的就好"></textarea></label>
+      <span class="remind-cnt" id="remindCnt">0 / 60</span>
+      <button class="btn btn-primary" id="remindSave" data-action="remind-save" aria-disabled="true">儲存</button>
+      <button class="remind-link" id="remindDel" data-action="remind-del" hidden>刪除這一句</button>
+      <div class="remind-ask" id="remindAsk" role="alert" hidden><span>刪掉以後找不回來。</span><button class="remind-pill go" data-action="remind-del-yes">刪除</button><button class="remind-pill" data-action="remind-del-no">不要</button></div>
     </div>
   </div>
 </section>
@@ -414,6 +443,7 @@
         <div id="whResults"></div>
       </div>
       <span class="wh-done-note">這不是比賽，不需要硬撐。</span>
+      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="wh-start">再練一次</button>
@@ -521,6 +551,7 @@
       <span class="done-tag">完成</span>
       <span class="rb-done-title">練完了</span>
       <span class="rb-done-text" id="rbDoneText"></span>
+      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="rb-start">再練一次</button>
@@ -619,6 +650,7 @@
       <span class="done-tag">完成</span>
       <span class="rb-done-title">練完了</span>
       <span class="rb-done-text" id="bpDoneText"></span>
+      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="bp-start">再練一次</button>
@@ -711,6 +743,7 @@
       <span class="rb-done-title">唸完了</span>
       <span class="rb-done-text" id="rcDoneText"></span>
       <span class="bz-streak" id="bzStreak" hidden></span>
+      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="rc-start">再唸一次</button>
@@ -850,6 +883,6 @@
   </div>
 </section>
 
-<script src="app.js?v=99"></script>
+<script src="app.js?v=100"></script>
 </body>
 </html>

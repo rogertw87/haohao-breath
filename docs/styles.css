@@ -251,6 +251,56 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .btn-primary { border: none; background: var(--ink); color: var(--screen); }
 .btn-secondary { border: 1px solid var(--line-2); background: var(--card); color: var(--ink); }
 
+/* ---------- 提醒自己的話 ---------- */
+/* 首頁標題下面的那一塊（還沒有提醒就不出現） */
+.remind { display: block; width: 100%; margin: -18px 0 34px; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; text-align: left; text-shadow: inherit; cursor: pointer; }
+.remind:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
+/* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，右邊留空不要疊到 */
+:root[data-theme="chakra"] .remind, :root[data-theme="chakra7"] .remind, :root[data-theme="gold"] .remind, :root[data-theme="senko"] .remind { padding-right: 78px; }
+.remind-in { display: block; padding-left: 12px; border-left: 2px solid var(--line); }
+.remind-tag { display: block; font-size: calc(11px * var(--fs, 1)); letter-spacing: .2em; line-height: 1.6; color: var(--ink-2); }
+.remind-lines { display: block; }
+.remind-lines span { display: block; font-size: calc(17px * var(--fs, 1)); line-height: 1.9; color: var(--ink); overflow-wrap: anywhere; }
+/* 練習完成的畫面：「完成」那一組的下面，慢慢浮出來 */
+.remind-done { align-self: stretch; margin-top: 10px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; animation: remindIn .9s ease-out .4s both; }
+.remind-done .remind-tag { text-indent: .2em; }
+.remind-done .remind-lines span { font-size: calc(18px * var(--fs, 1)); }
+@keyframes remindIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .remind-done { animation: none; } }
+/* 內容比螢幕高的時候（很小的手機、特大的字、很長的提醒）完成畫面可以往下捲，不會被切掉 */
+#done .run-inner, #whDone .run-inner, #rbDone .run-inner, #bpDone .run-inner, #rcDone .run-inner { overflow-y: auto; }
+/* 「提醒自己的話」的畫面：清單、新增、修改。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
+.remind-page { z-index: 4; }
+.remind-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 44px 20px 40px; box-sizing: border-box; background: color-mix(in srgb, var(--screen) 74%, transparent); }
+.remind-list, .remind-form { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.remind-page .back { padding: 8px 4px; }
+.remind-title { margin: 0 4px 4px; }
+.remind-sub { margin: 0 4px; font-size: calc(14px * var(--fs, 1)); line-height: 1.7; color: var(--muted); }
+.remind-info { min-height: calc(24px * var(--fs, 1)); }
+.remind-empty { padding: 10px 0; font-size: calc(15px * var(--fs, 1)); line-height: 1.8; }
+.remind-mode { display: flex; align-items: center; gap: 8px; margin: 0 4px; }
+.remind-mode > span { margin-right: auto; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
+.remind-pill { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: calc(14px * var(--fs, 1)); white-space: nowrap; cursor: pointer; }
+.remind-pill.on { background: var(--sel, var(--ink)); color: var(--selfg, var(--screen)); border-color: var(--sel, var(--ink)); }
+.remind-pill.go { background: var(--ink); color: var(--screen); border-color: var(--ink); }
+.remind-items { display: flex; flex-direction: column; gap: 8px; margin-top: -6px; }
+.remind-item { display: flex; flex-direction: column; gap: 4px; width: 100%; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.remind-item:hover { border-color: var(--accent); }
+.remind-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+.remind-today { flex: none; padding: 1px 9px; border-radius: 10px; background: var(--soft-2); color: var(--ink-2); font-size: calc(11px * var(--fs, 1)); }
+.remind-item-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: calc(15px * var(--fs, 1)); line-height: 1.7; overflow-wrap: anywhere; }
+.remind-field { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.remind-field > span { font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: var(--ink-2); }
+.remind-field textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); line-height: 1.7; padding: 10px 12px; resize: none; text-shadow: none; }
+.remind-field textarea::placeholder { color: var(--muted-2); opacity: .8; }
+.remind-field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.remind-cnt { margin: -8px 4px 0; text-align: right; font: 400 calc(12px * var(--fs, 1)) var(--mono); color: var(--muted); }
+#remindSave { margin-top: 6px; }
+#remindSave[aria-disabled="true"] { opacity: .4; }
+.remind-link { align-self: center; min-height: 44px; margin-top: auto; padding: 0 8px; border: none; background: none; font-size: calc(14px * var(--fs, 1)); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.remind-ask { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.remind-ask > span { flex: 1; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+
 /* ---------- 練習畫面 ---------- */
 .run-inner {
   width: 100%; max-width: 480px; display: flex; flex-direction: column;
