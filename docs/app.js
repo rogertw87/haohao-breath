@@ -62,7 +62,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {}, draw: {} });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {}, draw: {}, remindHide: null });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -78,8 +78,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw, remindHide } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw, remindHide })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -3027,8 +3027,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ls
 // 使用者自己新增的句子：每天在首頁最上面和練習完成的畫面看到，也可以在「抽牌」裡隨時抽一張來看。網站本身不放任何內容。
 // state.remind：清單 [{ id, t 內容, c 新增的時間 }]，照新增的先後排；state.remindMode：首頁每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。這兩項跟著雲端同步
 // state.remindPick：輪流的時候，這台裝置每天顯示了哪一句 { h: { 日期: id }, last: 上一次顯示的那一句 }。各台裝置自己記，不同步
+// state.remindHide：首頁那一塊哪一天被點掉了（那一天不再出現，隔天再出現）。各台裝置自己記，不同步
 var REMIND_MAX = 100, REMIND_SHOW = 3;   // 一句最多幾個字；首頁「全部」時最多顯示幾句
-// 「我的句子」的畫面：清單／新增／修改／一次貼很多句、正在改哪一句、剛剛做了什麼、是不是在問要不要刪、從哪裡進來的（'home' 首頁那一塊，'draw' 抽牌的畫面；按返回回到那裡）
+// 「我的句子」的畫面：清單／新增／修改／一次貼很多句、正在改哪一句、剛剛做了什麼、是不是在問要不要刪、從哪裡進來的（'draw' 抽牌的畫面，按返回回到那裡）
 var remindUi = { mode: 'list', id: null, msg: '', del: false, from: 'home' };
 function remindLen(s) { return Array.from(String(s)).length; }   // 照「字」算，表情符號算一個字
 function remindCut(s) { return Array.from(String(s)).slice(0, REMIND_MAX).join(''); }
@@ -3052,7 +3053,7 @@ function remindEnsure() {
   state.remindPick = { h: n, last: it.id };
   save();
 }
-// 首頁和各個完成畫面上的那一塊：有提醒才出現
+// 首頁和各個完成畫面上的那一塊：有提醒才出現。首頁那一塊今天被點掉了就不出現（完成畫面的不受影響）
 function remindRender() {
   remindEnsure();
   const now = remindNow();
@@ -3060,7 +3061,9 @@ function remindRender() {
     const box = el.querySelector('.remind-lines');
     box.textContent = '';
     now.forEach(r => { const s = document.createElement('span'); s.textContent = r.t; box.appendChild(s); });
-    el.hidden = !now.length;
+    const home = el.id === 'remindHome';
+    el.hidden = !now.length || (home && state.remindHide === today());
+    if (home) el.classList.remove('bye');
   });
 }
 // 「我的句子」的畫面
@@ -3161,8 +3164,15 @@ function remindDel() {
   remindGo('list', null, i >= 0 ? '刪掉了。' : '');
 }
 function remindAction(a, b) {
-  if (a === 'open') { setMenu(false); remindGo('list', null, '', 'home'); show('remind'); }   // 點首頁標題下面的那一塊
-  else if (a === 'close') { if (remindUi.from === 'draw') drawOpen(); else show(null); }   // 從抽牌進來的回到抽牌，從首頁進來的回首頁
+  if (a === 'hide') {
+    // 點首頁標題下面的那一塊：先淡掉、收起來，再記下今天點掉了；明天再出現。開了「減少動態效果」就直接收起來
+    const el = $('remindHome'), done = () => { state.remindHide = today(); save(); remindRender(); };
+    if (el.classList.contains('bye')) return;
+    if (reducedMotion()) { done(); return; }
+    el.classList.add('bye');
+    setTimeout(done, 340);
+  }
+  else if (a === 'close') { if (remindUi.from === 'draw') drawOpen(); else show(null); }   // 從抽牌進來的回到抽牌
   else if (a === 'add') remindGo('add');
   else if (a === 'bulk') remindGo('bulk');
   else if (a === 'cancel') remindGo();
