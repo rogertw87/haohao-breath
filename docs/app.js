@@ -62,7 +62,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0 });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {} });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -78,8 +78,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -934,11 +934,12 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
   document.body.style.overflow = mode ? 'hidden' : '';
   galSync();
+  remindRender();   // 提醒自己的話：回首頁、練完的時候都照今天的日期重畫
 }
 function bind(key, val) { document.querySelectorAll('[data-bind="' + key + '"]').forEach(el => { el.textContent = val; }); }
 
@@ -3015,6 +3016,128 @@ $('lsRunVols').addEventListener('pointerdown', () => { lsVolHold = true; });
 ['pointerdown', 'input', 'keydown'].forEach(ev => $('lsRun').addEventListener(ev, () => { if (ls) ls.poke = performance.now(); }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ls) { lockWake(); lsTick(); } });
 
+// ---------- 提醒自己的話 ----------
+// 使用者自己新增的幾句話，每天在首頁最上面和練習完成的畫面看到。網站本身不放任何內容。
+// state.remind：清單 [{ id, t 內容, c 新增的時間 }]，照新增的先後排；state.remindMode：每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。這兩項跟著雲端同步
+// state.remindPick：輪流的時候，這台裝置每天顯示了哪一句 { h: { 日期: id }, last: 上一次顯示的那一句 }。各台裝置自己記，不同步
+var REMIND_MAX = 60, REMIND_SHOW = 3;   // 一句最多幾個字；「全部」時最多顯示幾句
+var remindUi = { mode: 'list', id: null, msg: '', del: false };   // 「提醒自己的話」的畫面：清單／新增／修改、正在改哪一句、剛剛做了什麼、是不是在問要不要刪
+function remindLen(s) { return Array.from(String(s)).length; }   // 照「字」算，表情符號算一個字
+function remindCut(s) { return Array.from(String(s)).slice(0, REMIND_MAX).join(''); }
+function remindAll() { return (Array.isArray(state.remind) ? state.remind : []).filter(x => x && typeof x.id === 'string' && typeof x.t === 'string' && x.t.trim()); }
+// 今天要顯示的提醒
+function remindNow() {
+  const R = remindAll();
+  if (!R.length) return [];
+  if (state.remindMode !== 'one') return R.slice(0, REMIND_SHOW);
+  const id = ((state.remindPick || {}).h || {})[today()], it = R.find(x => x.id === id);
+  return it ? [it] : [];
+}
+// 輪流：今天還沒決定顯示哪一句（新的一天、第一次新增、今天那一句被刪掉）就接在上一次顯示的那一句後面。決定了當天就不再變
+function remindEnsure() {
+  const R = remindAll(), P = state.remindPick || {}, h = P.h || {}, k = today();
+  if (state.remindMode !== 'one' || !R.length || R.some(x => x.id === h[k])) return;
+  const it = R[(R.findIndex(x => x.id === P.last) + 1) % R.length];
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 14);
+  const min = dkey(d), n = { [k]: it.id };
+  Object.keys(h).forEach(x => { if (x >= min && x !== k) n[x] = h[x]; });   // 只留最近兩週的紀錄
+  state.remindPick = { h: n, last: it.id };
+  save();
+}
+// 首頁和各個完成畫面上的那一塊：有提醒才出現
+function remindRender() {
+  remindEnsure();
+  const now = remindNow();
+  document.querySelectorAll('.remind, .remind-done').forEach(el => {
+    const box = el.querySelector('.remind-lines');
+    box.textContent = '';
+    now.forEach(r => { const s = document.createElement('span'); s.textContent = r.t; box.appendChild(s); });
+    el.hidden = !now.length;
+  });
+}
+// 「提醒自己的話」的畫面
+function remindRenderPage() {
+  remindEnsure();   // 新的一天第一件事就是打開這個畫面：先決定今天輪到哪一句，「今天」的標記才對
+  const R = remindAll(), n = R.length, now = remindNow(), one = state.remindMode === 'one', U = remindUi;
+  const form = U.mode !== 'list', editing = U.mode === 'edit' && R.some(x => x.id === U.id);
+  $('remindList').hidden = form;
+  $('remindForm').hidden = !form;
+  if (form) {
+    $('remindFormTitle').textContent = editing ? '修改這一句' : '新增一句';
+    $('remindDel').hidden = !editing || U.del;
+    $('remindAsk').hidden = !editing || !U.del;
+    remindCount();
+    return;
+  }
+  $('remindStore').textContent = sync ? '會跟著雲端同步，存在你自己的 Google 雲端硬碟，別人看不到。' : '只存在這台裝置上，不會傳到網站。';
+  document.querySelectorAll('#remindList [data-mode]').forEach(b => { const on = (b.dataset.mode === 'one') === one; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('remindInfo').textContent = U.msg || (!n ? '' : one ? '一共 ' + n + ' 句，照順序每天一句。' : n > REMIND_SHOW ? '一共 ' + n + ' 句。每天顯示最前面的 ' + REMIND_SHOW + ' 句。' : '一共 ' + n + ' 句，每天都顯示。');
+  $('remindEmpty').hidden = n > 0;
+  const box = $('remindItems');
+  box.textContent = '';
+  R.forEach((x, i) => {
+    const b = document.createElement('button'), top = document.createElement('span'), no = document.createElement('span'), t = document.createElement('span');
+    b.className = 'remind-item'; b.dataset.action = 'remind-edit'; b.dataset.id = x.id;
+    top.className = 'remind-item-top'; no.textContent = '第 ' + (i + 1) + ' 句'; top.appendChild(no);
+    if (now.includes(x)) { const tag = document.createElement('span'); tag.className = 'remind-today'; tag.textContent = '今天'; top.appendChild(tag); }
+    t.className = 'remind-item-t'; t.textContent = x.t;
+    b.append(top, t); box.appendChild(b);
+  });
+}
+// 打字的時候：超過字數就截掉，更新字數和「儲存」能不能按。注音、倉頡還在選字的時候不動欄位，選好了再截
+function remindCount(e) {
+  const t = $('remindText');
+  if (!(e && e.isComposing) && remindLen(t.value) > REMIND_MAX) t.value = remindCut(t.value);
+  $('remindCnt').textContent = Math.min(REMIND_MAX, remindLen(t.value)) + ' / ' + REMIND_MAX;
+  $('remindSave').setAttribute('aria-disabled', !t.value.trim());
+}
+$('remindText').addEventListener('input', remindCount);
+$('remindText').addEventListener('compositionend', () => remindCount());
+// 換到清單、新增或修改。表單剛打開時把要修改的那一句放進欄位
+function remindGo(mode, id, msg) {
+  remindUi = { mode: mode || 'list', id: id == null ? null : id, msg: msg || '', del: false };
+  if (remindUi.mode !== 'list') { const it = remindAll().find(x => x.id === remindUi.id); $('remindText').value = remindUi.mode === 'edit' && it ? it.t : ''; }
+  remindRenderPage();
+  screens.remind.scrollTop = 0;
+  if (remindUi.mode === 'add') { try { $('remindText').focus(); } catch (e) {} }
+}
+function remindSave() {
+  const tv = remindCut($('remindText').value.trim()).trim();
+  if (!tv) return;
+  const L = remindAll(), editing = remindUi.mode === 'edit' && L.some(x => x.id === remindUi.id);
+  const id = editing ? remindUi.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  state.remind = editing ? L.map(x => (x.id === id ? { id, t: tv, c: x.c } : x)) : [...L, { id, t: tv, c: Date.now() }];
+  save();
+  remindRender();
+  remindGo('list', null, editing ? '改好了。' : state.remindMode !== 'one' && state.remind.length > REMIND_SHOW ? '加進去了。每天只顯示最前面的 ' + REMIND_SHOW + ' 句，這一句排在後面；改成「輪流一句」就輪得到。' : '加進去了。');
+}
+// 刪掉一句。刪的如果是「上一次顯示的那一句」，把記號退到它的前一句，這樣今天會改顯示它的下一句
+function remindDel() {
+  const L = remindAll(), i = L.findIndex(x => x.id === remindUi.id);
+  if (i >= 0) {
+    const P = state.remindPick || {};
+    if (P.last === remindUi.id) state.remindPick = { h: P.h || {}, last: i > 0 ? L[i - 1].id : null };
+    state.remind = L.filter(x => x.id !== remindUi.id);
+    save();
+    remindRender();
+  }
+  remindGo('list', null, i >= 0 ? '刪掉了。' : '');
+}
+function remindAction(a, b) {
+  if (a === 'open') { setMenu(false); remindGo(); show('remind'); }
+  else if (a === 'close') show(null);
+  else if (a === 'add') remindGo('add');
+  else if (a === 'cancel') remindGo();
+  else if (a === 'edit') remindGo('edit', b.dataset.id);
+  else if (a === 'mode') { state.remindMode = b.dataset.mode === 'one' ? 'one' : 'all'; save(); remindUi.msg = ''; remindRender(); remindRenderPage(); }
+  else if (a === 'save') remindSave();
+  else if (a === 'del') { remindUi.del = true; remindRenderPage(); }
+  else if (a === 'del-no') { remindUi.del = false; remindRenderPage(); }
+  else if (a === 'del-yes') remindDel();
+}
+// 過了半夜、切回這個畫面：照今天的日期重畫（輪流的那一句會換）
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') remindRender(); });
+
 // ---------- 事件 ----------
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action]');
@@ -3051,6 +3174,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('ls-')) lsAction(a.slice(3));
   else if (a.startsWith('bp-')) bpAction(a.slice(3));
   else if (a.startsWith('rc-')) rcAction(a.slice(3));
+  else if (a.startsWith('remind-')) remindAction(a.slice(7), b);
   else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
   else if (a === 'bs-hold') bsHoldTgl();
 });
@@ -4373,7 +4497,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -4395,12 +4519,14 @@ function setFlat(st) {
     if (k === 'custom' || k === 'wh') Object.keys(v || {}).forEach(j => put(k + '.' + j, v[j]));
     // 聆聽選的聲音：自己上傳的錄音只在那台裝置上，不同步
     else if (k === 'lsSel') put(k, (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && !x.startsWith('mine:')));
+    // 提醒自己的話：一句一項（remind.代號），兩台裝置各自新增的合起來都在，不會互相蓋掉；刪掉的也有時間，不會被另一台加回來
+    else if (k === 'remind') (Array.isArray(v) ? v : []).forEach(x => { if (x && /^[a-z0-9]+$/i.test(x.id) && typeof x.t === 'string' && x.t.trim()) put(k + '.' + x.id, { t: x.t, c: +x.c || 0 }); });
     else put(k, v);
   });
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {} };
+  const o = { custom: {}, wh: {}, remind: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -4414,11 +4540,15 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
   });
+  // 提醒自己的話：把一句一項的排回清單，照新增的先後
+  const rm = o.remind && typeof o.remind === 'object' && !Array.isArray(o.remind) ? o.remind : {};
+  state.remind = Object.keys(rm).filter(id => rm[id] && typeof rm[id].t === 'string' && rm[id].t.trim()).map(id => ({ id, t: remindCut(rm[id].t), c: +rm[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+  if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
 }
 // 每一項各自比修改時間，新的贏；被刪掉的（例如恢復預設）也有時間，所以不會被另一台裝置加回來
@@ -4545,6 +4675,8 @@ function refreshSynced() {
   if (!screens.setup.hidden && cur != null) renderSetup();
   if (!screens.whSetup.hidden) whRenderSetup();
   if (!screens.lsSetup.hidden) lsRenderSetup();
+  remindRender();
+  if (!screens.remind.hidden && remindUi.mode === 'list') remindRenderPage();   // 正在打字的時候不動它
 }
 function syncNow() {
   if (!syncOn || !sync || !tokenOk()) { paintSync(); return Promise.resolve(); }
@@ -4711,7 +4843,7 @@ function paintSync() {
   }
   const nd = state.sy ? Object.keys(state.sy.others || {}).length + 1 : 1;
   $('syncNote').textContent = (sync && nd > 1 ? '這個帳號裡有 ' + nd + ' 台裝置的紀錄，已經合在一起。' : '') +
-    '同步的有練習紀錄、勳章、冰人呼吸的閉氣紀錄和練習設定；音量和自己上傳的錄音只留在這台裝置。資料存在你自己的 Google 雲端硬碟裡一個隱藏的專用資料夾，只有好好呼吸讀得到，別人（包括做這個網站的人）都看不到。';
+    '同步的有練習紀錄、勳章、冰人呼吸的閉氣紀錄、練習設定和提醒自己的話；音量和自己上傳的錄音只留在這台裝置。資料存在你自己的 Google 雲端硬碟裡一個隱藏的專用資料夾，只有好好呼吸讀得到，別人（包括做這個網站的人）都看不到。';
   // 勳章頁的說明
   $('bStore').textContent = sync ? '紀錄會同步到你的 Google 雲端硬碟（' + (sync.email || '已登入') + '），換手機、用電腦登入同一個帳號就看得到。'
     : '紀錄只存在這支手機，換手機或清除瀏覽器資料會不見。';
@@ -4749,5 +4881,6 @@ document.addEventListener('visibilitychange', () => {
 applyTheme();
 renderHome();
 renderToday();
+remindRender();
 loadMine();
 startSync();
