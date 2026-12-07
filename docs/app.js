@@ -3222,7 +3222,6 @@ function drawRender() {
   if (screens.draw.hidden) return;
   if (!card && drawUi.ph !== 'back') drawUi.ph = 'back';   // 開著的那一張被刪掉了（例如另一台裝置刪的，同步過來）：回到蓋著的樣子
   const ph = drawUi.ph, up = ph === 'face', seen = drawSeen(), left = R.filter(x => !seen.includes(x.id)).length, len = card ? remindLen(card.t) : 0;
-  screens.draw.classList.toggle('dk', DARK_THEMES.includes(state.theme));
   $('drawCount').textContent = !n ? '' : left > 0 ? '這一輪還有 ' + left + ' 張' : n + ' 張都抽過了，再抽會重新洗牌';
   $('drawDeck').hidden = !n;
   $('drawNone').hidden = n > 0;

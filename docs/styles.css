@@ -322,9 +322,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，小字右邊留空不要疊到 */
 :root[data-theme="chakra"] .row-draw, :root[data-theme="chakra7"] .row-draw, :root[data-theme="gold"] .row-draw, :root[data-theme="senko"] .row-draw { padding-right: 78px; }
 /* 抽牌的畫面。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
-/* 牌背的顏色：淺色主題用標題的顏色；深色主題（.dk）用壓暗的同一個顏色 */
-.draw-page { z-index: 4; --draw-back: var(--ink-2); --draw-ln: color-mix(in srgb, var(--screen) 55%, transparent); }
-.draw-page.dk { --draw-back: color-mix(in srgb, var(--ink-2) 38%, var(--screen)); --draw-ln: color-mix(in srgb, var(--ink-2) 70%, transparent); }
+/* 牌背是一小片夜空，每個主題都一樣，不跟著主題換：底色是夜空主題的黑，細框是淡淡的藍白色，
+   星星用夜空主題星星的五種顏色（白最多，另外有淡藍、藍、暖白、橘白）。顏色都放在這裡 */
+.draw-page { z-index: 4; --draw-back: #000000; --draw-ln: rgba(201, 207, 245, .55); --draw-s1: #ffffff; --draw-s2: #cddcff; --draw-s3: #aac3ff; --draw-s4: #ffecc8; --draw-s5: #ffcda0; }
 .draw-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 44px 20px 40px; box-sizing: border-box; background: color-mix(in srgb, var(--screen) 74%, transparent); }
 .draw-page .back { padding: 8px 4px; }
 .draw-inner .btn { flex: none; }
@@ -338,7 +338,11 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .draw-flip { display: block; position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
 .draw-flip.up { transform: rotateY(180deg); }
 .draw-back, .draw-face { position: absolute; inset: 0; box-sizing: border-box; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.draw-back { background: radial-gradient(circle at 50% 50%, transparent 0 21px, var(--draw-ln) 21px 22.5px, transparent 22.5px 33px, var(--draw-ln) 33px 34px, transparent 34px), var(--draw-back); box-shadow: inset 0 0 0 7px var(--draw-back), inset 0 0 0 8px var(--draw-ln), 0 8px 20px var(--shadow); }
+.draw-back { background: var(--draw-back); box-shadow: inset 0 0 0 7px var(--draw-back), inset 0 0 0 8px var(--draw-ln), 0 8px 20px var(--shadow); }
+/* 牌背的星星：畫在 220×308 的格子裡，跟著牌一起放大；越小的星越淡 */
+.draw-stars { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.draw-stars .s1 { fill: var(--draw-s1); } .draw-stars .s2 { fill: var(--draw-s2); } .draw-stars .s3 { fill: var(--draw-s3); } .draw-stars .s4 { fill: var(--draw-s4); } .draw-stars .s5 { fill: var(--draw-s5); }
+.draw-stars .o6 { fill-opacity: .6; } .draw-stars .o8 { fill-opacity: .78; } .draw-stars .o9 { fill-opacity: .95; }
 .draw-face { transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; padding: 30px 17px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 20px var(--shadow); color: var(--ink); }
 .draw-text { display: block; font-size: calc(17px * var(--fs, 1)); line-height: 1.8; text-align: center; overflow-wrap: anywhere; }
 .draw-text.lg { font-size: calc(15px * var(--fs, 1)); }
