@@ -44,7 +44,7 @@ const ICONS = {
 // 朗誦：梵文的「嗡」（ॐ），用 GNU FreeFont 的 FreeSans Bold 字形，實心（其他練習的圖示是細線）
 const ICON_SVGS = { recite: '<path d="M21.08 3.5 23.63 6.05 21.08 8.6 18.53 6.05ZM20.99 8.99Q22.17 8.99 23.16 8.31Q24.15 7.63 24.15 6.14H26.97Q26.97 8.63 25.19 10.04Q23.42 11.45 21.02 11.45Q18.59 11.45 16.82 10.01Q15.04 8.57 15.01 6.14H17.77Q17.77 7.6 18.84 8.29Q19.9 8.99 20.99 8.99ZM10.52 9.84Q12.59 9.84 13.97 11.34Q15.35 12.84 15.35 15.03Q15.35 17 14.29 18.21Q14.68 18.4 15.03 18.56Q15.38 18.73 15.5 18.79Q15.62 18.85 15.8 18.9Q15.98 18.94 16.23 18.94Q16.8 18.94 17.7 18.18Q18.59 17.43 19.43 16.53Q20.26 15.64 21.45 14.88Q22.63 14.12 23.66 14.12Q26 14.12 27.39 16.03Q28.79 17.94 28.79 20.88Q28.79 23.77 27.42 25.72Q26.06 27.68 23.75 27.68Q21.63 27.68 20.02 25.68L21.54 23.31Q22.36 24.53 23.75 24.53Q24.39 24.53 24.92 23.66Q25.45 22.8 25.45 21.52Q25.45 17.3 23.6 17.3Q23.36 17.3 22.78 17.99Q22.2 18.67 21.49 19.52Q20.78 20.37 19.52 21.17Q18.26 21.98 16.83 22.16Q16.96 22.61 16.96 23.16Q16.96 24.68 16.47 25.77Q15.98 26.86 15.15 27.42Q14.32 27.98 13.45 28.24Q12.59 28.5 11.65 28.5Q10.22 28.5 8.82 27.68Q7.43 26.86 6.46 25.69Q5.49 24.53 4.73 23.27Q3.97 22.01 3.59 21.11Q3.21 20.22 3.21 19.94L5.46 18.79Q5.97 19.7 6.26 20.16Q6.55 20.61 7.34 21.76Q8.13 22.92 8.73 23.55Q9.34 24.19 10.17 24.75Q11.01 25.31 11.74 25.31Q13.59 25.31 13.59 23.28Q13.59 21.83 12.71 21.23Q11.83 20.64 10.22 20.64Q9.58 20.64 9.07 21.01L7.28 17.52H8.28Q9.52 17.52 10.75 16.77Q11.98 16.03 11.98 15Q11.98 13 10.46 13Q9.31 13 8.31 13.75Q7.31 14.51 6.82 15.48L4.49 13.79Q4.79 13.21 5.17 12.68Q5.55 12.15 6.28 11.43Q7 10.72 8.11 10.28Q9.22 9.84 10.52 9.84Z" style="stroke:none;fill:currentColor"></path>', res: '<path d="M20.8 16.0L21.0 16.4L21.2 16.8L21.1 17.2L20.8 17.6L20.4 17.8L20.0 18.1L19.7 18.3L19.5 18.6L19.4 18.9L19.4 19.4L19.3 19.9L19.1 20.2L18.7 20.5L18.3 20.5L17.8 20.4L17.4 20.3L17.0 20.3L16.7 20.3L16.4 20.5L16.0 20.8L15.6 21.0L15.2 21.2L14.8 21.1L14.4 20.8L14.2 20.4L13.9 20.0L13.7 19.7L13.4 19.5L13.1 19.4L12.6 19.4L12.1 19.3L11.8 19.1L11.5 18.7L11.5 18.3L11.6 17.8L11.7 17.4L11.7 17.0L11.7 16.7L11.5 16.4L11.2 16.0L11.0 15.6L10.8 15.2L10.9 14.8L11.2 14.4L11.6 14.2L12.0 13.9L12.3 13.7L12.5 13.4L12.6 13.1L12.6 12.6L12.7 12.1L12.9 11.8L13.3 11.5L13.7 11.5L14.2 11.6L14.6 11.7L15.0 11.7L15.3 11.7L15.6 11.5L16.0 11.2L16.4 11.0L16.8 10.8L17.2 10.9L17.6 11.2L17.8 11.6L18.1 12.0L18.3 12.3L18.6 12.5L18.9 12.6L19.4 12.6L19.9 12.7L20.2 12.9L20.5 13.3L20.5 13.7L20.4 14.2L20.3 14.6L20.3 15.0L20.3 15.3L20.5 15.6L20.8 16.0Z" stroke="none" fill="currentColor"></path><path d="M25.9 16.0L26.0 16.8L26.0 17.6L25.8 18.3L25.4 19.1L24.9 19.7L24.5 20.3L24.1 21.0L23.7 21.6L23.4 22.3L23.0 23.0L22.5 23.7L22.0 24.2L21.2 24.6L20.5 24.8L19.7 24.9L18.9 25.1L18.2 25.2L17.5 25.4L16.8 25.7L16.0 25.9L15.2 26.0L14.4 26.0L13.7 25.8L12.9 25.4L12.3 24.9L11.7 24.5L11.0 24.1L10.4 23.7L9.7 23.4L9.0 23.0L8.3 22.5L7.8 22.0L7.4 21.2L7.2 20.5L7.1 19.7L6.9 18.9L6.8 18.2L6.6 17.5L6.3 16.8L6.1 16.0L6.0 15.2L6.0 14.4L6.2 13.7L6.6 12.9L7.1 12.3L7.5 11.7L7.9 11.0L8.3 10.4L8.6 9.7L9.0 9.0L9.5 8.3L10.0 7.8L10.8 7.4L11.5 7.2L12.3 7.1L13.1 6.9L13.8 6.8L14.5 6.6L15.2 6.3L16.0 6.1L16.8 6.0L17.6 6.0L18.3 6.2L19.1 6.6L19.7 7.1L20.3 7.5L21.0 7.9L21.6 8.3L22.3 8.6L23.0 9.0L23.7 9.5L24.2 10.0L24.6 10.8L24.8 11.5L24.9 12.3L25.1 13.1L25.2 13.8L25.4 14.5L25.7 15.2L25.9 16.0Z" fill="none" stroke-width="1.9" stroke-linejoin="round" opacity=".55"></path><path d="M30.4 16.0L30.4 17.1L30.3 18.3L29.9 19.3L29.5 20.4L28.9 21.4L28.4 22.3L27.9 23.3L27.4 24.3L26.8 25.2L26.2 26.2L25.4 27.0L24.5 27.7L23.5 28.2L22.4 28.6L21.4 28.9L20.3 29.3L19.3 29.6L18.2 29.9L17.1 30.2L16.0 30.4L14.9 30.4L13.7 30.3L12.7 29.9L11.6 29.5L10.6 28.9L9.7 28.4L8.7 27.9L7.7 27.4L6.8 26.8L5.8 26.2L5.0 25.4L4.3 24.5L3.8 23.5L3.4 22.4L3.1 21.4L2.7 20.3L2.4 19.3L2.1 18.2L1.8 17.1L1.6 16.0L1.6 14.9L1.7 13.7L2.1 12.7L2.5 11.6L3.1 10.6L3.6 9.7L4.1 8.7L4.6 7.7L5.2 6.8L5.8 5.8L6.6 5.0L7.5 4.3L8.5 3.8L9.6 3.4L10.6 3.1L11.7 2.7L12.7 2.4L13.8 2.1L14.9 1.8L16.0 1.6L17.1 1.6L18.3 1.7L19.3 2.1L20.4 2.5L21.4 3.1L22.3 3.6L23.3 4.1L24.3 4.6L25.2 5.2L26.2 5.8L27.0 6.6L27.7 7.5L28.2 8.5L28.6 9.6L28.9 10.6L29.3 11.7L29.6 12.7L29.9 13.8L30.2 14.9L30.4 16.0Z" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="2.4 2" opacity=".42"></path>' };
 
-const MUSIC = [['none', '無'], ['handpan', '手碟'], ['drums', '非洲鼓'], ['rain', '雨聲'], ['evening', '傍晚'], ['chant', '藥師真言'], ['campfire', '營火'], ['rainforest', '雷雨'], ['cat', '貓咪呼嚕'], ['shurangama', '楞嚴咒心'], ['dabei', '大悲咒'], ['singing', '歌聲'], ['bowl', '水晶缽'], ['andrew', '百字明咒']];
+const MUSIC = [['none', '無'], ['handpan', '手碟'], ['drums', '非洲鼓'], ['rain', '雨聲'], ['evening', '傍晚'], ['chant', '藥師真言'], ['campfire', '營火'], ['rainforest', '雷雨'], ['cat', '貓咪呼嚕'], ['shurangama', '楞嚴咒心'], ['dabei', '大悲咒'], ['singing', '歌聲'], ['bowl', '水晶缽'], ['andrew', '百字明咒'], ['piano', '鋼琴']];
 // 每首可以列多個檔案，例如 ['audio/rain.m4a', 'audio/rain.mp3']：先播第一個，載入失敗就換下一個
 // 依序輪播的背景音樂：播完接下一個，最後一個播完回到第一個
 const MUSIC_LISTS = {
@@ -52,9 +52,12 @@ const MUSIC_LISTS = {
   // 楞嚴咒心：唐密唸法（shurangama2）連續 5 遍，再接一般唸法（shurangama1）5 遍
   shurangama: [...Array(5).fill('audio/shurangama2.mp3'), ...Array(5).fill('audio/shurangama1.mp3')],
 };
-const MUSIC_FILES = { handpan: 'audio/handpan.mp3', drums: 'audio/drums.mp3', rain: 'audio/rain.mp3', evening: 'audio/evening.mp3', chant: 'audio/chant.mp3?v=2', campfire: 'audio/campfire.mp3', rainforest: 'audio/rainforest.mp3', dabei: 'audio/dabei.mp3', singing: 'audio/singing.mp3?v=2', bowl: 'audio/crystalbowl.mp3?v=2', andrew: 'audio/andrew.mp3' };   // andrew：朋友 Andrew嚕拉拉唱頌的百字明咒，原檔照用，沒有任何調整
+const MUSIC_FILES = { handpan: 'audio/handpan.mp3', drums: 'audio/drums.mp3', rain: 'audio/rain.mp3', evening: 'audio/evening.mp3', chant: 'audio/chant.mp3?v=2', campfire: 'audio/campfire.mp3', rainforest: 'audio/rainforest.mp3', dabei: 'audio/dabei.mp3', singing: 'audio/singing.mp3?v=2', bowl: 'audio/crystalbowl.mp3?v=2', andrew: 'audio/andrew.mp3', piano: 'audio/piano.m4a' };   // andrew：朋友 Andrew嚕拉拉唱頌的百字明咒，原檔照用，沒有任何調整；piano：朋友隨性彈奏的鋼琴（手機錄音的 m4a），原檔照用，沒有轉檔、沒有任何調整
 // 音檔頭尾本身有淡入淡出的背景音樂：循環時跳過開頭與結尾（秒），兩個播放器無縫接替
-const LOOPCUT = { campfire: [1.2, 1.8] };
+// 鋼琴：開頭 2 秒是安靜的（接回 1.7 秒，0.3 秒後第一個音）；最後一個音大約 5:43 收完，5:51 以後是錄音時碰到手機的聲音，所以結尾 10 秒不播
+const LOOPCUT = { campfire: [1.2, 1.8], piano: [1.7, 10] };
+// 結尾不播的秒數：「聆聽」照次數播的時候，播到這裡就算播完一遍（一遍多長也扣掉這幾秒）
+const MEND = { piano: 10 };
 const KEY = 'haohao-breath-settings';
 
 const fmt = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
@@ -2485,14 +2488,22 @@ function lsTrack(k, l, o) {
     if (!t.direct) { try { a0.createMediaElementSource(a).connect(g); } catch (e) { t.direct = true; } }
     if (t.direct) a.volume = 0;
     // 被系統停掉（來電、別的 App 開始播放…）：整個暫停，等使用者按「繼續」
-    a.addEventListener('pause', () => { if (t.cur === a && !a.ended && !t.sw && !t.dead && live()) lsSysPause(); });
+    a.addEventListener('pause', () => { if (a._sp) { a._sp = 0; return; } if (t.cur === a && !a.ended && !t.sw && !t.dead && live()) lsSysPause(); });
     t.els.push(a);
     return a;
   };
   if (srcs) {
     const a = mk(srcs.shift());
     a.loop = !o.once;
-    if (o.once) { let n = 1; a.onended = () => { if (ls !== l || n >= o.once) return; n++; a.currentTime = 0; if (live()) a.play().catch(() => {}); }; }
+    if (o.once) {
+      let n = 1;
+      a.onended = () => { if (ls !== l || n >= o.once) return; n++; a.currentTime = 0; if (live()) a.play().catch(() => {}); };
+      // 結尾不播的音檔（MEND）：播到結尾前幾秒就算播完一遍；還要再播就從頭，播完了就停在那裡
+      if (MEND[k]) t.ivs.push(setInterval(() => {
+        if (ls !== l || a._fin || a.paused || !a.duration || a.currentTime < a.duration - MEND[k]) return;
+        if (n < o.once) { n++; a.currentTime = 0; } else { a._fin = 1; a._sp = 1; a.pause(); }
+      }, 40));
+    }
     a.onerror = () => { if (srcs.length && ls === l) { a.src = srcs.shift(); if (live()) a.play().catch(() => {}); } };
     const cut = LOOPCUT[k];
     if (cut && !o.once) {
@@ -2616,7 +2627,7 @@ function lsResume() {
   ctx(); keepAlive.play().catch(() => {});
   const now = performance.now();
   l.t0 += now - l.pAt; l.paused = false; l.sys = false; l.poke = now;
-  l.tr.forEach(t => { const a = t.cur; if (a && a.paused && !a.ended && !t.hold) a.play().catch(() => {}); lsApply(t, .4); });
+  l.tr.forEach(t => { const a = t.cur; if (a && a.paused && !a.ended && !a._fin && !t.hold) a.play().catch(() => {}); lsApply(t, .4); });
   lsUpdate();
 }
 // ---------- 聆聽：接著播（一段播完接下一段） ----------
@@ -2651,7 +2662,7 @@ function lqDur(k) {
   let left = uniq.length;
   const done = () => {
     if (--left > 0) return;
-    const d = Math.round(L.reduce((a, u) => a + (dur[u] || 0), 0) * 10) / 10;
+    const d = Math.round((L.reduce((a, u) => a + (dur[u] || 0), 0) - (MEND[k] || 0)) * 10) / 10;
     lqd[k] = d > 0 ? d : -1;
     if (d > 0) lqPutDur(k, d);
     if (!screens.lsSetup.hidden) lsRenderSetup();
@@ -3523,7 +3534,7 @@ $('minutes').addEventListener('input', e => {
 // 背景聲音比較大，在這裡一種一種下載；有網路時播過一次的也會自動留著。存在 hh-sound，和 sw.js 用同一個地方。
 const SND_CACHE = 'hh-sound';
 // 每個檔案的大小（位元組），下載前顯示用；換了音檔要一起改（測試會檢查）
-const SND_SIZE = {'audio/handpan.mp3': 4127996, 'audio/drums.mp3': 1460344, 'audio/rain.mp3': 2996441, 'audio/evening.mp3': 9601060, 'audio/chant.mp3': 928390, 'audio/campfire.mp3': 3393522, 'audio/rainforest.mp3': 3842615, 'audio/dabei.mp3': 2712141, 'audio/singing.mp3': 3116205, 'audio/crystalbowl.mp3': 11906583, 'audio/andrew.mp3': 5460969, 'audio/cat1.mp3': 1013229, 'audio/cat2.mp3': 1077165, 'audio/cat3.mp3': 1404909, 'audio/shurangama1.mp3': 1612530, 'audio/shurangama2.mp3': 1530610, 'audio/om-ahhum-solo.mp4': 3791658, 'audio/om-ah-solo.mp4': 4684598};
+const SND_SIZE = {'audio/handpan.mp3': 4127996, 'audio/drums.mp3': 1460344, 'audio/rain.mp3': 2996441, 'audio/evening.mp3': 9601060, 'audio/chant.mp3': 928390, 'audio/campfire.mp3': 3393522, 'audio/rainforest.mp3': 3842615, 'audio/dabei.mp3': 2712141, 'audio/singing.mp3': 3116205, 'audio/crystalbowl.mp3': 11906583, 'audio/andrew.mp3': 5460969, 'audio/piano.m4a': 2974648, 'audio/cat1.mp3': 1013229, 'audio/cat2.mp3': 1077165, 'audio/cat3.mp3': 1404909, 'audio/shurangama1.mp3': 1612530, 'audio/shurangama2.mp3': 1530610, 'audio/om-ahhum-solo.mp4': 3791658, 'audio/om-ah-solo.mp4': 4684598};
 // 朗誦的兩段錄音：和背景聲音一樣算網站資料（rec:3＝唵阿吽、rec:2＝唵阿）
 const REC_KEYS = ['rec:3', 'rec:2'];
 const sndFiles = k => (REC_KEYS.includes(k) ? [RC_REC[k.slice(4)].src] : [...new Set(MUSIC_LISTS[k] || [].concat(MUSIC_FILES[k] || []).slice(0, 1))]);
