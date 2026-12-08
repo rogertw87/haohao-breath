@@ -322,9 +322,21 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，小字右邊留空不要疊到 */
 :root[data-theme="chakra"] .row-draw, :root[data-theme="chakra7"] .row-draw, :root[data-theme="gold"] .row-draw, :root[data-theme="senko"] .row-draw { padding-right: 78px; }
 /* 抽牌的畫面。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
-/* 牌背是一小片夜空，每個主題都一樣，不跟著主題換：底色是夜空主題的黑，細框是淡淡的藍白色，
-   星星用夜空主題星星的五種顏色（白最多，另外有淡藍、藍、暖白、橘白）。顏色都放在這裡 */
-.draw-page { z-index: 4; --draw-back: #000000; --draw-ln: rgba(201, 207, 245, .55); --draw-s1: #ffffff; --draw-s2: #cddcff; --draw-s3: #aac3ff; --draw-s4: #ffecc8; --draw-s5: #ffcda0; }
+/* 牌背是一小片星空。星星用夜空主題星星的五種顏色（白最多，另外有淡藍、藍、暖白、橘白）；沒有另外選顏色的時候，
+   底色是夜空主題的黑，細框是淡淡的藍白色。顏色都放在這裡和下面的 .deck-c-… */
+.draw-page { z-index: 4; }
+.draw-page, .remind-page { --draw-back: #000000; --draw-ln: rgba(201, 207, 245, .55); --draw-s1: #ffffff; --draw-s2: #cddcff; --draw-s3: #aac3ff; --draw-s4: #ffecc8; --draw-s5: #ffcda0; }
+/* 牌背可以選的顏色：一種一個 class，給底色和細框的顏色，每個主題都一樣。象牙白上白色的星星看不到，星星和細框改成金色。
+   「跟著主題」用主題自己的顏色；深色主題（畫面上有 .dk）用壓暗的同一個顏色 */
+.deck-c-black { --draw-back: #000000; --draw-ln: rgba(201, 207, 245, .55); }
+.deck-c-navy { --draw-back: #1c2a52; --draw-ln: rgba(255, 255, 255, .6); }
+.deck-c-green { --draw-back: #1f4a3c; --draw-ln: rgba(255, 255, 255, .6); }
+.deck-c-wine { --draw-back: #742636; --draw-ln: rgba(255, 255, 255, .6); }
+.deck-c-purple { --draw-back: #47306b; --draw-ln: rgba(255, 255, 255, .6); }
+.deck-c-brown { --draw-back: #54402f; --draw-ln: rgba(255, 255, 255, .6); }
+.deck-c-ivory { --draw-back: #f4ecdc; --draw-ln: #b08a2e; --draw-s1: #b08a2e; --draw-s2: #b08a2e; --draw-s3: #b08a2e; --draw-s4: #b08a2e; --draw-s5: #b08a2e; }
+.deck-c-theme { --draw-back: var(--ink-2); --draw-ln: color-mix(in srgb, var(--screen) 55%, transparent); }
+.dk .deck-c-theme { --draw-back: color-mix(in srgb, var(--ink-2) 38%, var(--screen)); --draw-ln: color-mix(in srgb, var(--ink-2) 70%, transparent); }
 .draw-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 44px 20px 40px; box-sizing: border-box; background: color-mix(in srgb, var(--screen) 74%, transparent); }
 .draw-page .back { padding: 8px 4px; }
 .draw-inner .btn { flex: none; }
@@ -351,6 +363,64 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 #drawMine { margin-top: -6px; }
 /* 開了「減少動態效果」：牌不翻，直接換 */
 @media (prefers-reduced-motion: reduce) { .draw-flip { transition: none; } }
+/* ── 抽牌可以有好幾副牌 ── */
+/* 一副牌的抽牌畫面（原本直接放在 .draw-inner 裡，現在包一層，選牌的時候整個收起來） */
+.draw-one { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.deck-more { margin: -8px 0 -10px; }
+/* 選牌的畫面：一副一格 */
+.deck-shelf { display: flex; flex-direction: column; gap: 14px; }
+.deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.deck-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 16px 6px 12px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); text-shadow: none; cursor: pointer; }
+.deck-tile:hover { border-color: var(--accent); }
+.deck-add { border: 1px dashed var(--line-2); background: none; text-shadow: inherit; }
+.deck-plus { display: flex; align-items: center; justify-content: center; width: min(calc(100px * var(--fs, 1)), calc(100% - 16px)); aspect-ratio: 220 / 308; margin: 0 6px 6px 0; box-sizing: border-box; border: 1.5px dashed var(--line-2); border-radius: 8px; font-size: calc(30px * var(--fs, 1)); font-weight: 300; color: var(--ink-2); }
+.deck-name { display: block; margin-top: 6px; font-size: calc(16px * var(--fs, 1)); font-weight: 500; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.deck-cnt { display: block; font-size: calc(13px * var(--fs, 1)); color: var(--muted); }
+/* 一小疊牌：後面墊兩張，最上面那一張有細框和星空。跟著字的大小放大，格子太窄就縮小 */
+.deck-pile { display: block; position: relative; flex: none; width: min(calc(100px * var(--fs, 1)), calc(100% - 16px)); aspect-ratio: 220 / 308; margin: 0 6px 6px 0; }
+.deck-pile-b, .deck-pile-top { position: absolute; inset: 0; border-radius: 8px; background: var(--draw-back); }
+.deck-pile-b { box-shadow: inset 0 0 0 1px var(--draw-ln); transform: translate(3px, 3px); }
+.deck-pile-b.b2 { transform: translate(6px, 6px); }
+.deck-pile-top { overflow: hidden; box-shadow: inset 0 0 0 3px var(--draw-back), inset 0 0 0 4px var(--draw-ln), 0 4px 10px var(--shadow); }
+.deck-pile.big { width: min(calc(120px * var(--fs, 1)), calc(100% - 18px)); margin: 0 8px 8px 0; }
+.deck-pile.big .deck-pile-b, .deck-pile.big .deck-pile-top { border-radius: 9px; }
+.deck-pile.big .deck-pile-b { transform: translate(4px, 4px); }
+.deck-pile.big .deck-pile-b.b2 { transform: translate(8px, 8px); }
+.deck-pile.big .deck-pile-top { box-shadow: inset 0 0 0 4px var(--draw-back), inset 0 0 0 5px var(--draw-ln), 0 4px 10px var(--shadow); }
+/* 編輯這副牌：牌卡名稱、牌背、要不要顯示在首頁 */
+.deck-namerow { display: flex; align-items: center; gap: 10px; }
+.remind-field input[type="text"] { flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); font-weight: 400; padding: 0 14px; text-shadow: none; }
+.remind-field input[type="text"]::placeholder { color: var(--muted-2); opacity: .8; }
+.remind-field input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.deck-ncnt { flex: none; margin: 0; }
+.deck-brow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.deck-thumb { display: block; position: relative; flex: none; width: calc(56px * var(--fs, 1)); aspect-ratio: 220 / 308; border-radius: 5px; overflow: hidden; background: var(--draw-back); box-shadow: inset 0 0 0 1px var(--draw-ln); }
+.deck-btext { display: block; flex: 1; min-width: 0; }
+.deck-btext b { display: block; font-size: calc(16px * var(--fs, 1)); font-weight: 500; color: var(--ink); }
+.deck-btext span { display: block; font-size: calc(13px * var(--fs, 1)); line-height: 1.5; color: var(--muted); }
+.deck-switch { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; text-shadow: none; cursor: pointer; }
+.deck-switch > span { flex: 1; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; }
+/* 開關：關的時候是灰的軌道，開的時候是主題的重點色；白色的圓鈕每個主題都一樣 */
+.deck-switch > i { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--line-2); }
+.deck-switch > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
+.deck-switch[aria-checked="true"] > i { background: var(--accent); }
+.deck-switch[aria-checked="true"] > i::after { transform: translateX(18px); }
+.deck-label { margin: 8px 4px -6px; font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: var(--ink-2); }
+.deck-ask { flex-wrap: wrap; }
+.deck-ask > span { min-width: 150px; }
+/* 牌卡名稱可能是一長串不會斷行的英文字：出現名稱的地方都讓它可以從中間換行，不要把畫面撐寬 */
+#drawTitle, .deck-ask > span, .remind-info { overflow-wrap: anywhere; }
+.deck-move-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.deck-move-opts .remind-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* 牌背的顏色、新的一副牌 */
+.deck-prev { display: flex; justify-content: center; padding: 6px 0 2px; }
+.deck-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 6px; margin-top: -6px; }
+.deck-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 68px; min-width: 0; padding: 6px 0; border: none; border-radius: 12px; background: none; color: var(--ink); font-size: calc(13px * var(--fs, 1)); text-shadow: inherit; cursor: pointer; }
+.deck-col.on { font-weight: 500; }
+.deck-dot { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--draw-back); box-shadow: inset 0 0 0 1px rgba(128, 150, 158, .45); }
+.deck-col.on .deck-dot { box-shadow: inset 0 0 0 1px rgba(128, 150, 158, .45), 0 0 0 2px var(--screen), 0 0 0 4px var(--accent); }
+.deck-go { margin-top: auto; flex: none; }
+@media (prefers-reduced-motion: reduce) { .deck-switch > i::after { transition: none; } }
 
 /* ---------- 練習畫面 ---------- */
 .run-inner {

@@ -62,7 +62,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {}, draw: {}, remindHide: null });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindPick: {}, decks: [], draw: {}, remindHide: null });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -78,8 +78,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw, remindHide } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw, remindHide })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw, remindHide, decks } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindPick, draw, remindHide, decks })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -3023,20 +3023,66 @@ $('lsRunVols').addEventListener('pointerdown', () => { lsVolHold = true; });
 ['pointerdown', 'input', 'keydown'].forEach(ev => $('lsRun').addEventListener(ev, () => { if (ls) ls.poke = performance.now(); }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ls) { lockWake(); lsTick(); } });
 
-// ---------- 我的句子（原本叫「提醒自己的話」） ----------
-// 使用者自己新增的句子：每天在首頁最上面和練習完成的畫面看到，也可以在「抽牌」裡隨時抽一張來看。網站本身不放任何內容。
-// state.remind：清單 [{ id, t 內容, c 新增的時間 }]，照新增的先後排；state.remindMode：首頁每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。這兩項跟著雲端同步
+// ---------- 抽牌的牌和句子：可以有好幾副牌 ----------
+// 使用者自己新增的句子，一句屬於一副牌，可以在「抽牌」裡隨時抽一張來看。每一副牌有自己的牌卡名稱、牌背的顏色，
+// 也可以決定這副牌的句子要不要出現在首頁最上面和練習完成的畫面。網站本身不放任何內容。
+// state.decks：牌的清單 [{ id, n 牌卡名稱, col 牌背的顏色, home 句子要不要顯示在首頁, c 建立的時間 }]，照建立的先後排。
+//   空的＝只有原本的那一副（DECK0，代號 d0）。第一次改它的名稱、顏色、開關，或加第二副牌的時候，才把它寫進清單
+// state.remind：句子 [{ id, t 內容, c 新增的時間, d 屬於哪一副 }]，照新增的先後排。d 沒有記、或那一副已經不在了，就算第一副
+//   （所以放在 d0 的句子不用記 d；改版以前的句子、還沒更新的裝置新增的句子都沒有 d，自然落在第一副）
+// state.remindMode：首頁每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。以上三項跟著雲端同步
 // state.remindPick：輪流的時候，這台裝置每天顯示了哪一句 { h: { 日期: id }, last: 上一次顯示的那一句 }。各台裝置自己記，不同步
 // state.remindHide：首頁那一塊哪一天被點掉了（那一天不再出現，隔天再出現）。各台裝置自己記，不同步
 var REMIND_MAX = 100, REMIND_SHOW = 3;   // 一句最多幾個字；首頁「全部」時最多顯示幾句
-// 「我的句子」的畫面：清單／新增／修改／一次貼很多句、正在改哪一句、剛剛做了什麼、是不是在問要不要刪、從哪裡進來的（'draw' 抽牌的畫面，按返回回到那裡）
-var remindUi = { mode: 'list', id: null, msg: '', del: false, from: 'home' };
+var DECK_MAX = 12, DECK_NAME_MAX = 12;   // 最多幾副牌；牌卡名稱最多幾個字
+const DECK0 = { id: 'd0', n: '我的句子', col: 'black', home: true, c: 0 };
+// 牌背可以選的顏色（花樣現在只有星空）。顏色本身寫在 styles.css 的 .deck-c-代號
+const DECK_COLS = [['theme', '跟著主題'], ['black', '黑'], ['navy', '深藍'], ['green', '墨綠'], ['wine', '酒紅'], ['purple', '紫'], ['brown', '咖啡'], ['ivory', '象牙白']];
+const DECK_ID = /^[a-z0-9]+$/i;
+// 「編輯這副牌」的畫面：mode 是清單／新增一句／修改一句／一次貼很多句／新的一副牌／換顏色；id 正在改哪一句；msg 剛剛做了什麼；
+// del、kdel 是不是在問要不要刪（一句、整副牌）；mv 修改時要搬到哪一副；from 從哪裡進來的（按返回回到那裡）；
+// draft 還沒建立的新牌 { n, col }；colFor 現在是在幫誰選顏色（'new' 新的那一副、'deck' 現在這一副）
+var remindUi = { mode: 'list', id: null, msg: '', del: false, kdel: false, mv: null, from: 'home', draft: null, colFor: 'deck' };
+var deckCur = null;   // 現在看的是哪一副（在選牌的畫面點進去的那一副）
 function remindLen(s) { return Array.from(String(s)).length; }   // 照「字」算，表情符號算一個字
 function remindCut(s) { return Array.from(String(s)).slice(0, REMIND_MAX).join(''); }
 function remindAll() { return (Array.isArray(state.remind) ? state.remind : []).filter(x => x && typeof x.id === 'string' && typeof x.t === 'string' && x.t.trim()); }
+function deckAll() { const K = (Array.isArray(state.decks) ? state.decks : []).filter(k => k && typeof k.id === 'string' && DECK_ID.test(k.id)); return K.length ? K : [DECK0]; }
+function deckColOf(k) { return k && DECK_COLS.some(c => c[0] === k.col) ? k.col : 'black'; }
+function deckColName(c) { return (DECK_COLS.find(x => x[0] === c) || DECK_COLS[1])[1] + (c === 'theme' ? '（換主題會跟著換）' : ''); }
+function deckName(k) { return String((k && k.n) || '').trim() || '沒有名字的牌'; }
+function deckCutName(s) { return Array.from(String(s)).slice(0, DECK_NAME_MAX).join(''); }
+function deckCurId() { const K = deckAll(); return K.some(k => k.id === deckCur) ? deckCur : K[0].id; }
+function deckGet(id) { const K = deckAll(), i = id || deckCurId(); return K.find(k => k.id === i) || K[0]; }
+function deckOf(x, K) { return x.d && K.some(k => k.id === x.d) ? x.d : K[0].id; }
+function deckCards(id) { const K = deckAll(); return remindAll().filter(x => deckOf(x, K) === id); }
+// 改一副牌的名稱、顏色或開關。原本那一副第一次被改的時候，在這裡寫進清單
+function deckSet(id, patch) { state.decks = deckAll().map(k => (k.id === id ? { ...k, ...patch } : { ...k })); save(); }
+// 一句記在哪一副：放在原本那一副（d0）的不用記
+function deckTag(x, id) { const o = { id: x.id, t: x.t, c: x.c }; if (id && id !== DECK0.id) o.d = id; return o; }
+// 牌背的星空：畫在抽牌畫面那一張牌上（index.html），其他地方要用就複製一份
+function deckStars() { const s = $('drawStars').cloneNode(true); s.removeAttribute('id'); return s; }
+// 一小疊牌（選牌的畫面、換顏色的畫面用）：後面墊兩張，最上面那一張有細框和星空
+function deckPile(k, big) {
+  const p = document.createElement('span');
+  p.className = 'deck-pile deck-c-' + deckColOf(k) + (big ? ' big' : '');
+  p.setAttribute('aria-hidden', 'true');
+  p.innerHTML = '<span class="deck-pile-b b2"></span><span class="deck-pile-b"></span><span class="deck-pile-top"></span>';
+  p.lastChild.appendChild(deckStars());
+  return p;
+}
+// 「牌背」那一格：小圖和顏色的名字
+function deckPaintBack(thumbId, nameId, k) {
+  const el = $(thumbId);
+  el.className = 'deck-thumb deck-c-' + deckColOf(k);
+  if (!el.firstChild) el.appendChild(deckStars());
+  $(nameId).textContent = deckColName(deckColOf(k));
+}
+// 會顯示在首頁和練習完成畫面的句子：「顯示在首頁」開著的那幾副牌裡的句子
+function remindHomeAll() { const K = deckAll(), on = {}; K.forEach(k => { if (k.home) on[k.id] = 1; }); return remindAll().filter(x => on[deckOf(x, K)]); }
 // 今天首頁要顯示的提醒
 function remindNow() {
-  const R = remindAll();
+  const R = remindHomeAll();
   if (!R.length) return [];
   if (state.remindMode !== 'one') return R.slice(0, REMIND_SHOW);
   const id = ((state.remindPick || {}).h || {})[today()], it = R.find(x => x.id === id);
@@ -3044,7 +3090,7 @@ function remindNow() {
 }
 // 輪流：今天還沒決定顯示哪一句（新的一天、第一次新增、今天那一句被刪掉）就接在上一次顯示的那一句後面。決定了當天就不再變
 function remindEnsure() {
-  const R = remindAll(), P = state.remindPick || {}, h = P.h || {}, k = today();
+  const R = remindHomeAll(), P = state.remindPick || {}, h = P.h || {}, k = today();
   if (state.remindMode !== 'one' || !R.length || R.some(x => x.id === h[k])) return;
   const it = R[(R.findIndex(x => x.id === P.last) + 1) % R.length];
   const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 14);
@@ -3066,25 +3112,65 @@ function remindRender() {
     if (home) el.classList.remove('bye');
   });
 }
-// 「我的句子」的畫面
+// 「編輯這副牌」的畫面（和它底下的新增一句、修改一句、一次貼很多句、新的一副牌、換顏色）
 function remindRenderPage() {
   remindEnsure();   // 新的一天第一件事就是打開這個畫面：先決定今天輪到哪一句，「首頁」的標記才對
-  const R = remindAll(), n = R.length, now = remindNow(), one = state.remindMode === 'one', U = remindUi;
+  const K = deckAll(), many = K.length > 1, k = deckGet(), R = deckCards(k.id), n = R.length, now = remindNow(), one = state.remindMode === 'one', U = remindUi;
   const form = U.mode === 'add' || U.mode === 'edit', bulk = U.mode === 'bulk', editing = U.mode === 'edit' && R.some(x => x.id === U.id);
-  $('remindList').hidden = form || bulk;
+  screens.remind.classList.toggle('dk', DARK_THEMES.includes(state.theme));   // 「跟著主題」的牌背在深色主題用壓暗的顏色
+  $('remindList').hidden = U.mode !== 'list';
   $('remindForm').hidden = !form;
   $('remindBulk').hidden = !bulk;
+  $('deckNew').hidden = U.mode !== 'new';
+  $('deckColor').hidden = U.mode !== 'color';
   if (form) {
     $('remindFormTitle').textContent = editing ? '修改這一句' : '新增一句';
     $('remindDel').hidden = !editing || U.del;
     $('remindAsk').hidden = !editing || !U.del;
+    // 修改的時候，有兩副以上可以把這一句搬到另一副
+    const mv = $('remindMove'), box = $('remindMoveOpts'), to = K.some(x => x.id === U.mv) ? U.mv : k.id;
+    mv.hidden = !(editing && many);
+    box.textContent = '';
+    if (!mv.hidden) K.forEach(x => {
+      const b = document.createElement('button'), on = x.id === to;
+      b.className = 'remind-pill' + (on ? ' on' : ''); b.dataset.action = 'deck-move'; b.dataset.id = x.id; b.setAttribute('aria-pressed', on); b.textContent = deckName(x);
+      box.appendChild(b);
+    });
     remindCount();
     return;
   }
   if (bulk) { remindBulkCount(); return; }
+  if (U.mode === 'new') {
+    const f = U.draft || { n: '', col: 'black' };
+    deckPaintBack('deckNewThumb', 'deckNewColName', f);
+    $('deckNewCnt').textContent = Math.min(DECK_NAME_MAX, remindLen($('deckNewName').value)) + ' / ' + DECK_NAME_MAX;
+    return;
+  }
+  if (U.mode === 'color') {
+    const t = U.colFor === 'new' ? (U.draft || { col: 'black' }) : k, col = deckColOf(t), prev = $('deckPrev'), cols = $('deckCols');
+    prev.textContent = ''; prev.appendChild(deckPile(t, true));
+    if (cols.children.length !== DECK_COLS.length) {
+      cols.textContent = '';
+      DECK_COLS.forEach(([c, label]) => {
+        const b = document.createElement('button'), dot = document.createElement('i'), s = document.createElement('span');
+        b.className = 'deck-col'; b.dataset.action = 'deck-col'; b.dataset.col = c; dot.className = 'deck-dot deck-c-' + c; dot.setAttribute('aria-hidden', 'true'); s.textContent = label;
+        b.append(dot, s); cols.appendChild(b);
+      });
+    }
+    [...cols.children].forEach(b => { const on = b.dataset.col === col; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    return;
+  }
+  $('remindDesc').textContent = '這副牌裡的每一句都抽得到。' + (k.home ? '也會出現在首頁最上面和練習完成的畫面。' : '');
   $('remindStore').textContent = sync ? '會跟著雲端同步，存在你自己的 Google 雲端硬碟，別人看不到。' : '只存在這台裝置上，不會傳到網站。';
+  // 牌卡名稱：正在打字的時候不動欄位（例如另一台裝置的資料剛好同步進來）
+  const inp = $('deckName');
+  if (document.activeElement !== inp) inp.value = String(k.n || '');
+  $('deckNameCnt').textContent = Math.min(DECK_NAME_MAX, remindLen(inp.value)) + ' / ' + DECK_NAME_MAX;
+  deckPaintBack('deckThumb', 'deckColName', k);
+  $('deckHome').setAttribute('aria-checked', !!k.home);
+  $('remindModeRow').hidden = !k.home;
   document.querySelectorAll('#remindList [data-mode]').forEach(b => { const on = (b.dataset.mode === 'one') === one; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('remindInfo').textContent = U.msg || (!n ? '' : '一共 ' + n + ' 句，每一句都抽得到。' + (one ? '首頁照順序每天一句。' : n > REMIND_SHOW ? '首頁顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
+  $('remindInfo').textContent = U.msg || (!n ? '' : '一共 ' + n + ' 句，每一句都抽得到。' + (!k.home ? '' : one ? '首頁照順序每天一句。' : remindHomeAll().length > REMIND_SHOW ? '首頁顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
   $('remindEmpty').hidden = n > 0;
   const box = $('remindItems');
   box.textContent = '';
@@ -3096,6 +3182,10 @@ function remindRenderPage() {
     t.className = 'remind-item-t'; t.textContent = x.t;
     b.append(top, t); box.appendChild(b);
   });
+  // 刪除這副牌：只剩一副的時候不能刪
+  $('deckDel').hidden = !many || U.kdel;
+  $('deckAsk').hidden = !many || !U.kdel;
+  $('deckAskText').textContent = '「' + deckName(k) + '」' + (n ? '和裡面的 ' + n + ' 句都' : '') + '會刪掉，找不回來。';
 }
 // 打字的時候：超過字數就截掉，更新字數和「儲存」能不能按。注音、倉頡還在選字的時候不動欄位，選好了再截
 function remindCount(e) {
@@ -3106,6 +3196,20 @@ function remindCount(e) {
 }
 $('remindText').addEventListener('input', remindCount);
 $('remindText').addEventListener('compositionend', () => remindCount());
+// 牌卡名稱：一樣超過字數就截掉。選字的時候先不存，選好了才存（現在這一副馬上存；還沒建立的新牌先記著）
+function deckNameInput(inp, composing) {
+  const isNew = inp.id === 'deckNewName';
+  if (!composing && remindLen(inp.value) > DECK_NAME_MAX) inp.value = deckCutName(inp.value);
+  $(isNew ? 'deckNewCnt' : 'deckNameCnt').textContent = Math.min(DECK_NAME_MAX, remindLen(inp.value)) + ' / ' + DECK_NAME_MAX;
+  if (composing) return;
+  const v = deckCutName(inp.value);
+  if (isNew) { if (remindUi.draft) remindUi.draft.n = v; }
+  else if (v !== String(deckGet().n || '')) { deckSet(deckCurId(), { n: v }); drawRender(); }
+}
+['deckName', 'deckNewName'].forEach(id => {
+  $(id).addEventListener('input', e => deckNameInput(e.target, !!e.isComposing));
+  $(id).addEventListener('compositionend', e => deckNameInput(e.target, false));
+});
 // 一次貼很多句：一行一句，空的行不算；太長的只留前面 REMIND_MAX 個字
 function remindParse() {
   let over = 0;
@@ -3122,46 +3226,104 @@ $('remindBulkText').addEventListener('input', remindBulkCount);
 function remindBulkSave() {
   const r = remindParse();
   if (!r.a.length) return;
-  const now = Date.now(), head = now.toString(36) + Math.random().toString(36).slice(2, 6);
-  state.remind = [...remindAll(), ...r.a.map((t, i) => ({ id: head + i.toString(36), t, c: now + i }))];   // 代號一句一個，新增的時間照貼上的順序往後排
-  drawReset();
+  const now = Date.now(), head = now.toString(36) + Math.random().toString(36).slice(2, 6), cur = deckCurId();
+  state.remind = [...remindAll(), ...r.a.map((t, i) => deckTag({ id: head + i.toString(36), t, c: now + i }, cur))];   // 代號一句一個，新增的時間照貼上的順序往後排；都放在現在這一副
+  drawReset(cur);
   save();
   remindRender(); drawRender();
   remindGo('list', null, '加入了 ' + r.a.length + ' 句，現在就抽得到。');
 }
-// 換到清單、新增、修改或一次貼很多句。表單剛打開時把要修改的那一句放進欄位。from 沒給就照原本的
+// 換到清單、新增、修改、一次貼很多句、新的一副牌或換顏色。表單剛打開時把要修改的那一句放進欄位。from 沒給就照原本的
 function remindGo(mode, id, msg, from) {
-  remindUi = { mode: mode || 'list', id: id == null ? null : id, msg: msg || '', del: false, from: from || remindUi.from || 'home' };
+  const was = remindUi;
+  remindUi = { mode: mode || 'list', id: id == null ? null : id, msg: msg || '', del: false, kdel: false, mv: null, from: from || was.from || 'home', draft: was.draft || null, colFor: was.colFor || 'deck' };
   const m = remindUi.mode;
   if (m === 'add' || m === 'edit') { const it = remindAll().find(x => x.id === remindUi.id); $('remindText').value = m === 'edit' && it ? it.t : ''; }
   if (m === 'bulk') $('remindBulkText').value = '';
+  if (m === 'list') $('deckName').value = String(deckGet().n || '');
+  if (m === 'new') $('deckNewName').value = remindUi.draft ? remindUi.draft.n : '';
   remindRenderPage();
   screens.remind.scrollTop = 0;
   if (m === 'add' || m === 'bulk') { try { $(m === 'add' ? 'remindText' : 'remindBulkText').focus(); } catch (e) {} }
 }
+// 存一句。修改的時候可以順便搬到另一副牌（remindUi.mv）
 function remindSave() {
   const tv = remindCut($('remindText').value.trim()).trim();
   if (!tv) return;
-  const L = remindAll(), editing = remindUi.mode === 'edit' && L.some(x => x.id === remindUi.id);
+  const L = remindAll(), K = deckAll(), cur = deckCurId(), editing = remindUi.mode === 'edit' && L.some(x => x.id === remindUi.id);
   const id = editing ? remindUi.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  state.remind = editing ? L.map(x => (x.id === id ? { id, t: tv, c: x.c } : x)) : [...L, { id, t: tv, c: Date.now() }];
-  drawReset();
+  const to = editing && K.some(k => k.id === remindUi.mv) ? remindUi.mv : cur, moved = to !== cur;
+  state.remind = editing ? L.map(x => (x.id === id ? deckTag({ id, t: tv, c: x.c }, to) : x)) : [...L, deckTag({ id, t: tv, c: Date.now() }, cur)];
+  drawReset(cur);
+  if (moved) drawReset(to);
   save();
   remindRender(); drawRender();
-  remindGo('list', null, editing ? '改好了。' : '加進去了，現在就抽得到。' + (state.remindMode !== 'one' && state.remind.length > REMIND_SHOW ? '首頁只顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
+  remindGo('list', null, editing ? (moved ? '改好了，搬到「' + deckName(deckGet(to)) + '」了。' : '改好了。')
+    : '加進去了，現在就抽得到。' + (deckGet(cur).home && state.remindMode !== 'one' && remindHomeAll().length > REMIND_SHOW ? '首頁只顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
 }
 // 刪掉一句。刪的如果是「上一次顯示的那一句」，把記號退到它的前一句，這樣今天會改顯示它的下一句
 function remindDel() {
-  const L = remindAll(), i = L.findIndex(x => x.id === remindUi.id);
-  if (i >= 0) {
-    const P = state.remindPick || {};
-    if (P.last === remindUi.id) state.remindPick = { h: P.h || {}, last: i > 0 ? L[i - 1].id : null };
+  const L = remindAll(), ok = L.some(x => x.id === remindUi.id);
+  if (ok) {
+    const H = remindHomeAll(), i = H.findIndex(x => x.id === remindUi.id), P = state.remindPick || {};
+    if (P.last === remindUi.id) state.remindPick = { h: P.h || {}, last: i > 0 ? H[i - 1].id : null };
     state.remind = L.filter(x => x.id !== remindUi.id);
-    drawReset();
+    drawReset(deckCurId());
     save();
     remindRender(); drawRender();
   }
-  remindGo('list', null, i >= 0 ? '刪掉了。' : '');
+  remindGo('list', null, ok ? '刪掉了。' : '');
+}
+// 新的一副牌：先取牌卡名稱、選牌背的顏色。from 是從哪裡按的（'shelf' 選牌的畫面、'draw' 抽牌的畫面），取消的時候回到那裡
+function deckNewOpen(from) {
+  if (deckAll().length >= DECK_MAX) return;
+  remindUi.draft = { n: '', col: 'black' };
+  show('remind');
+  remindGo('new', null, '', from);
+}
+function deckCreate() {
+  const K = deckAll(), f = remindUi.draft || {};
+  if (K.length >= DECK_MAX) return;
+  const id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  state.decks = [...K.map(k => ({ ...k })), { id, n: deckCutName(String(f.n || '').trim()) || '第 ' + (K.length + 1) + ' 副牌', col: deckColOf(f), home: false, c: Date.now() }];
+  deckCur = id;
+  remindUi.draft = null;
+  save();
+  drawRender();
+  remindGo('list', null, '建立好了。加幾句，就可以抽了。', 'draw');
+}
+// 刪掉一副牌：裡面的句子和這副牌的抽牌紀錄一起刪掉。只剩一副的時候不能刪
+function deckDelete() {
+  const K = deckAll(), id = deckCurId();
+  if (K.length < 2) return;
+  const gone = {}, P = state.remindPick || {}, D = drawRecs(), by = { ...D.by };
+  deckCards(id).forEach(x => { gone[x.id] = 1; });
+  if (gone[P.last]) state.remindPick = { h: P.h || {}, last: null };
+  state.remind = remindAll().filter(x => !gone[x.id]);
+  state.decks = K.filter(k => k.id !== id).map(k => ({ ...k }));
+  delete by[id];
+  state.draw = { by, last: D.last === id ? null : D.last };
+  deckCur = null;
+  save();
+  remindRender();
+  drawOpen(deckAll().length > 1 ? 'shelf' : 'deck');
+}
+function deckAction(a, b) {
+  const U = remindUi, k = deckGet();
+  if (a === 'color') { U.colFor = U.mode === 'new' ? 'new' : 'deck'; remindGo('color'); }
+  else if (a === 'col') {
+    const c = DECK_COLS.some(x => x[0] === b.dataset.col) ? b.dataset.col : 'black';
+    if (U.colFor === 'new') { if (U.draft) U.draft.col = c; } else if (c !== deckColOf(k)) deckSet(k.id, { col: c });
+    remindRenderPage(); drawRender();
+  }
+  else if (a === 'color-done') remindGo(U.colFor === 'new' ? 'new' : 'list');
+  else if (a === 'home') { deckSet(k.id, { home: !k.home }); U.msg = ''; remindRender(); remindRenderPage(); }
+  else if (a === 'new-cancel') { const to = U.from === 'shelf' ? 'shelf' : 'deck'; U.draft = null; drawOpen(to); }
+  else if (a === 'create') deckCreate();
+  else if (a === 'move') { U.mv = b.dataset.id; remindRenderPage(); }
+  else if (a === 'del') { U.kdel = true; remindRenderPage(); try { $('deckAsk').scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  else if (a === 'del-no') { U.kdel = false; remindRenderPage(); }
+  else if (a === 'del-yes') deckDelete();
 }
 function remindAction(a, b) {
   if (a === 'hide') {
@@ -3172,7 +3334,7 @@ function remindAction(a, b) {
     el.classList.add('bye');
     setTimeout(done, 340);
   }
-  else if (a === 'close') { if (remindUi.from === 'draw') drawOpen(); else show(null); }   // 從抽牌進來的回到抽牌
+  else if (a === 'close') { if (remindUi.from === 'draw') drawOpen('deck'); else show(null); }   // 從抽牌進來的，回到這副牌的抽牌畫面
   else if (a === 'add') remindGo('add');
   else if (a === 'bulk') remindGo('bulk');
   else if (a === 'cancel') remindGo();
@@ -3186,68 +3348,123 @@ function remindAction(a, b) {
 }
 
 // ---------- 抽牌 ----------
-// 首頁最下面的一列。點進去是一疊蓋著的牌，點一下翻開一張；抽的是「我的句子」裡自己加的句子。
-// 不限次數；一輪不重複，像真的一副牌，抽過的先放旁邊，全部抽完才重新洗牌。新增、修改、刪除句子以後重新洗牌。
-// state.draw：這台裝置這一輪抽過哪幾句、最近抽到哪一句、是哪一天抽的 { seen: [id], cur: id, day: 日期 }。各台裝置自己記，不同步
+// 首頁最下面的一列。只有一副牌：點進去就是一疊蓋著的牌，點一下翻開一張。有兩副以上：先選一副，再抽。
+// 不限次數；每一副各抽各的，一輪不重複，像真的一副牌，抽過的先放旁邊，全部抽完才重新洗牌。新增、修改、刪除句子以後那一副重新洗牌。
+// state.draw：這台裝置每一副牌這一輪抽過哪幾句、最近抽到哪一句、是哪一天抽的，和最近抽的是哪一副
+//   { by: { 牌的代號: { seen: [id], cur: id, day: 日期 } }, last: 牌的代號 }。各台裝置自己記，不同步。
+//   改版以前是 { seen, cur, day }（那時候只有一副牌）：讀的時候當成第一副的紀錄，不會重來
 // 圖示：兩張疊在一起的撲克牌，前面那一張有一個黑桃
 const DRAW_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true">'
   + '<rect x="6" y="7" width="13" height="18" rx="2.5" transform="rotate(-14 12.5 16)" style="fill:var(--chip);stroke:var(--accent);stroke-width:1.8"></rect>'
   + '<rect x="12.5" y="7" width="13" height="18" rx="2.5" transform="rotate(9 19 16)" style="fill:var(--card);stroke:var(--accent);stroke-width:1.8"></rect>'
   + '<path d="M0 -6.6 C-1.6 -4.4 -5.6 -1.9 -5.6 1.3 C-5.6 3.2 -4.2 4.4 -2.6 4.4 C-1.6 4.4 -0.7 4 -0.2 3.2 C-0.3 4.6 -0.9 5.8 -1.9 6.6 L1.9 6.6 C0.9 5.8 0.3 4.6 0.2 3.2 C0.7 4 1.6 4.4 2.6 4.4 C4.2 4.4 5.6 3.2 5.6 1.3 C5.6 -1.9 1.6 -4.4 0 -6.6 Z" transform="translate(19 16.2) rotate(9) scale(.66)" style="fill:var(--accent);stroke:none"></path></svg>';
-var drawUi = { ph: 'back' };   // 'back' 牌蓋著；'face' 翻開了；'down' 正在蓋回去，等一下換下一張再翻開
+// ph：'back' 牌蓋著；'face' 翻開了；'down' 正在蓋回去，等一下換下一張再翻開。scr：'shelf' 選牌的畫面；'deck' 一副牌的抽牌畫面
+var drawUi = { ph: 'back', scr: 'deck' };
 var drawT = 0;
-function drawState() { const D = state.draw; return D && typeof D === 'object' && !Array.isArray(D) ? D : {}; }
-function drawSeen() { const s = drawState().seen; return Array.isArray(s) ? s : []; }
-// 新增、修改、刪除句子以後重新洗牌（今天抽到的那一張還留著）
-function drawReset() { state.draw = { ...drawState(), seen: [] }; }
-// 最近抽到的那一句（被刪掉了就沒有）
-function drawCard() { const id = drawState().cur; return remindAll().find(x => x.id === id) || null; }
+function drawRecs() {
+  const D = state.draw && typeof state.draw === 'object' && !Array.isArray(state.draw) ? state.draw : {};
+  if (D.by && typeof D.by === 'object' && !Array.isArray(D.by)) return { by: D.by, last: typeof D.last === 'string' ? D.last : null };
+  const f = deckAll()[0].id, seen = Array.isArray(D.seen) ? D.seen : [];
+  return D.cur || seen.length ? { by: { [f]: { seen, cur: D.cur, day: D.day } }, last: f } : { by: {}, last: null };
+}
+function drawRec(id) { const r = drawRecs().by[id]; return r && typeof r === 'object' ? r : {}; }
+function drawSeen(id) { const s = drawRec(id).seen; return Array.isArray(s) ? s : []; }
+// 新增、修改、刪除句子以後，那一副重新洗牌（今天抽到的那一張還留著）
+function drawReset(id) { const D = drawRecs(); state.draw = { by: { ...D.by, [id]: { ...drawRec(id), seen: [] } }, last: D.last }; }
+// 這副牌最近抽到的那一句（被刪掉了就沒有）
+function drawCard(id) { const cur = drawRec(id).cur; return deckCards(id).find(x => x.id === cur) || null; }
 // 抽一張：這一輪還沒抽過的裡面隨機一句；都抽過了就重新洗牌（重新洗牌後的第一張不會和剛剛那張一樣）
-function drawTake() {
-  const R = remindAll(), D = drawState();
+function drawTake(id) {
+  const R = deckCards(id), D = drawRecs(), cur = drawRec(id).cur;
   if (!R.length) return false;
-  let seen = drawSeen().filter(id => R.some(x => x.id === id)), pool = R.filter(x => !seen.includes(x.id));
-  if (!pool.length) { seen = []; pool = R.length > 1 ? R.filter(x => x.id !== D.cur) : R; }
+  let seen = drawSeen(id).filter(i => R.some(x => x.id === i)), pool = R.filter(x => !seen.includes(x.id));
+  if (!pool.length) { seen = []; pool = R.length > 1 ? R.filter(x => x.id !== cur) : R; }
   const it = pool[Math.floor(Math.random() * pool.length)];
-  state.draw = { seen: [...seen, it.id], cur: it.id, day: today() };
+  state.draw = { by: { ...D.by, [id]: { seen: [...seen, it.id], cur: it.id, day: today() } }, last: id };
   save();
   return true;
 }
+// 選牌的畫面：每一副一格，最後一格是「新的一副牌」
+function drawShelfRender(K) {
+  $('drawShelfSub').textContent = '選一副牌' + (K.length >= DECK_MAX ? '（最多 ' + DECK_MAX + ' 副）' : '');
+  const box = $('drawTiles');
+  box.textContent = '';
+  K.forEach(k => {
+    const b = document.createElement('button'), nm = document.createElement('span'), ct = document.createElement('span'), c = deckCards(k.id).length;
+    b.className = 'deck-tile'; b.dataset.action = 'draw-pick'; b.dataset.id = k.id;
+    nm.className = 'deck-name'; nm.textContent = deckName(k);
+    ct.className = 'deck-cnt'; ct.textContent = c ? c + ' 張' : '還沒有句子';
+    b.append(deckPile(k), nm, ct); box.appendChild(b);
+  });
+  if (K.length < DECK_MAX) {
+    const b = document.createElement('button'), plus = document.createElement('span'), nm = document.createElement('span');
+    b.className = 'deck-tile deck-add'; b.dataset.action = 'draw-new';
+    plus.className = 'deck-plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '＋';
+    nm.className = 'deck-name'; nm.textContent = '新的一副牌';
+    b.append(plus, nm); box.appendChild(b);
+  }
+}
 // 首頁那一列的小字，和抽牌的畫面
 function drawRender() {
-  const R = remindAll(), n = R.length, card = drawCard(), cur = card && drawState().day === today() ? card : null;
+  const K = deckAll(), many = K.length > 1, tot = remindAll().length, D = drawRecs();
+  // 小字：最近抽的那一副今天抽到的那一句（過了半夜就收起來）
+  const lk = D.last ? K.find(k => k.id === D.last) : null, lc = lk ? drawCard(lk.id) : null, cur = lc && drawRec(lk.id).day === today() ? lc : null;
   const sub = $('drawSub');
-  // 小字：今天抽到的那一句（過了半夜就收起來）
-  if (sub) sub.textContent = !n ? '先加幾句想提醒自己的話' : cur ? '今天抽到：' + cur.t : '從你寫的 ' + n + ' 句裡抽一張';
+  if (sub) sub.textContent = !tot ? '先加幾句想提醒自己的話' : cur ? '今天抽到：' + cur.t : many ? K.length + ' 副牌，共 ' + tot + ' 句' : '從你寫的 ' + tot + ' 句裡抽一張';
   if (screens.draw.hidden) return;
+  const shelf = many && drawUi.scr === 'shelf', k = deckGet(), R = deckCards(k.id), n = R.length, card = drawCard(k.id);
+  screens.draw.classList.toggle('dk', DARK_THEMES.includes(state.theme));   // 「跟著主題」的牌背在深色主題用壓暗的顏色
+  $('drawTitle').textContent = shelf || !many ? '抽牌' : deckName(k);
+  $('drawShelf').hidden = !shelf;
+  $('drawOne').hidden = shelf;
+  if (shelf) { drawShelfRender(K); return; }
   if (!card && drawUi.ph !== 'back') drawUi.ph = 'back';   // 開著的那一張被刪掉了（例如另一台裝置刪的，同步過來）：回到蓋著的樣子
-  const ph = drawUi.ph, up = ph === 'face', seen = drawSeen(), left = R.filter(x => !seen.includes(x.id)).length, len = card ? remindLen(card.t) : 0;
+  const ph = drawUi.ph, up = ph === 'face', seen = drawSeen(k.id), left = R.filter(x => !seen.includes(x.id)).length, len = card ? remindLen(card.t) : 0;
+  $('drawCard').className = 'draw-card deck-c-' + deckColOf(k);
   $('drawCount').textContent = !n ? '' : left > 0 ? '這一輪還有 ' + left + ' 張' : n + ' 張都抽過了，再抽會重新洗牌';
   $('drawDeck').hidden = !n;
   $('drawNone').hidden = n > 0;
+  $('drawNone').textContent = many ? '這副牌還沒有句子。先加幾句，再回來抽。' : '還沒有句子。先加幾句想提醒自己的話，再回來抽。';
   $('drawFlip').classList.toggle('up', up);
   // 牌正在蓋回去的時候先不換字，蓋好了才換成下一張。字多的用小一點的字
   if (ph !== 'down') { const t = $('drawText'); t.textContent = card ? card.t : ''; t.className = 'draw-text' + (len > 70 ? ' xl' : len > 40 ? ' lg' : ''); }
   $('drawCard').setAttribute('aria-label', up && card ? '抽到的牌：' + card.t + '。再點一下，換下一張' : '蓋著的一疊牌，點一下翻開最上面那一張');
   $('drawHint').textContent = !n ? '' : ph === 'back' ? '點一下牌，翻開' : '再點一下牌，換下一張';
   $('drawMain').textContent = !n ? '＋ 新增一句' : ph === 'back' ? '抽一張' : '再抽一張';
-  $('drawMine').textContent = n ? '我的句子（' + n + ' 句）' : '我的句子';
+  $('drawMine').textContent = n ? '編輯這副牌（' + n + ' 句）' : '編輯這副牌';
+  $('drawMore').hidden = many || K.length >= DECK_MAX;   // 只有一副的時候，在這裡加第二副
 }
-function drawOpen() { clearTimeout(drawT); drawUi.ph = 'back'; show('draw'); screens.draw.scrollTop = 0; }
-function drawAction(a) {
+// 打開抽牌。scr 沒給：有兩副以上先到選牌的畫面，只有一副直接到那一副
+function drawOpen(scr) {
+  clearTimeout(drawT);
+  drawUi.ph = 'back';
+  drawUi.scr = scr || (deckAll().length > 1 ? 'shelf' : 'deck');
+  $('drawFlip').classList.remove('up');
+  show('draw');
+  screens.draw.scrollTop = 0;
+}
+function drawAction(a, b) {
+  const many = deckAll().length > 1;
   if (a === 'open') { setMenu(false); drawOpen(); }
-  else if (a === 'close') { clearTimeout(drawT); drawUi.ph = 'back'; $('drawFlip').classList.remove('up'); show(null); }
-  else if (a === 'mine') { clearTimeout(drawT); remindGo('list', null, '', 'draw'); show('remind'); }
+  else if (a === 'close') {
+    clearTimeout(drawT); drawUi.ph = 'back'; $('drawFlip').classList.remove('up');
+    if (many && drawUi.scr === 'deck') { drawUi.scr = 'shelf'; drawRender(); screens.draw.scrollTop = 0; }   // 從一副牌回到選牌的畫面
+    else show(null);
+  }
+  else if (a === 'pick') { deckCur = b.dataset.id; drawOpen('deck'); }
+  else if (a === 'new') { clearTimeout(drawT); deckNewOpen(many && drawUi.scr === 'shelf' ? 'shelf' : 'draw'); }
+  else if (a === 'mine') { clearTimeout(drawT); show('remind'); remindGo('list', null, '', 'draw'); }
   else if (a === 'take') {
-    // 還沒有句子：直接去新增第一句
-    if (!remindAll().length) { show('remind'); remindGo('add', null, '', 'draw'); return; }
-    if (drawUi.ph === 'back') { if (drawTake()) drawUi.ph = 'face'; drawRender(); }
+    const id = deckCurId();
+    // 這副牌還沒有句子：直接去新增第一句
+    if (!deckCards(id).length) { show('remind'); remindGo('add', null, '', 'draw'); return; }
+    if (drawUi.ph === 'back') { if (drawTake(id)) drawUi.ph = 'face'; drawRender(); }
     else if (drawUi.ph === 'face') {
       // 牌開著：蓋回去，換一張再翻開。開了「減少動態效果」就直接換
-      if (reducedMotion()) { drawTake(); drawRender(); return; }
+      if (reducedMotion()) { drawTake(id); drawRender(); return; }
       drawUi.ph = 'down'; drawRender();
       clearTimeout(drawT);
-      drawT = setTimeout(() => { if (screens.draw.hidden || drawUi.ph !== 'down') return; drawUi.ph = drawTake() ? 'face' : 'back'; drawRender(); }, 420);
+      drawT = setTimeout(() => { if (screens.draw.hidden || drawUi.ph !== 'down') return; drawUi.ph = drawTake(deckCurId()) ? 'face' : 'back'; drawRender(); }, 420);
     }
   }
 }
@@ -3291,7 +3508,8 @@ document.addEventListener('click', e => {
   else if (a.startsWith('bp-')) bpAction(a.slice(3));
   else if (a.startsWith('rc-')) rcAction(a.slice(3));
   else if (a.startsWith('remind-')) remindAction(a.slice(7), b);
-  else if (a.startsWith('draw-')) drawAction(a.slice(5));
+  else if (a.startsWith('draw-')) drawAction(a.slice(5), b);
+  else if (a.startsWith('deck-')) deckAction(a.slice(5), b);
   else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
   else if (a === 'bs-hold') bsHoldTgl();
 });
@@ -4614,7 +4832,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'decks'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -4636,14 +4854,26 @@ function setFlat(st) {
     if (k === 'custom' || k === 'wh') Object.keys(v || {}).forEach(j => put(k + '.' + j, v[j]));
     // 聆聽選的聲音：自己上傳的錄音只在那台裝置上，不同步
     else if (k === 'lsSel') put(k, (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && !x.startsWith('mine:')));
-    // 我的句子：一句一項（remind.代號），兩台裝置各自新增的合起來都在，不會互相蓋掉；刪掉的也有時間，不會被另一台加回來
-    else if (k === 'remind') (Array.isArray(v) ? v : []).forEach(x => { if (x && /^[a-z0-9]+$/i.test(x.id) && typeof x.t === 'string' && x.t.trim()) put(k + '.' + x.id, { t: x.t, c: +x.c || 0 }); });
+    // 句子：一句一項（remind.代號），兩台裝置各自新增的合起來都在，不會互相蓋掉；刪掉的也有時間，不會被另一台加回來。
+    // 句子屬於哪一副牌另外記一項（remindDeck.句子的代號）：還沒更新的裝置不認得這一項，改句子的內容時不會動到它，所以不會把句子弄回第一副
+    else if (k === 'remind') (Array.isArray(v) ? v : []).forEach(x => {
+      if (!(x && /^[a-z0-9]+$/i.test(x.id) && typeof x.t === 'string' && x.t.trim())) return;
+      put(k + '.' + x.id, { t: x.t, c: +x.c || 0 });
+      if (typeof x.d === 'string' && DECK_ID.test(x.d)) put('remindDeck.' + x.id, x.d);
+    });
+    // 牌：一副一項（decks.代號），兩台裝置各自加的牌合起來都在；刪掉的牌也有時間，不會被另一台加回來。
+    // 清單是空的（只有原本那一副、還沒改過）也照原本那一副記一項：這樣之後只是加第二副牌，不會被當成「改了第一副」，
+    // 把另一台裝置幫第一副取的名字、選的顏色蓋掉
+    else if (k === 'decks') {
+      const K = (Array.isArray(v) ? v : []).filter(x => x && typeof x.id === 'string' && DECK_ID.test(x.id));
+      (K.length ? K : [DECK0]).forEach(x => put(k + '.' + x.id, { n: String(x.n == null ? '' : x.n), col: deckColOf(x), home: !!x.home, c: +x.c || 0 }));
+    }
     else put(k, v);
   });
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {}, remind: {} };
+  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -4657,14 +4887,20 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || k === 'remind' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
   });
-  // 我的句子：把一句一項的排回清單，照新增的先後
-  const rm = o.remind && typeof o.remind === 'object' && !Array.isArray(o.remind) ? o.remind : {};
-  state.remind = Object.keys(rm).filter(id => rm[id] && typeof rm[id].t === 'string' && rm[id].t.trim()).map(id => ({ id, t: remindCut(rm[id].t), c: +rm[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+  // 句子：把一句一項的排回清單，照新增的先後；屬於哪一副牌從 remindDeck 那一項拿
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), rm = obj(o.remind), rd = obj(o.remindDeck), dk = obj(o.decks);
+  state.remind = Object.keys(rm).filter(id => rm[id] && typeof rm[id].t === 'string' && rm[id].t.trim()).map(id => {
+    const x = { id, t: remindCut(rm[id].t), c: +rm[id].c || 0 };
+    if (typeof rd[id] === 'string' && DECK_ID.test(rd[id])) x.d = rd[id];
+    return x;
+  }).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+  // 牌：把一副一項的排回清單，照建立的先後
+  state.decks = Object.keys(dk).filter(id => DECK_ID.test(id) && dk[id] && typeof dk[id] === 'object').map(id => ({ id, n: deckCutName(dk[id].n == null ? '' : dk[id].n), col: deckColOf(dk[id]), home: !!dk[id].home, c: +dk[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
   if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
 }
@@ -4961,7 +5197,7 @@ function paintSync() {
   }
   const nd = state.sy ? Object.keys(state.sy.others || {}).length + 1 : 1;
   $('syncNote').textContent = (sync && nd > 1 ? '這個帳號裡有 ' + nd + ' 台裝置的紀錄，已經合在一起。' : '') +
-    '同步的有練習紀錄、勳章、冰人呼吸的閉氣紀錄、練習設定和「我的句子」；音量和自己上傳的錄音只留在這台裝置。資料存在你自己的 Google 雲端硬碟裡一個隱藏的專用資料夾，只有好好呼吸讀得到，別人（包括做這個網站的人）都看不到。';
+    '同步的有練習紀錄、勳章、冰人呼吸的閉氣紀錄、練習設定，還有抽牌的牌和句子；音量和自己上傳的錄音只留在這台裝置。資料存在你自己的 Google 雲端硬碟裡一個隱藏的專用資料夾，只有好好呼吸讀得到，別人（包括做這個網站的人）都看不到。';
   // 勳章頁的說明
   $('bStore').textContent = sync ? '紀錄會同步到你的 Google 雲端硬碟（' + (sync.email || '已登入') + '），換手機、用電腦登入同一個帳號就看得到。'
     : '紀錄只存在這支手機，換手機或清除瀏覽器資料會不見。';
