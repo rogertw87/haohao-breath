@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=83">
+<link rel="stylesheet" href="styles.css?v=84">
 </head>
 <body>
 <main class="home">
@@ -63,7 +63,7 @@
   </div>
   <div class="home-inner">
     <h1 class="title">好好呼吸</h1>
-    <!-- 提醒自己：「我的句子」裡自己加的句子，每天在這裡看到（還沒有就不出現）；點一下收起來，今天不再出現，明天再出現 -->
+    <!-- 提醒自己：抽牌的牌裡自己加的句子（「首頁」那一格開著的牌），每天在這裡看到（還沒有就不出現）；點一下收起來，今天不再出現，明天再出現 -->
     <button class="remind" id="remindHome" data-action="remind-hide" title="點一下收起來，明天再出現" hidden><span class="remind-in"><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></span></button>
     <!-- 點亮：銀河（或地藏王菩薩的畫）練到哪裡，提醒今天練了沒；點一下打開勳章 -->
     <button class="lit" id="lit" data-action="lit-close" hidden>
@@ -240,18 +240,25 @@
   </div>
 </section>
 
-<!-- 抽牌：一疊蓋著的牌，點一下翻開。抽的是「我的句子」裡自己加的句子（首頁最下面那一列進來） -->
+<!-- 抽牌：一疊蓋著的牌，點一下翻開。抽的是自己加的句子；可以有好幾副牌，有兩副以上先選一副再抽（首頁最下面那一列進來） -->
 <section class="screen draw-page" id="drawPage" hidden>
   <div class="draw-inner">
     <button class="back" data-action="draw-close">← 返回</button>
-    <h2 class="ex-name remind-title">抽牌</h2>
+    <h2 class="ex-name remind-title" id="drawTitle">抽牌</h2>
+    <!-- 選牌的畫面：有兩副以上才會看到。一副一格，由 app.js 畫出來 -->
+    <div class="deck-shelf" id="drawShelf" hidden>
+      <p class="remind-sub" id="drawShelfSub">選一副牌</p>
+      <div class="deck-grid" id="drawTiles"></div>
+    </div>
+    <!-- 一副牌的抽牌畫面 -->
+    <div class="draw-one" id="drawOne">
     <p class="remind-sub draw-count" id="drawCount" aria-live="polite"></p>
     <div class="draw-deck" id="drawDeck">
       <button class="draw-card" id="drawCard" data-action="draw-take" aria-label="蓋著的一疊牌，點一下翻開最上面那一張">
         <span class="draw-stack draw-stack-2" aria-hidden="true"></span><span class="draw-stack" aria-hidden="true"></span>
         <span class="draw-stage"><span class="draw-flip" id="drawFlip"><span class="draw-back" aria-hidden="true">
           <!-- 牌背：一小片夜空，148 顆小星加 5 顆亮星。顏色寫在 styles.css（.draw-stars） -->
-          <svg class="draw-stars" viewBox="0 0 220 308" focusable="false">
+          <svg class="draw-stars" id="drawStars" viewBox="0 0 220 308" focusable="false">
             <g class="s1"><circle cx="95.1" cy="165.1" r="1.5"/><circle cx="130" cy="37.9" r="1.5"/><circle cx="32.8" cy="140.2" r="1.5"/><circle cx="69.9" cy="57.6" r="1.5"/><circle cx="145.1" cy="158.2" r="1.5"/><circle cx="183.5" cy="230.2" r="1.5"/><circle cx="113" cy="73.8" r="1.5"/><circle cx="111.3" cy="141.3" r="1.5"/><circle cx="111.7" cy="164.2" r="1.5"/><circle cx="88.3" cy="156.4" r="1.5"/><circle cx="80.5" cy="193.4" r="1.5"/><circle cx="99.4" cy="150.4" r="1.5"/><circle cx="98.4" cy="202.2" r="1.5"/><circle cx="132.5" cy="177.8" r="1.5"/></g>
             <g class="s1 o6"><circle cx="77.6" cy="59" r="0.7"/><circle cx="24.9" cy="136" r="0.7"/><circle cx="62.3" cy="167.9" r="0.7"/><circle cx="170.1" cy="51.7" r="0.7"/><circle cx="124.2" cy="125.9" r="0.7"/><circle cx="37" cy="173.4" r="0.7"/><circle cx="22.2" cy="143.6" r="0.7"/><circle cx="130.4" cy="152.3" r="0.7"/><circle cx="159.4" cy="53.2" r="0.7"/><circle cx="45.8" cy="197.1" r="0.7"/><circle cx="90.2" cy="126.5" r="0.7"/><circle cx="106.6" cy="126.9" r="0.7"/><circle cx="30.4" cy="74.8" r="0.7"/><circle cx="18" cy="59.1" r="0.7"/><circle cx="84.6" cy="205.7" r="0.7"/><circle cx="157.5" cy="99.1" r="0.7"/><circle cx="185.1" cy="114.7" r="0.7"/><circle cx="135.1" cy="184.8" r="0.7"/><circle cx="21.2" cy="255.1" r="0.7"/><circle cx="52.2" cy="233" r="0.7"/><circle cx="128.7" cy="120.9" r="0.7"/><circle cx="135.6" cy="90" r="0.7"/><circle cx="80" cy="212.2" r="0.7"/><circle cx="173.6" cy="113" r="0.7"/><circle cx="182.1" cy="97.9" r="0.7"/><circle cx="119.1" cy="161.4" r="0.7"/><circle cx="88.2" cy="164.6" r="0.7"/><circle cx="163.8" cy="58" r="0.7"/><circle cx="48.5" cy="262" r="0.7"/><circle cx="136.7" cy="63.4" r="0.7"/><circle cx="62.9" cy="255.4" r="0.7"/></g>
             <g class="s1 o8"><circle cx="31.3" cy="163.8" r="0.9"/><circle cx="26.6" cy="251.5" r="0.9"/><circle cx="143.2" cy="134.3" r="0.9"/><circle cx="179" cy="216.4" r="0.9"/><circle cx="158.7" cy="173.9" r="0.9"/><circle cx="200.7" cy="241.6" r="0.9"/><circle cx="149.9" cy="259.3" r="0.9"/><circle cx="107.2" cy="178.2" r="0.9"/><circle cx="75.4" cy="57.2" r="0.9"/><circle cx="100.3" cy="272.9" r="0.9"/><circle cx="164.8" cy="88.7" r="0.9"/><circle cx="111.5" cy="169.2" r="0.9"/><circle cx="128.7" cy="118.5" r="0.9"/><circle cx="69.8" cy="226.5" r="0.9"/><circle cx="149.4" cy="111.8" r="0.9"/><circle cx="149.3" cy="76.6" r="0.9"/></g>
@@ -280,29 +287,38 @@
     </div>
     <p class="draw-none" id="drawNone" hidden>還沒有句子。先加幾句想提醒自己的話，再回來抽。</p>
     <button class="btn btn-primary" id="drawMain" data-action="draw-take">抽一張</button>
-    <button class="btn btn-secondary" id="drawMine" data-action="draw-mine">我的句子</button>
+    <button class="btn btn-secondary" id="drawMine" data-action="draw-mine">編輯這副牌</button>
+    <button class="remind-link deck-more" id="drawMore" data-action="draw-new" hidden>＋ 再加一副牌</button>
+    </div>
   </div>
 </section>
 
-<!-- 我的句子（原本叫「提醒自己的話」）：清單、新增、修改、刪除、一次貼很多句（從「抽牌」的畫面進來） -->
+<!-- 編輯這副牌（原本叫「我的句子」）：牌卡名稱、牌背的顏色、要不要顯示在首頁，和這副牌的句子（清單、新增、修改、刪除、一次貼很多句）。從「抽牌」的畫面進來 -->
 <section class="screen remind-page" id="remindPage" hidden>
   <div class="remind-inner">
     <div class="remind-list" id="remindList">
       <button class="back" data-action="remind-close">← 返回</button>
-      <h2 class="ex-name remind-title">我的句子</h2>
-      <p class="remind-sub">想提醒自己的話，或自己喜歡的句子。每一句都抽得到，也會出現在首頁最上面和練習完成的畫面。<span id="remindStore"></span></p>
+      <h2 class="ex-name remind-title">編輯這副牌</h2>
+      <p class="remind-sub"><span id="remindDesc"></span><span id="remindStore"></span></p>
+      <label class="remind-field"><span>牌卡名稱</span><span class="deck-namerow"><input id="deckName" type="text" placeholder="這副牌叫什麼" autocomplete="off"><span class="remind-cnt deck-ncnt" id="deckNameCnt">0 / 12</span></span></label>
+      <div class="remind-field"><span>牌背</span><div class="deck-brow"><span id="deckThumb" aria-hidden="true"></span><span class="deck-btext"><b>星空</b><span id="deckColName"></span></span><button class="remind-pill" data-action="deck-color">換顏色</button></div></div>
+      <div class="remind-field"><span>首頁</span><button class="deck-switch" id="deckHome" role="switch" aria-checked="true" data-action="deck-home"><span>這副牌的句子也顯示在首頁的「提醒自己」和練習完成的畫面</span><i aria-hidden="true"></i></button></div>
+      <span class="deck-label">句子</span>
       <button class="btn btn-primary" data-action="remind-add">＋ 新增一句</button>
       <button class="remind-link remind-bulk-link" data-action="remind-bulk">一次貼很多句</button>
-      <div class="remind-mode"><span>首頁每天顯示</span><button class="remind-pill" data-action="remind-mode" data-mode="all" aria-pressed="true">全部</button><button class="remind-pill" data-action="remind-mode" data-mode="one" aria-pressed="false">輪流一句</button></div>
+      <div class="remind-mode" id="remindModeRow"><span>首頁每天顯示</span><button class="remind-pill" data-action="remind-mode" data-mode="all" aria-pressed="true">全部</button><button class="remind-pill" data-action="remind-mode" data-mode="one" aria-pressed="false">輪流一句</button></div>
       <p class="remind-sub remind-info" id="remindInfo" aria-live="polite"></p>
       <p class="remind-sub remind-empty" id="remindEmpty">還沒有句子。按上面的「新增一句」寫第一句；已經有一整份的話，用「一次貼很多句」比較快。</p>
       <div class="remind-items" id="remindItems"></div>
+      <button class="remind-link" id="deckDel" data-action="deck-del" hidden>刪除這副牌</button>
+      <div class="remind-ask deck-ask" id="deckAsk" role="alert" hidden><span id="deckAskText"></span><button class="remind-pill go" data-action="deck-del-yes">刪除</button><button class="remind-pill" data-action="deck-del-no">不要</button></div>
     </div>
     <div class="remind-form" id="remindForm" hidden>
       <button class="back" data-action="remind-cancel">← 取消</button>
       <h2 class="ex-name remind-title" id="remindFormTitle">新增一句</h2>
       <label class="remind-field"><span>句子</span><textarea id="remindText" rows="4" placeholder="想提醒自己的話，或喜歡的句子"></textarea></label>
       <span class="remind-cnt" id="remindCnt">0 / 100</span>
+      <div class="remind-field" id="remindMove" hidden><span>放在哪一副牌</span><div class="deck-move-opts" id="remindMoveOpts"></div></div>
       <button class="btn btn-primary" id="remindSave" data-action="remind-save" aria-disabled="true">儲存</button>
       <button class="remind-link" id="remindDel" data-action="remind-del" hidden>刪除這一句</button>
       <div class="remind-ask" id="remindAsk" role="alert" hidden><span>刪掉以後找不回來。</span><button class="remind-pill go" data-action="remind-del-yes">刪除</button><button class="remind-pill" data-action="remind-del-no">不要</button></div>
@@ -314,6 +330,25 @@
       <label class="remind-field"><span>貼在這裡</span><textarea id="remindBulkText" rows="9" placeholder="一行一句"></textarea></label>
       <p class="remind-sub remind-info" id="remindBulkInfo" aria-live="polite"></p>
       <button class="btn btn-primary" id="remindBulkSave" data-action="remind-bulk-save" aria-disabled="true">加入</button>
+    </div>
+    <!-- 新的一副牌：先取牌卡名稱、選牌背的顏色 -->
+    <div class="remind-form" id="deckNew" hidden>
+      <button class="back" data-action="deck-new-cancel">← 取消</button>
+      <h2 class="ex-name remind-title">新的一副牌</h2>
+      <label class="remind-field"><span>牌卡名稱</span><span class="deck-namerow"><input id="deckNewName" type="text" placeholder="例如：金句、感恩" autocomplete="off"><span class="remind-cnt deck-ncnt" id="deckNewCnt">0 / 12</span></span></label>
+      <div class="remind-field"><span>牌背</span><div class="deck-brow"><span id="deckNewThumb" aria-hidden="true"></span><span class="deck-btext"><b>星空</b><span id="deckNewColName"></span></span><button class="remind-pill" data-action="deck-color">換顏色</button></div></div>
+      <p class="remind-sub">建立以後就可以加句子。牌卡名稱和牌背的顏色之後都可以再改。</p>
+      <button class="btn btn-primary deck-go" data-action="deck-create">建立這副牌</button>
+    </div>
+    <!-- 牌背的顏色（花樣現在只有星空）。顏色的按鈕由 app.js 畫出來 -->
+    <div class="remind-form" id="deckColor" hidden>
+      <button class="back" data-action="deck-color-done">← 返回</button>
+      <h2 class="ex-name remind-title">牌背的顏色</h2>
+      <div class="deck-prev" id="deckPrev"></div>
+      <span class="deck-label">顏色</span>
+      <div class="deck-cols" id="deckCols"></div>
+      <p class="remind-sub">牌背的花樣現在只有星空這一種，其他的之後再加。</p>
+      <button class="btn btn-primary deck-go" data-action="deck-color-done">好了</button>
     </div>
   </div>
 </section>
@@ -935,6 +970,6 @@
   </div>
 </section>
 
-<script src="app.js?v=103"></script>
+<script src="app.js?v=104"></script>
 </body>
 </html>
