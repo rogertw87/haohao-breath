@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=84">
+<link rel="stylesheet" href="styles.css?v=85">
 </head>
 <body>
 <main class="home">
@@ -302,11 +302,9 @@
       <p class="remind-sub"><span id="remindDesc"></span><span id="remindStore"></span></p>
       <label class="remind-field"><span>牌卡名稱</span><span class="deck-namerow"><input id="deckName" type="text" placeholder="這副牌叫什麼" autocomplete="off"><span class="remind-cnt deck-ncnt" id="deckNameCnt">0 / 12</span></span></label>
       <div class="remind-field"><span>牌背</span><div class="deck-brow"><span id="deckThumb" aria-hidden="true"></span><span class="deck-btext"><b>星空</b><span id="deckColName"></span></span><button class="remind-pill" data-action="deck-color">換顏色</button></div></div>
-      <div class="remind-field"><span>首頁</span><button class="deck-switch" id="deckHome" role="switch" aria-checked="true" data-action="deck-home"><span>這副牌的句子也顯示在首頁的「提醒自己」和練習完成的畫面</span><i aria-hidden="true"></i></button></div>
       <span class="deck-label">句子</span>
       <button class="btn btn-primary" data-action="remind-add">＋ 新增一句</button>
       <button class="remind-link remind-bulk-link" data-action="remind-bulk">一次貼很多句</button>
-      <div class="remind-mode" id="remindModeRow"><span>首頁每天顯示</span><button class="remind-pill" data-action="remind-mode" data-mode="all" aria-pressed="true">全部</button><button class="remind-pill" data-action="remind-mode" data-mode="one" aria-pressed="false">輪流一句</button></div>
       <p class="remind-sub remind-info" id="remindInfo" aria-live="polite"></p>
       <p class="remind-sub remind-empty" id="remindEmpty">還沒有句子。按上面的「新增一句」寫第一句；已經有一整份的話，用「一次貼很多句」比較快。</p>
       <div class="remind-items" id="remindItems"></div>
@@ -970,6 +968,6 @@
   </div>
 </section>
 
-<script src="app.js?v=105"></script>
+<script src="app.js?v=106"></script>
 </body>
 </html>

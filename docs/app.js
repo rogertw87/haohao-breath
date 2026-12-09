@@ -3037,14 +3037,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ls
 // ---------- 抽牌的牌和句子：可以有好幾副牌 ----------
 // 使用者自己新增的句子，一句屬於一副牌，可以在「抽牌」裡隨時抽一張來看。每一副牌有自己的牌卡名稱、牌背的顏色，
 // 也可以決定這副牌的句子要不要出現在首頁最上面和練習完成的畫面。網站本身不放任何內容。
-// state.decks：牌的清單 [{ id, n 牌卡名稱, col 牌背的顏色, home 句子要不要顯示在首頁, c 建立的時間 }]，照建立的先後排。
+// state.decks：牌的清單 [{ id, n 牌卡名稱, col 牌背的顏色, home, c 建立的時間 }]，照建立的先後排。
+//   home 以前是「這副牌的句子要不要顯示在首頁」的開關，現在不用了（還沒更新的裝置還會看，所以照舊記著、照舊同步）。
 //   空的＝只有原本的那一副（DECK0，代號 d0）。第一次改它的名稱、顏色、開關，或加第二副牌的時候，才把它寫進清單
 // state.remind：句子 [{ id, t 內容, c 新增的時間, d 屬於哪一副 }]，照新增的先後排。d 沒有記、或那一副已經不在了，就算第一副
 //   （所以放在 d0 的句子不用記 d；改版以前的句子、還沒更新的裝置新增的句子都沒有 d，自然落在第一副）
-// state.remindMode：首頁每天 'all' 全部顯示（最多 REMIND_SHOW 句）或 'one' 輪流一句。以上三項跟著雲端同步
-// state.remindPick：輪流的時候，這台裝置每天顯示了哪一句 { h: { 日期: id }, last: 上一次顯示的那一句 }。各台裝置自己記，不同步
+// state.remindMode：以前是首頁每天顯示「全部」或「輪流一句」的選擇，現在不用了（還沒更新的裝置還會看）。以上三項跟著雲端同步
+// 首頁和練習完成的畫面：所有牌的所有句子，每天隨機一句；一輪不重複，全部出現過才重新洗牌
+// state.remindPick：這台裝置每天顯示了哪一句 { h: { 日期: id }, s: [這一輪出現過的], last: 上一次顯示的那一句 }。各台裝置自己記，不同步
 // state.remindHide：首頁那一塊哪一天被點掉了（那一天不再出現，隔天再出現）。各台裝置自己記，不同步
-var REMIND_MAX = 100, REMIND_SHOW = 3;   // 一句最多幾個字；首頁「全部」時最多顯示幾句
+var REMIND_MAX = 100;   // 一句最多幾個字
 var DECK_MAX = 12, DECK_NAME_MAX = 12;   // 最多幾副牌；牌卡名稱最多幾個字
 const DECK0 = { id: 'd0', n: '我的句子', col: 'black', home: true, c: 0 };
 // 牌背可以選的顏色（花樣現在只有星空）。顏色本身寫在 styles.css 的 .deck-c-代號
@@ -3090,24 +3092,26 @@ function deckPaintBack(thumbId, nameId, k) {
   $(nameId).textContent = deckColName(deckColOf(k));
 }
 // 會顯示在首頁和練習完成畫面的句子：「顯示在首頁」開著的那幾副牌裡的句子
-function remindHomeAll() { const K = deckAll(), on = {}; K.forEach(k => { if (k.home) on[k.id] = 1; }); return remindAll().filter(x => on[deckOf(x, K)]); }
+function remindHomeAll() { return remindAll(); }
 // 今天首頁要顯示的提醒
 function remindNow() {
   const R = remindHomeAll();
   if (!R.length) return [];
-  if (state.remindMode !== 'one') return R.slice(0, REMIND_SHOW);
   const id = ((state.remindPick || {}).h || {})[today()], it = R.find(x => x.id === id);
   return it ? [it] : [];
 }
-// 輪流：今天還沒決定顯示哪一句（新的一天、第一次新增、今天那一句被刪掉）就接在上一次顯示的那一句後面。決定了當天就不再變
+// 今天還沒決定顯示哪一句（新的一天、第一次新增、今天那一句被刪掉）：從這一輪還沒出現過的句子裡隨機挑一句。決定了當天就不再變。
+// 全部都出現過了就重新洗牌，重新洗牌後的第一句不會和上一次的一樣。改版以前輪流留下的紀錄：今天已經決定的那一句照用
 function remindEnsure() {
   const R = remindHomeAll(), P = state.remindPick || {}, h = P.h || {}, k = today();
-  if (state.remindMode !== 'one' || !R.length || R.some(x => x.id === h[k])) return;
-  const it = R[(R.findIndex(x => x.id === P.last) + 1) % R.length];
+  if (!R.length || R.some(x => x.id === h[k])) return;
+  let seen = (Array.isArray(P.s) ? P.s : []).filter(i => R.some(x => x.id === i)), pool = R.filter(x => !seen.includes(x.id));
+  if (!pool.length) { seen = []; pool = R.length > 1 ? R.filter(x => x.id !== P.last) : R; }
+  const it = pool[Math.floor(Math.random() * pool.length)];
   const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 14);
   const min = dkey(d), n = { [k]: it.id };
   Object.keys(h).forEach(x => { if (x >= min && x !== k) n[x] = h[x]; });   // 只留最近兩週的紀錄
-  state.remindPick = { h: n, last: it.id };
+  state.remindPick = { h: n, s: [...seen, it.id], last: it.id };
   save();
 }
 // 首頁和各個完成畫面上的那一塊：有提醒才出現。首頁那一塊今天被點掉了就不出現（完成畫面的不受影響）
@@ -3125,8 +3129,8 @@ function remindRender() {
 }
 // 「編輯這副牌」的畫面（和它底下的新增一句、修改一句、一次貼很多句、新的一副牌、換顏色）
 function remindRenderPage() {
-  remindEnsure();   // 新的一天第一件事就是打開這個畫面：先決定今天輪到哪一句，「首頁」的標記才對
-  const K = deckAll(), many = K.length > 1, k = deckGet(), R = deckCards(k.id), n = R.length, now = remindNow(), one = state.remindMode === 'one', U = remindUi;
+  remindEnsure();   // 新的一天第一件事就是打開這個畫面：先決定今天是哪一句，「首頁」的標記才對
+  const K = deckAll(), many = K.length > 1, k = deckGet(), R = deckCards(k.id), n = R.length, now = remindNow(), U = remindUi;
   const form = U.mode === 'add' || U.mode === 'edit', bulk = U.mode === 'bulk', editing = U.mode === 'edit' && R.some(x => x.id === U.id);
   screens.remind.classList.toggle('dk', DARK_THEMES.includes(state.theme));   // 「跟著主題」的牌背在深色主題用壓暗的顏色
   $('remindList').hidden = U.mode !== 'list';
@@ -3171,17 +3175,14 @@ function remindRenderPage() {
     [...cols.children].forEach(b => { const on = b.dataset.col === col; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     return;
   }
-  $('remindDesc').textContent = '這副牌裡的每一句都抽得到。' + (k.home ? '也會出現在首頁最上面和練習完成的畫面。' : '');
+  $('remindDesc').textContent = '這副牌裡的每一句都抽得到。首頁最上面和練習完成的畫面，每天會從所有的牌裡隨機挑一句。';
   $('remindStore').textContent = sync ? '會跟著雲端同步，存在你自己的 Google 雲端硬碟，別人看不到。' : '只存在這台裝置上，不會傳到網站。';
   // 牌卡名稱：正在打字的時候不動欄位（例如另一台裝置的資料剛好同步進來）
   const inp = $('deckName');
   if (document.activeElement !== inp) inp.value = String(k.n || '');
   $('deckNameCnt').textContent = Math.min(DECK_NAME_MAX, remindLen(inp.value)) + ' / ' + DECK_NAME_MAX;
   deckPaintBack('deckThumb', 'deckColName', k);
-  $('deckHome').setAttribute('aria-checked', !!k.home);
-  $('remindModeRow').hidden = !k.home;
-  document.querySelectorAll('#remindList [data-mode]').forEach(b => { const on = (b.dataset.mode === 'one') === one; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('remindInfo').textContent = U.msg || (!n ? '' : '一共 ' + n + ' 句，每一句都抽得到。' + (!k.home ? '' : one ? '首頁照順序每天一句。' : remindHomeAll().length > REMIND_SHOW ? '首頁顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
+  $('remindInfo').textContent = U.msg || (!n ? '' : '一共 ' + n + ' 句，每一句都抽得到。');
   $('remindEmpty').hidden = n > 0;
   const box = $('remindItems');
   box.textContent = '';
@@ -3270,14 +3271,12 @@ function remindSave() {
   save();
   remindRender(); drawRender();
   remindGo('list', null, editing ? (moved ? '改好了，搬到「' + deckName(deckGet(to)) + '」了。' : '改好了。')
-    : '加進去了，現在就抽得到。' + (deckGet(cur).home && state.remindMode !== 'one' && remindHomeAll().length > REMIND_SHOW ? '首頁只顯示最前面的 ' + REMIND_SHOW + ' 句。' : ''));
+    : '加進去了，現在就抽得到。');
 }
 // 刪掉一句。刪的如果是「上一次顯示的那一句」，把記號退到它的前一句，這樣今天會改顯示它的下一句
 function remindDel() {
   const L = remindAll(), ok = L.some(x => x.id === remindUi.id);
   if (ok) {
-    const H = remindHomeAll(), i = H.findIndex(x => x.id === remindUi.id), P = state.remindPick || {};
-    if (P.last === remindUi.id) state.remindPick = { h: P.h || {}, last: i > 0 ? H[i - 1].id : null };
     state.remind = L.filter(x => x.id !== remindUi.id);
     drawReset(deckCurId());
     save();
@@ -3307,9 +3306,8 @@ function deckCreate() {
 function deckDelete() {
   const K = deckAll(), id = deckCurId();
   if (K.length < 2) return;
-  const gone = {}, P = state.remindPick || {}, D = drawRecs(), by = { ...D.by };
+  const gone = {}, D = drawRecs(), by = { ...D.by };
   deckCards(id).forEach(x => { gone[x.id] = 1; });
-  if (gone[P.last]) state.remindPick = { h: P.h || {}, last: null };
   state.remind = remindAll().filter(x => !gone[x.id]);
   state.decks = K.filter(k => k.id !== id).map(k => ({ ...k }));
   delete by[id];
@@ -3328,7 +3326,6 @@ function deckAction(a, b) {
     remindRenderPage(); drawRender();
   }
   else if (a === 'color-done') remindGo(U.colFor === 'new' ? 'new' : 'list');
-  else if (a === 'home') { deckSet(k.id, { home: !k.home }); U.msg = ''; remindRender(); remindRenderPage(); }
   else if (a === 'new-cancel') { const to = U.from === 'shelf' ? 'shelf' : 'deck'; U.draft = null; drawOpen(to); }
   else if (a === 'create') deckCreate();
   else if (a === 'move') { U.mv = b.dataset.id; remindRenderPage(); }
@@ -3350,7 +3347,6 @@ function remindAction(a, b) {
   else if (a === 'bulk') remindGo('bulk');
   else if (a === 'cancel') remindGo();
   else if (a === 'edit') remindGo('edit', b.dataset.id);
-  else if (a === 'mode') { state.remindMode = b.dataset.mode === 'one' ? 'one' : 'all'; save(); remindUi.msg = ''; remindRender(); remindRenderPage(); }
   else if (a === 'save') remindSave();
   else if (a === 'bulk-save') remindBulkSave();
   else if (a === 'del') { remindUi.del = true; remindRenderPage(); }
