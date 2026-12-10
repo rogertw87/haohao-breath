@@ -252,14 +252,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .btn-secondary { border: 1px solid var(--line-2); background: var(--card); color: var(--ink); }
 
 /* ---------- 我的句子（原本叫「提醒自己的話」） ---------- */
-/* 首頁標題下面的那一塊（還沒有提醒就不出現）。點一下：淡掉、收起來（和「點亮銀河」「今天的統計」一樣） */
+/* 首頁標題下面的那一塊（還沒有提醒就不出現）。一直都在，點了不會收起來；句子超過兩行時，點句子和「看全文」一樣會展開／收合 */
 .remind { display: block; width: 100%; margin: -18px 0 34px; box-sizing: border-box;
-  max-height: 480px; overflow: hidden; transition: opacity .25s ease, max-height .32s ease, margin .32s ease; }
-.remind-hit { display: block; width: 100%; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; text-shadow: inherit; cursor: pointer; transition: padding .32s ease; }
-.remind.bye { opacity: 0; max-height: 0; margin: 0; }
-.remind.bye .remind-hit { padding-top: 0; padding-bottom: 0; }
-@media (prefers-reduced-motion: reduce) { .remind, .remind-hit { transition: none; } }
-.remind-hit:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
+  max-height: 480px; overflow: hidden; transition: max-height .32s ease, margin .32s ease; }
+.remind-hit { display: block; width: 100%; padding: 6px 8px; box-sizing: border-box; color: inherit; text-align: left; text-shadow: inherit; }
+.remind.more .remind-hit { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .remind { transition: none; } }
 /* 句子超過兩行：下面的「看全文」（點了顯示整句、變成「收合」）。有這一顆時，下面的空白少一點 */
 .remind.more { margin-bottom: 24px; }
 .remind.full { max-height: 1600px; }

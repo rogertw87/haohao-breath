@@ -3047,7 +3047,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ls
 // （練習完成的畫面以前也有，使用者 12/10 說只留首頁的）
 // state.remindOff：抽牌畫面上方的「提醒自己」關掉了（首頁不顯示；抽牌照常）。跟著雲端同步
 // state.remindPick：這台裝置的紀錄 { cur: 這一次顯示的那一句, t: 上次離開網站的時間, s: [這一輪出現過的], last: 上一次顯示的那一句 }。各台裝置自己記，不同步
-// state.remindHide：這一次點掉了首頁那一塊（離開 10 分鐘以上再回來就換一句再出現）。各台裝置自己記，不同步
+// state.remindHide：以前首頁那一塊「點一下收起來」記的（12/11 拿掉了這個功能），現在不看它
 var REMIND_MAX = 100;   // 一句最多幾個字
 var REMIND_GAP = 10 * 60 * 1000;   // 離開網站多久再回來，首頁的提醒就換一句（10 分鐘）
 var DECK_MAX = 12, DECK_NAME_MAX = 12;   // 最多幾副牌；牌卡名稱最多幾個字
@@ -3120,7 +3120,7 @@ function remindLeave() { state.remindPick = { ...(state.remindPick || {}), t: Da
 function remindBack() {
   const P = state.remindPick || {};
   if (P.t && Date.now() - P.t < REMIND_GAP) return;
-  state.remindPick = { ...P, cur: null }; state.remindHide = null; remindFull = null; save();
+  state.remindPick = { ...P, cur: null }; remindFull = null; save();
 }
 // 首頁那一句按了「看全文」：記那一句的代號，只在這一次（不存、不同步）。換一句、重新整理就回到兩行
 let remindFull = null;
@@ -3130,8 +3130,7 @@ function remindRender() {
   const now = remindNow(), el = $('remindHome'), box = el.querySelector('.remind-lines');
   box.textContent = '';
   now.forEach(r => { const s = document.createElement('span'); s.textContent = r.t; box.appendChild(s); });
-  el.hidden = !now.length || !!state.remindHide;
-  el.classList.remove('bye');
+  el.hidden = !now.length;
   remindMeasure();
 }
 // 量首頁那一句兩行放不放得下：放不下才出現「看全文」。看不到（別的畫面、收起來了）就先不量，回首頁時再量
@@ -3354,22 +3353,14 @@ function deckAction(a, b) {
   else if (a === 'del-yes') deckDelete();
 }
 function remindAction(a, b) {
-  if (a === 'hide') {
-    // 點首頁標題下面的那一塊：先淡掉、收起來，再記下這一次點掉了；離開 10 分鐘以上再回來就換一句再出現。開了「減少動態效果」就直接收起來
-    const el = $('remindHome'), done = () => { state.remindHide = true; save(); remindRender(); };
-    if (el.classList.contains('bye')) return;
-    if (reducedMotion()) { done(); return; }
-    el.classList.add('bye');
-    setTimeout(done, 340);
-  }
-  else if (a === 'full') {   // 「看全文」／「收合」
+  if (a === 'tap' && !$('remindHome').classList.contains('more')) return;   // 點首頁那一句：兩行放得下就沒有反應；放不下的和「看全文」一樣
+  if (a === 'full' || a === 'tap') {   // 「看全文」／「收合」
     const now = remindNow();
     remindFull = now.length && remindFull !== now[0].id ? now[0].id : null;
     remindMeasure();
   }
   else if (a === 'sw') {   // 抽牌畫面上方的「提醒自己」開關
     state.remindOff = !state.remindOff;
-    if (!state.remindOff) state.remindHide = null;
     save(); remindRender(); drawRender();
   }
   else if (a === 'close') { if (remindUi.from === 'draw') drawOpen('deck'); else show(null); }   // 從抽牌進來的，回到這副牌的抽牌畫面
