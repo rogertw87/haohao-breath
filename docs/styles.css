@@ -264,12 +264,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .remind-tag { display: block; font-size: calc(11px * var(--fs, 1)); letter-spacing: .2em; line-height: 1.6; color: var(--ink-2); }
 .remind-lines { display: block; }
 .remind-lines span { display: block; font-size: calc(17px * var(--fs, 1)); line-height: 1.9; color: var(--ink); overflow-wrap: anywhere; }
-/* 練習完成的畫面：「完成」那一組的下面，慢慢浮出來 */
-.remind-done { align-self: stretch; margin-top: 10px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; animation: remindIn .9s ease-out .4s both; }
-.remind-done .remind-tag { text-indent: .2em; }
-.remind-done .remind-lines span { font-size: calc(18px * var(--fs, 1)); }
-@keyframes remindIn { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .remind-done { animation: none; } }
 /* 內容比螢幕高的時候（很小的手機、特大的字、很長的提醒）完成畫面可以往下捲，不會被切掉 */
 #done .run-inner, #whDone .run-inner, #rbDone .run-inner, #bpDone .run-inner, #rcDone .run-inner { overflow-y: auto; }
 /* 「我的句子」的畫面：清單、新增、修改、一次貼很多句。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */

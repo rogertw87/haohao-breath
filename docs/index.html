@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=86">
+<link rel="stylesheet" href="styles.css?v=87">
 </head>
 <body>
 <main class="home">
@@ -64,7 +64,7 @@
   <div class="home-inner">
     <h1 class="title">好好呼吸</h1>
     <!-- 提醒自己：抽牌的牌裡自己加的句子（「首頁」那一格開著的牌），每天在這裡看到（還沒有就不出現）；點一下收起來，今天不再出現，明天再出現 -->
-    <button class="remind" id="remindHome" data-action="remind-hide" title="點一下收起來，明天再出現" hidden><span class="remind-in"><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></span></button>
+    <button class="remind" id="remindHome" data-action="remind-hide" title="點一下收起來，下次回來換一句再出現" hidden><span class="remind-in"><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></span></button>
     <!-- 點亮：銀河（或地藏王菩薩的畫）練到哪裡，提醒今天練了沒；點一下打開勳章 -->
     <button class="lit" id="lit" data-action="lit-close" hidden>
       <div class="lit-pic">
@@ -231,7 +231,6 @@
       <span class="done-tag">完成</span>
       <span class="done-time" id="doneTime">3:00</span>
       <span class="done-name" data-bind="name"></span>
-      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="start">再練一次</button>
@@ -245,8 +244,8 @@
   <div class="draw-inner">
     <button class="back" data-action="draw-close">← 返回</button>
     <h2 class="ex-name remind-title" id="drawTitle">抽牌</h2>
-    <!-- 「提醒自己」的開關：關掉時首頁和練習完成的畫面都不顯示提醒（抽牌照常）。選牌和一副牌的畫面都看得到 -->
-    <button class="remind-sw" id="remindSw" type="button" role="switch" aria-checked="true" data-action="remind-sw"><span><b>提醒自己</b><span>每天在首頁和練習完成的畫面，從所有的牌裡顯示一句</span></span><i aria-hidden="true"></i></button>
+    <!-- 「提醒自己」的開關：關掉時首頁不顯示提醒（抽牌照常）。選牌和一副牌的畫面都看得到 -->
+    <button class="remind-sw" id="remindSw" type="button" role="switch" aria-checked="true" data-action="remind-sw"><span><b>提醒自己</b><span>首頁顯示一句，離開 10 分鐘以上再回來就換一句</span></span><i aria-hidden="true"></i></button>
     <!-- 選牌的畫面：有兩副以上才會看到。一副一格，由 app.js 畫出來 -->
     <div class="deck-shelf" id="drawShelf" hidden>
       <p class="remind-sub" id="drawShelfSub">選一副牌</p>
@@ -530,7 +529,6 @@
         <div id="whResults"></div>
       </div>
       <span class="wh-done-note">這不是比賽，不需要硬撐。</span>
-      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="wh-start">再練一次</button>
@@ -638,7 +636,6 @@
       <span class="done-tag">完成</span>
       <span class="rb-done-title">練完了</span>
       <span class="rb-done-text" id="rbDoneText"></span>
-      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="rb-start">再練一次</button>
@@ -737,7 +734,6 @@
       <span class="done-tag">完成</span>
       <span class="rb-done-title">練完了</span>
       <span class="rb-done-text" id="bpDoneText"></span>
-      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="bp-start">再練一次</button>
@@ -830,7 +826,6 @@
       <span class="rb-done-title">唸完了</span>
       <span class="rb-done-text" id="rcDoneText"></span>
       <span class="bz-streak" id="bzStreak" hidden></span>
-      <div class="remind-done" hidden><span class="remind-tag">提醒自己</span><span class="remind-lines"></span></div>
     </div>
     <div class="done-actions">
       <button class="btn btn-primary" data-action="rc-start">再唸一次</button>
@@ -970,6 +965,6 @@
   </div>
 </section>
 
-<script src="app.js?v=107"></script>
+<script src="app.js?v=108"></script>
 </body>
 </html>
