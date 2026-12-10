@@ -3120,20 +3120,33 @@ function remindLeave() { state.remindPick = { ...(state.remindPick || {}), t: Da
 function remindBack() {
   const P = state.remindPick || {};
   if (P.t && Date.now() - P.t < REMIND_GAP) return;
-  state.remindPick = { ...P, cur: null }; state.remindHide = null; save();
+  state.remindPick = { ...P, cur: null }; state.remindHide = null; remindFull = null; save();
 }
+// 首頁那一句按了「看全文」：記那一句的代號，只在這一次（不存、不同步）。換一句、重新整理就回到兩行
+let remindFull = null;
 // 首頁最上面的那一塊：有提醒才出現；這一次被點掉了就不出現
 function remindRender() {
   remindEnsure();
-  const now = remindNow();
-  document.querySelectorAll('.remind').forEach(el => {
-    const box = el.querySelector('.remind-lines');
-    box.textContent = '';
-    now.forEach(r => { const s = document.createElement('span'); s.textContent = r.t; box.appendChild(s); });
-    el.hidden = !now.length || !!state.remindHide;
-    el.classList.remove('bye');
-  });
+  const now = remindNow(), el = $('remindHome'), box = el.querySelector('.remind-lines');
+  box.textContent = '';
+  now.forEach(r => { const s = document.createElement('span'); s.textContent = r.t; box.appendChild(s); });
+  el.hidden = !now.length || !!state.remindHide;
+  el.classList.remove('bye');
+  remindMeasure();
 }
+// 量首頁那一句兩行放不放得下：放不下才出現「看全文」。看不到（別的畫面、收起來了）就先不量，回首頁時再量
+function remindMeasure() {
+  const el = $('remindHome'), s = el.querySelector('.remind-lines span'), now = remindNow(), full = !!s && !!now.length && remindFull === now[0].id;
+  el.classList.toggle('full', full);
+  let long = full;
+  if (!full && s) { if (!s.clientHeight) return; long = s.scrollHeight > s.clientHeight + 2; }
+  el.classList.toggle('more', long);
+  $('remindMore').hidden = !long;
+  $('remindMore').setAttribute('aria-expanded', full);
+  $('remindMoreT').textContent = full ? '收合' : '看全文';
+}
+window.addEventListener('resize', remindMeasure);
+try { document.fonts.ready.then(remindMeasure); } catch (e) {}
 // 「編輯這副牌」的畫面（和它底下的新增一句、修改一句、一次貼很多句、新的一副牌、換顏色）
 function remindRenderPage() {
   remindEnsure();   // 先決定這一次首頁是哪一句，「首頁」的標記才對
@@ -3348,6 +3361,11 @@ function remindAction(a, b) {
     if (reducedMotion()) { done(); return; }
     el.classList.add('bye');
     setTimeout(done, 340);
+  }
+  else if (a === 'full') {   // 「看全文」／「收合」
+    const now = remindNow();
+    remindFull = now.length && remindFull !== now[0].id ? now[0].id : null;
+    remindMeasure();
   }
   else if (a === 'sw') {   // 抽牌畫面上方的「提醒自己」開關
     state.remindOff = !state.remindOff;
@@ -4835,7 +4853,7 @@ function applyFsz() {
 }
 function setFszOpen(open) { $('fszOpts').hidden = !open; $('fszItem').setAttribute('aria-expanded', open); }
 $('fszItem').addEventListener('click', () => setFszOpen($('fszOpts').hidden));
-document.querySelectorAll('[data-fsz-pick]').forEach(b => b.addEventListener('click', () => { state.fsz = +b.dataset.fszPick; save(); applyFsz(); }));
+document.querySelectorAll('[data-fsz-pick]').forEach(b => b.addEventListener('click', () => { state.fsz = +b.dataset.fszPick; save(); applyFsz(); remindMeasure(); }));
 applyFsz();
 // 選單裡的「主題」：和勳章同一層，點了才展開所有主題
 function setThemeOpen(open) { $('themeOpts').hidden = !open; $('themeItem').setAttribute('aria-expanded', open); }
