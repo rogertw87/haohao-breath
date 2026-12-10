@@ -253,13 +253,22 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
 /* ---------- 我的句子（原本叫「提醒自己的話」） ---------- */
 /* 首頁標題下面的那一塊（還沒有提醒就不出現）。點一下：淡掉、收起來（和「點亮銀河」「今天的統計」一樣） */
-.remind { display: block; width: 100%; margin: -18px 0 34px; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; text-align: left; text-shadow: inherit; cursor: pointer;
-  max-height: 480px; overflow: hidden; transition: opacity .25s ease, max-height .32s ease, margin .32s ease, padding .32s ease; }
-.remind.bye { opacity: 0; max-height: 0; margin: 0; padding-top: 0; padding-bottom: 0; }
-@media (prefers-reduced-motion: reduce) { .remind { transition: none; } }
-.remind:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
+.remind { display: block; width: 100%; margin: -18px 0 34px; box-sizing: border-box;
+  max-height: 480px; overflow: hidden; transition: opacity .25s ease, max-height .32s ease, margin .32s ease; }
+.remind-hit { display: block; width: 100%; padding: 6px 8px; box-sizing: border-box; border: none; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; text-shadow: inherit; cursor: pointer; transition: padding .32s ease; }
+.remind.bye { opacity: 0; max-height: 0; margin: 0; }
+.remind.bye .remind-hit { padding-top: 0; padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .remind, .remind-hit { transition: none; } }
+.remind-hit:hover { background: color-mix(in srgb, var(--soft) 50%, transparent); }
+/* 句子超過兩行：下面的「看全文」（點了顯示整句、變成「收合」）。有這一顆時，下面的空白少一點 */
+.remind.more { margin-bottom: 24px; }
+.remind.full { max-height: 1600px; }
+.remind-more { display: flex; align-items: center; gap: 4px; min-height: 44px; margin: -10px 0 0 8px; padding: 0 12px 0 14px; border: none; border-radius: 12px; background: none; font: inherit; font-size: calc(13px * var(--fs, 1)); letter-spacing: .05em; color: var(--accent); text-shadow: inherit; cursor: pointer; }
+.remind-more:hover { text-decoration: underline; }
+.remind-more i { font-style: normal; font-size: .8em; }
+.remind.full .remind-more i { transform: rotate(180deg); }
 /* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，右邊留空不要疊到 */
-:root[data-theme="chakra"] .remind, :root[data-theme="chakra7"] .remind, :root[data-theme="gold"] .remind, :root[data-theme="senko"] .remind { padding-right: 78px; }
+:root[data-theme="chakra"] .remind-hit, :root[data-theme="chakra7"] .remind-hit, :root[data-theme="gold"] .remind-hit, :root[data-theme="senko"] .remind-hit { padding-right: 78px; }
 .remind-in { display: block; padding-left: 12px; border-left: 2px solid var(--line); }
 .remind-tag { display: block; font-size: calc(11px * var(--fs, 1)); letter-spacing: .2em; line-height: 1.6; color: var(--ink-2); }
 .remind-lines { display: block; }
@@ -296,8 +305,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .remind-ask { display: flex; align-items: center; gap: 8px; margin-top: auto; }
 .remind-ask > span { flex: 1; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
 
-/* 首頁的提醒：一句最多顯示兩行（句子可以到 100 個字） */
+/* 首頁的提醒：一句最多顯示兩行（句子可以到 100 個字）；按了「看全文」顯示整句 */
 .remind .remind-lines span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.remind.full .remind-lines span { display: block; -webkit-line-clamp: none; }
 /* 我的句子：「一次貼很多句」 */
 .remind-bulk-link { margin: -8px 0 -10px; }
 #remindBulkSave { margin-top: 6px; }
