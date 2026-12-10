@@ -363,9 +363,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .deck-shelf { display: flex; flex-direction: column; gap: 14px; }
 /* 抽牌畫面上方的「提醒自己」開關 */
 .remind-sw { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; text-align: left; text-shadow: none; cursor: pointer; flex: none; }
-.remind-sw > span { display: block; flex: 1; min-width: 0; }
-.remind-sw b { display: block; font-size: calc(15px * var(--fs, 1)); font-weight: 500; }
-.remind-sw > span > span { display: block; font-size: calc(13px * var(--fs, 1)); line-height: 1.5; color: var(--muted); }
+.remind-sw > span { display: block; flex: 1; min-width: 0; font-size: calc(15px * var(--fs, 1)); font-weight: 500; line-height: 1.5; }
 .remind-sw > i { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--line-2); }
 .remind-sw > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
 .remind-sw[aria-checked="true"] > i { background: var(--accent); }

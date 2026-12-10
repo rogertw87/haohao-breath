@@ -3435,6 +3435,7 @@ function drawRender() {
   screens.draw.classList.toggle('dk', DARK_THEMES.includes(state.theme));   // 「跟著主題」的牌背在深色主題用壓暗的顏色
   $('drawTitle').textContent = shelf || !many ? '抽牌' : deckName(k);
   $('remindSw').setAttribute('aria-checked', !state.remindOff);
+  $('remindSw').hidden = many && !shelf;   // 有好幾副牌時，開關只在選牌的畫面；進到一副牌就不顯示
   $('drawShelf').hidden = !shelf;
   $('drawOne').hidden = shelf;
   if (shelf) { drawShelfRender(K); return; }

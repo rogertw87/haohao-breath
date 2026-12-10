@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=87">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body>
 <main class="home">
@@ -244,8 +244,8 @@
   <div class="draw-inner">
     <button class="back" data-action="draw-close">← 返回</button>
     <h2 class="ex-name remind-title" id="drawTitle">抽牌</h2>
-    <!-- 「提醒自己」的開關：關掉時首頁不顯示提醒（抽牌照常）。選牌和一副牌的畫面都看得到 -->
-    <button class="remind-sw" id="remindSw" type="button" role="switch" aria-checked="true" data-action="remind-sw"><span><b>提醒自己</b><span>首頁顯示一句，離開 10 分鐘以上再回來就換一句</span></span><i aria-hidden="true"></i></button>
+    <!-- 「在首頁提醒自己」的開關：關掉時首頁不顯示提醒（抽牌照常）。有好幾副牌時只在選牌的畫面；只有一副時在那一副的抽牌畫面 -->
+    <button class="remind-sw" id="remindSw" type="button" role="switch" aria-checked="true" data-action="remind-sw"><span>在首頁提醒自己</span><i aria-hidden="true"></i></button>
     <!-- 選牌的畫面：有兩副以上才會看到。一副一格，由 app.js 畫出來 -->
     <div class="deck-shelf" id="drawShelf" hidden>
       <p class="remind-sub" id="drawShelfSub">選一副牌</p>
@@ -965,6 +965,6 @@
   </div>
 </section>
 
-<script src="app.js?v=108"></script>
+<script src="app.js?v=109"></script>
 </body>
 </html>
