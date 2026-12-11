@@ -268,7 +268,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，右邊留空不要疊到 */
 :root[data-theme="chakra"] .remind-hit, :root[data-theme="chakra7"] .remind-hit, :root[data-theme="gold"] .remind-hit, :root[data-theme="senko"] .remind-hit { padding-right: 78px; }
 .remind-in { display: block; padding-left: 12px; border-left: 2px solid var(--line); }
-.remind-tag { display: block; font-size: calc(11px * var(--fs, 1)); letter-spacing: .2em; line-height: 1.6; color: var(--ink-2); }
 .remind-lines { display: block; }
 .remind-lines span { display: block; font-size: calc(17px * var(--fs, 1)); line-height: 1.9; color: var(--ink); overflow-wrap: anywhere; }
 /* 內容比螢幕高的時候（很小的手機、特大的字、很長的提醒）完成畫面可以往下捲，不會被切掉 */
