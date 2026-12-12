@@ -657,12 +657,12 @@ function fadeInWhenPlaying(au) {
   const run = () => {
     if (go) return; go = true;
     clearInterval(fadeIv);
-    fadeIv = setInterval(() => { v = Math.min(1, v + .05); if (audio) audio.volume = v * musicVol(); if (v >= 1) clearInterval(fadeIv); }, 60);
+    fadeIv = setInterval(() => { v = Math.min(1, v + .05); if (audio && !musicHeld) audio.volume = v * musicVol(); if (v >= 1) clearInterval(fadeIv); }, 60);
   };
   if (!au.paused && au.readyState >= 3) run(); else au.addEventListener('playing', run, { once: true });
 }
 function stopMusic(immediate) {
-  clearInterval(fadeIv); clearInterval(loopIv);
+  clearInterval(fadeIv); clearInterval(loopIv); clearInterval(holdIv); musicHeld = false;
   const au = audio; audio = null;
   loopPair.forEach(a => { if (a !== au) a.pause(); }); loopPair = [];
   if (!au) return;
@@ -673,6 +673,38 @@ function stopMusic(immediate) {
     au.volume = from * (1 - p);
     if (p >= 1) { clearInterval(iv); au.pause(); }
   }, 30);
+}
+// 練習按了暫停：背景音樂 0.8 秒內慢慢變小聲、停在原地；按繼續：從停的地方接著播，1 秒內回到原本的音量
+// musicHeld＝音樂因為暫停停著（不是被系統停掉的，回到網頁時也不要自己播起來）
+let musicHeld = false, holdIv = 0;
+function musicHold() {
+  if (musicHeld) return;
+  musicHeld = true; clearInterval(holdIv); clearInterval(fadeIv);
+  const au = audio;
+  if (!au) return;
+  if (au.paused) { au.pause(); return; }   // 還在下載、還沒開始播：不要等一下自己播起來
+  const v0 = au.volume; let k = 0;
+  holdIv = setInterval(() => {
+    k++;
+    if (audio !== au || !musicHeld) { clearInterval(holdIv); return; }
+    au.volume = Math.max(0, v0 * (1 - k / 16));
+    if (k >= 16) { clearInterval(holdIv); au.pause(); }
+  }, 50);
+}
+function musicGo() {
+  if (!musicHeld) return;
+  musicHeld = false; clearInterval(holdIv);
+  if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+  const au = audio;
+  if (!au) return;
+  if (au.paused) au.play().catch(() => {});
+  const v0 = au.volume, to = musicVol(); let k = 0;
+  holdIv = setInterval(() => {
+    k++;
+    if (audio !== au || musicHeld) { clearInterval(holdIv); return; }
+    au.volume = v0 + (to - v0) * Math.min(1, k / 20);
+    if (k >= 20) clearInterval(holdIv);
+  }, 50);
 }
 
 // ---------- 我的錄音（使用者自己上傳，只存在這台裝置的瀏覽器裡，不會上傳到網站） ----------
@@ -773,7 +805,7 @@ let syncPaused = false;
 const practicing = () => !screens.run.hidden || !$('whRun').hidden || !$('whHold').hidden || !$('rbRun').hidden || !$('bpRun').hidden || !$('rcRun').hidden;
 const showResumeTip = on => document.querySelectorAll('.resume-tip').forEach(b => { b.hidden = !on; });
 function pauseAllAudio() {
-  if (!practicing() || syncPaused) return;
+  if (!practicing() || syncPaused || musicHeld) return;   // 按了暫停、我們自己停的音樂，不算被系統停掉
   syncPaused = true;
   stopCue();
   if (audio && !audio.paused) audio.pause();
@@ -781,7 +813,7 @@ function pauseAllAudio() {
   keepAlive.pause();
   showResumeTip(true);
 }
-const audioStopped = () => (ac && ac.state !== 'running') || (audio && audio.paused);
+const audioStopped = () => (ac && ac.state !== 'running') || (audio && audio.paused && !musicHeld);
 let resumeCheck = 0;
 function resumeAllAudio() {
   clearTimeout(resumeCheck);
@@ -789,7 +821,7 @@ function resumeAllAudio() {
   syncPaused = false;
   showResumeTip(false);
   if (ac && ac.state !== 'running') ac.resume().catch(() => {});
-  if (audio && audio.paused) audio.play().catch(() => {});
+  if (audio && audio.paused && !musicHeld) audio.play().catch(() => {});   // 按了暫停的話，音樂等按「繼續」再播
   keepAlive.play().catch(() => {});
   // iPhone 不允許網頁自己恢復聲音，失敗的話顯示「點一下繼續」
   resumeCheck = setTimeout(() => { if (practicing() && audioStopped()) { syncPaused = false; pauseAllAudio(); } }, 800);
@@ -1255,10 +1287,10 @@ function gSched() {
   timers.push(setTimeout(() => { clearAll(); stopMusic(); g = null; gPause0 = null; logDone(G.exId, G.total); $('doneTime').textContent = fmt(G.total); show('done'); showAward(); }, Math.max(0, G.endAt - now)));
 }
 function gPausedUi(on) { $('gPauseBtn').hidden = on; $('gResumeBtn').hidden = !on; }
-// 暫停：倒數、圓點、波形、主題的動態背景都停在原地，提示音收掉（背景音樂照常，和其他練習一樣）
+// 暫停：倒數、圓點、波形、主題的動態背景都停在原地，提示音收掉，背景音樂慢慢變小聲、停在原地
 function gPause() {
   if (!g || gPause0 || screens.run.hidden) return;
-  const now = performance.now(); gPause0 = now;
+  const now = performance.now(); gPause0 = now; musicHold();
   clearPhase(); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; cancelAnimationFrame(raf); stopBreath(); stopCue();
   if (!g.open) totalLeft = Math.min(g.total, (g.endAt - now) / 1000);
   updateTotal();
@@ -1270,6 +1302,7 @@ function gPause() {
 // 繼續：時間表往後挪暫停的時間，這一段剩下的部分接著走完，再進下一段
 function gResume() {
   if (!g || !gPause0) return;
+  musicGo();
   const now = performance.now(), dt = now - gPause0; gPause0 = null;
   g.goAt += dt; if (g.endAt != null) g.endAt += dt; if (waveStart != null) waveStart += dt; if (brPhase) brPhase.t0 += dt;
   gSched();
@@ -1538,13 +1571,13 @@ function whStop() {
   whRenderSetup(); show('whSetup');
 }
 function whPause() {
-  clearPhase(); stopCue();
+  clearPhase(); stopCue(); musicHold();
   circ(.35, .4, 'ease');
   whPausedUi(true);
   whText('', '', '已暫停', '按「繼續」接著練習');
 }
 function whResume() {
-  whPausedUi(false);
+  whPausedUi(false); musicGo();
   const p = wh.phase, r = wh.round;
   if (p === 'breathe') whBreathe(wh.now || 1);
   else if (p === 'recover') whRecover();
@@ -1858,9 +1891,10 @@ function rbDots(s) {
   });
 }
 function rbPausedUi(on) { $('rbPauseBtn').hidden = on; $('rbResumeBtn').hidden = !on; }
-function rbPause() { if (!rb || rb.pausedAt != null) return; rb.pausedAt = performance.now(); rbPausedUi(true); rbText('已暫停', '按「繼續」接著練習'); }
+function rbPause() { if (!rb || rb.pausedAt != null) return; rb.pausedAt = performance.now(); musicHold(); rbPausedUi(true); rbText('已暫停', '按「繼續」接著練習'); }
 function rbResume() {
   if (!rb || rb.pausedAt == null) return;
+  musicGo();
   rb.offset += performance.now() - rb.pausedAt; rb.pausedAt = null; rbPausedUi(false);
   if (rb.ph === 'go') rbSegStart(rb.segs[rb.segI]); else rbText('準備', '坐好或平躺，放鬆肩膀');
 }
@@ -2001,8 +2035,8 @@ function bpDraw(st) {
   c.style.opacity = (1 - .45 * st.fade).toFixed(3);
   bnToeC(g2, k, X, Y, S, st.ph, pulse, bp.cv.off, bp.cv.cache, 1, veil);
 }
-function bpPause() { if (!bp || bp.pAt != null) return; bp.pAt = performance.now(); bpPausedUi(true); bpText('已暫停', '按「繼續」接著練習'); }
-function bpResume() { if (!bp || bp.pAt == null) return; bp.off += performance.now() - bp.pAt; bp.pAt = null; bpPausedUi(false); }
+function bpPause() { if (!bp || bp.pAt != null) return; bp.pAt = performance.now(); musicHold(); bpPausedUi(true); bpText('已暫停', '按「繼續」接著練習'); }
+function bpResume() { if (!bp || bp.pAt == null) return; musicGo(); bp.off += performance.now() - bp.pAt; bp.pAt = null; bpPausedUi(false); }
 function bpEnd() { cancelAnimationFrame(bpRaf); releaseWake(); stopMusic(); keepAlive.pause(); bp = null; }
 // 練完：時間到響一聲鐘，記進今天的練習；中途停止不記錄
 function bpFinish() {
