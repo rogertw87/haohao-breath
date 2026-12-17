@@ -65,7 +65,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [] });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -81,8 +81,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -969,7 +969,7 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
   document.body.style.overflow = mode ? 'hidden' : '';
@@ -1005,10 +1005,15 @@ function renderHome() {
     } else row.addEventListener('click', () => openEx(i));
     list.appendChild(row);
   });
-  // 最下面一列「抽牌」：隨時抽一張自己寫的句子來看。名字下面的小字由 drawRender() 填
+  // 「影片」：收藏 YouTube 影片，在網站裡播（不算練習）
+  const vr = document.createElement('button');
+  vr.className = 'row row-video'; vr.dataset.action = 'vd-open';
+  vr.innerHTML = '<span class="row-main"><span class="row-icon">' + VIDEO_ICON + '</span><span class="row-name">影片</span></span>';
+  list.appendChild(vr);
+  // 最下面一列「抽牌」：隨時抽一張自己寫的句子來看
   const dr = document.createElement('button');
   dr.className = 'row row-draw'; dr.dataset.action = 'draw-open';
-  dr.innerHTML = '<span class="row-main"><span class="row-icon">' + DRAW_ICON + '</span><span class="row-text"><span class="row-name">抽牌</span><span class="row-sub" id="drawSub"></span></span></span>';
+  dr.innerHTML = '<span class="row-main"><span class="row-icon">' + DRAW_ICON + '</span><span class="row-name">抽牌</span></span>';
   list.appendChild(dr);
   drawRender();
 }
@@ -3469,13 +3474,9 @@ function drawShelfRender(K) {
     b.append(plus, nm); box.appendChild(b);
   }
 }
-// 首頁那一列的小字，和抽牌的畫面
+// 抽牌的畫面（首頁那一列 12/18 起只寫「抽牌」，不再有小字）
 function drawRender() {
-  const K = deckAll(), many = K.length > 1, tot = remindAll().length, D = drawRecs();
-  // 小字：最近抽的那一副今天抽到的那一句（過了半夜就收起來）
-  const lk = D.last ? K.find(k => k.id === D.last) : null, lc = lk ? drawCard(lk.id) : null, cur = lc && drawRec(lk.id).day === today() ? lc : null;
-  const sub = $('drawSub');
-  if (sub) sub.textContent = !tot ? '先加幾句想提醒自己的話' : cur ? '今天抽到：' + cur.t : many ? K.length + ' 副牌，共 ' + tot + ' 句' : '從你寫的 ' + tot + ' 句裡抽一張';
+  const K = deckAll(), many = K.length > 1;
   if (screens.draw.hidden) return;
   const shelf = many && drawUi.scr === 'shelf', k = deckGet(), R = deckCards(k.id), n = R.length, card = drawCard(k.id);
   screens.draw.classList.toggle('dk', DARK_THEMES.includes(state.theme));   // 「跟著主題」的牌背在深色主題用壓暗的顏色
@@ -3535,6 +3536,190 @@ function drawAction(a, b) {
     }
   }
 }
+// ---------- 影片：收藏 YouTube 影片，在網站裡播。看影片不算練習、不記錄；不分類、不推薦 ----------
+// state.videos：[{id, y:YouTube 影片代號, n:名字, m:分鐘（還不知道是 0）, c:加入的時間}]，照加入的先後，跟著雲端同步（一支一項 videos.代號）
+// 播放器用 YouTube 的「隱私加強模式」（youtube-nocookie.com）。只有打開「影片」、看到小圖、加入或播放的時候才連到 YouTube（隱私權政策有寫）
+const VD_MAX = 100, VD_NMAX = 80, VD_HOST = 'https://www.youtube-nocookie.com', VD_ID = /^[\w-]{11}$/, VD_KEY = /^v[a-z0-9]+$/;
+const VIDEO_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="8" width="22" height="16" rx="4" fill="none" stroke-width="2"></rect><path class="vd-tri" d="M14 12.5v7l6-3.5z"></path></svg>';
+const VD_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(21,48,58,.45)"></circle><path d="M10 8v8l6.5-4z" fill="#fff"></path></svg>';
+const vdCut = t => Array.from(String(t).trim()).slice(0, VD_NMAX).join('');
+const vdThumb = y => 'https://i.ytimg.com/vi/' + y + '/mqdefault.jpg';
+const vdMMSS = x => { x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+const vdAll = () => (Array.isArray(state.videos) ? state.videos : []);
+const vdGet = id => vdAll().find(v => v.id === id) || null;
+const vdName = v => (v && v.n) || '未命名影片';
+// YouTube 網址 → 影片代號（認 youtu.be、watch、shorts、embed、live）；不是 YouTube 就回 null
+function vdParse(raw) {
+  let u; try { u = new URL(String(raw || '').trim()); } catch (e) { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const h = u.hostname.replace(/^(www|m|music)\./, ''); let id = null, m;
+  if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') { if (u.pathname === '/watch') id = u.searchParams.get('v'); else if ((m = u.pathname.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/))) id = m[2]; }
+  return VD_ID.test(id || '') ? id : null;
+}
+// 載入 YouTube 的播放器程式（只載一次；載不到就算失敗）
+let vdYTP = null;
+function vdLoadYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (vdYTP) return vdYTP;
+  vdYTP = new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') try { prev(); } catch (e) {} res(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+    sc.onerror = () => { vdYTP = null; rej(); };
+    document.head.appendChild(sc);
+    setTimeout(() => { if (!(window.YT && window.YT.Player)) { vdYTP = null; rej(); } }, 15000);
+  });
+  return vdYTP;
+}
+// scr：'list' 清單、'form' 加入／修改、'play' 播放、'done' 看完了。f：表單 {id:修改哪一支, y, msg, err, del, touched, auto:{影片代號:分鐘}}。p：播放 {id, st, cur, dur}
+const vdUi = { scr: 'list', f: null, p: null };
+let vdFP = null, vdPY = null, vdMT = 0, vdPl = null, vdIv = 0, vdOn = null;
+function vdOpen() { setMenu(false); vdKill(); vdKillPrev(); vdUi.scr = 'list'; vdUi.f = null; vdUi.p = null; show('video'); vdRender(); screens.video.scrollTop = 0; }
+function vdGo(scr) { vdUi.scr = scr; vdRender(); screens.video.scrollTop = 0; }
+function vdRender() {
+  if (screens.video.hidden) return;
+  const s = vdUi.scr, L = vdAll();
+  $('vdList').hidden = s !== 'list'; $('vdForm').hidden = s !== 'form'; $('vdPlay').hidden = s !== 'play'; $('vdDone').hidden = s !== 'done';
+  if (s === 'list') {
+    $('vdEmpty').hidden = L.length > 0;
+    $('vdAdd').textContent = L.length ? '加入影片' : '加入第一支影片';
+    const box = $('vdItems'); box.innerHTML = '';
+    L.forEach(v => {
+      const row = document.createElement('div'); row.className = 'vd-item';
+      const pb = document.createElement('button'); pb.className = 'vd-play'; pb.dataset.action = 'vd-play'; pb.dataset.id = v.id; pb.setAttribute('aria-label', '播放 ' + vdName(v));
+      const th = document.createElement('span'); th.className = 'vd-th'; th.setAttribute('aria-hidden', 'true');
+      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = vdThumb(v.y);
+      th.appendChild(img); th.insertAdjacentHTML('beforeend', VD_PLAY);
+      const tx = document.createElement('span'); tx.className = 'vd-tx';
+      const n = document.createElement('span'); n.className = 'vd-n'; n.textContent = vdName(v);
+      const m = document.createElement('span'); m.className = 'vd-m'; m.textContent = v.m ? v.m + ' 分鐘' : 'YouTube 影片';
+      tx.append(n, m); pb.append(th, tx);
+      const eb = document.createElement('button'); eb.className = 'vd-edit'; eb.dataset.action = 'vd-edit'; eb.dataset.id = v.id; eb.textContent = '修改'; eb.setAttribute('aria-label', '修改 ' + vdName(v));
+      row.append(pb, eb); box.appendChild(row);
+    });
+  } else if (s === 'form') {
+    const f = vdUi.f || {}, fv = f.id ? vdGet(f.id) : null;
+    $('vdFormTitle').textContent = f.id ? '修改影片' : '加入影片';
+    $('vdSave').textContent = f.id ? '儲存' : '加入';
+    const msg = $('vdMsg'); msg.textContent = f.msg || '在 YouTube 按「分享」，再按「複製連結」，貼在上面。'; msg.classList.toggle('err', !!f.err);
+    $('vdPrev').hidden = !f.y;
+    const pi = $('vdPrevImg');
+    if (f.y) { const src = vdThumb(f.y); if (pi.getAttribute('src') !== src) { pi.style.visibility = ''; pi.src = src; } }
+    $('vdDel').hidden = !fv || !!f.del; $('vdAsk').hidden = !fv || !f.del;
+  } else if (s === 'play') {
+    const P = vdUi.p || {}, v = P.id ? vdGet(P.id) : null;
+    $('vdPName').textContent = v ? vdName(v) : '';
+    $('vdErr').hidden = P.st !== 'error';
+    $('vdYt').href = v ? 'https://www.youtube.com/watch?v=' + v.y : 'https://www.youtube.com/';
+    $('vdPhase').textContent = { loading: '正在載入影片…', ready: '按影片開始播放', playing: '', paused: '暫停中', error: '到 YouTube 看影片，看完回來按「結束」' }[P.st] || '';
+    vdTime();
+  } else if (s === 'done') {
+    const P = vdUi.p || {}, v = P.id ? vdGet(P.id) : null;
+    $('vdDoneName').textContent = v ? vdName(v) : '';
+  }
+}
+// 剩幾分鐘、進度條（每秒更新一次，不重畫整個畫面）
+function vdTime() {
+  const P = vdUi.p || {};
+  $('vdLeft').textContent = P.dur ? '剩 ' + vdMMSS(P.dur - P.cur) : '';
+  $('vdBar').style.width = P.dur ? Math.min(100, P.cur / P.dur * 100) + '%' : '0%';
+}
+// 加入／修改：打開表單，把網址和名字放進欄位
+function vdForm(id) {
+  vdKillPrev();
+  const v = id ? vdGet(id) : null;
+  vdUi.f = { id: v ? id : null, y: v ? v.y : '', msg: '', err: false, del: false, touched: false, auto: {} };
+  $('vdUrl').value = v ? 'https://youtu.be/' + v.y : '';
+  $('vdName').value = v ? v.n : '';
+  vdGo('form');
+  if (v) vdPrev(v.y); else try { $('vdUrl').focus(); } catch (e) {}
+}
+function vdOnUrl() {
+  const f = vdUi.f; if (!f) return;
+  const raw = $('vdUrl').value.trim(), y = vdParse(raw), was = f.y;
+  let msg = '', err = false;
+  if (raw && !y) { msg = '請貼上完整的 YouTube 網址，例如 https://youtu.be/…'; err = true; }
+  else if (y) { const dup = vdAll().find(v => v.y === y && v.id !== f.id); msg = dup ? '這支影片已經加過了：' + vdName(dup) : '找到 YouTube 影片。'; err = !!dup; }
+  Object.assign(f, { y: y || '', msg, err, del: false });
+  vdRender();
+  if ((y || '') !== was) vdPrev(y);
+}
+// 預覽：用看不見的播放器讀出影片的名字和長度，名字欄空著就自動填（沒網路、影片不允許嵌入就不會填）
+function vdKillPrev() { clearTimeout(vdMT); if (vdFP) { try { vdFP.destroy(); } catch (e) {} vdFP = null; } vdPY = null; const b = $('vdProbe'); if (b) b.innerHTML = ''; }
+function vdPrev(y) {
+  vdKillPrev(); if (!y) return; vdPY = y;
+  vdLoadYT().then(() => {
+    if (vdPY !== y) return;
+    const box = $('vdProbe'); box.innerHTML = ''; const host = document.createElement('div'); box.appendChild(host);
+    vdFP = new window.YT.Player(host, { host: VD_HOST, videoId: y, width: '1', height: '1', playerVars: { playsinline: 1, rel: 0 }, events: { onReady: e => vdMeta(e.target, y, 0) } });
+  }).catch(() => {});
+}
+function vdMeta(p, y, tries) {
+  if (vdPY !== y || !vdUi.f) return;
+  let dur = 0, title = '';
+  try { dur = p.getDuration() || 0; } catch (e) {}
+  try { const d = p.getVideoData && p.getVideoData(); title = d && typeof d.title === 'string' ? d.title.trim() : ''; } catch (e) {}
+  const f = vdUi.f, n = $('vdName');
+  if (title && !f.touched && !n.value.trim()) n.value = vdCut(title);
+  if (dur) f.auto[y] = Math.max(1, Math.round(dur / 60));
+  if ((!dur || !title) && tries < 8) vdMT = setTimeout(() => vdMeta(p, y, tries + 1), 500);
+}
+function vdSave() {
+  const f = vdUi.f; if (!f) return;
+  const y = vdParse($('vdUrl').value);
+  if (!y) { Object.assign(f, { msg: $('vdUrl').value.trim() ? '請貼上完整的 YouTube 網址，例如 https://youtu.be/…' : '先貼上影片的網址。在 YouTube 按「分享」，再按「複製連結」。', err: true }); vdRender(); try { $('vdUrl').focus(); } catch (e) {} return; }
+  const L = vdAll(), dup = L.find(v => v.y === y && v.id !== f.id);
+  if (dup) { Object.assign(f, { msg: '這支影片已經加過了：' + vdName(dup), err: true }); vdRender(); return; }
+  if (!f.id && L.length >= VD_MAX) { Object.assign(f, { msg: '最多 ' + VD_MAX + ' 支影片，先刪掉一些再加。', err: true }); vdRender(); return; }
+  const name = vdCut($('vdName').value) || '未命名影片', old = f.id ? vdGet(f.id) : null, m = f.auto[y] || (old && old.y === y ? old.m : 0);
+  vdKillPrev();
+  state.videos = old ? L.map(v => (v.id === old.id ? { ...v, y, n: name, m } : v)) : [...L, { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), y, n: name, m, c: Date.now() }];
+  save(); vdUi.f = null; vdGo('list');
+}
+// 播放：畫面換好以後，在影片框裡放播放器；播完換到「看完了」。播不了就顯示「到 YouTube 看」
+function vdPlay(id) {
+  const v = vdGet(id); if (!v) return;
+  vdKill(); vdKillPrev();
+  vdUi.p = { id, st: 'loading', cur: 0, dur: (v.m || 0) * 60 };
+  vdGo('play'); lockWake();
+  const me = () => vdUi.scr === 'play' && vdUi.p && vdUi.p.id === id && vdOn === id && !screens.video.hidden;
+  const set = o => { if (me()) { Object.assign(vdUi.p, o); vdRender(); } };
+  vdOn = id;
+  vdLoadYT().then(() => {
+    if (!me()) return;
+    const box = $('vdHost'); box.innerHTML = ''; const host = document.createElement('div'); box.appendChild(host);
+    vdPl = new window.YT.Player(host, { host: VD_HOST, videoId: v.y, width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0, autoplay: 1 }, events: {
+      onReady: e => { if (!me()) return; vdFix(id, e.target); set({ st: 'ready' }); try { e.target.playVideo(); } catch (err) {} },
+      onStateChange: e => { if (!me()) return; if (e.data === 0) { vdKill(); vdGo('done'); return; } if (e.data === 1) { vdFix(id, e.target); set({ st: 'playing' }); } else if (e.data === 2) set({ st: 'paused' }); },
+      onError: () => set({ st: 'error' }) } });
+    vdIv = setInterval(() => {
+      const p = vdPl; if (!p || !me() || !p.getDuration) return;
+      let d = 0, c = 0; try { d = p.getDuration() || 0; c = p.getCurrentTime() || 0; } catch (e) {}
+      if (d) { vdUi.p.dur = d; vdUi.p.cur = c; vdTime(); }
+    }, 1000);
+  }, () => set({ st: 'error' }));
+}
+// 第一次播放時，影片的長度還不知道（或不對）就記下來
+function vdFix(id, p) { let d = 0; try { d = p.getDuration() || 0; } catch (e) {} if (!d) return; const m = Math.max(1, Math.round(d / 60)), v = vdGet(id); if (v && v.m !== m) { state.videos = vdAll().map(x => (x.id === id ? { ...x, m } : x)); save(); } }
+function vdKill() { clearInterval(vdIv); vdIv = 0; if (vdPl) { try { vdPl.destroy(); } catch (e) {} vdPl = null; } vdOn = null; const b = $('vdHost'); if (b) b.innerHTML = ''; if (vdUi.scr === 'play' || vdUi.scr === 'done') releaseWake(); }
+function vdAction(a, b) {
+  if (a === 'open') vdOpen();
+  else if (a === 'close') { vdKill(); vdKillPrev(); vdUi.f = null; vdUi.p = null; show(null); }
+  else if (a === 'back') { vdKill(); vdKillPrev(); vdUi.f = null; vdGo('list'); }
+  else if (a === 'add') vdForm(null);
+  else if (a === 'edit') vdForm(b.dataset.id);
+  else if (a === 'save') vdSave();
+  else if (a === 'del') { if (vdUi.f) { vdUi.f.del = true; vdRender(); } }
+  else if (a === 'del-no') { if (vdUi.f) { vdUi.f.del = false; vdRender(); } }
+  else if (a === 'del-yes') { const f = vdUi.f; if (!f || !f.id) return; vdKillPrev(); state.videos = vdAll().filter(v => v.id !== f.id); save(); vdUi.f = null; vdGo('list'); }
+  else if (a === 'play') vdPlay(b.dataset.id);
+  else if (a === 'stop') { vdKill(); vdUi.p = null; vdGo('list'); }
+  else if (a === 'again') { if (vdUi.p && vdUi.p.id) vdPlay(vdUi.p.id); }
+}
+$('vdUrl').addEventListener('input', vdOnUrl);
+$('vdPrevImg').onerror = () => { $('vdPrevImg').style.visibility = 'hidden'; };   // 預覽的小圖載不到：藏起來，留下底色和播放的圖示
+$('vdName').addEventListener('input', () => { const n = $('vdName'); if (Array.from(n.value).length > VD_NMAX) n.value = Array.from(n.value).slice(0, VD_NMAX).join(''); if (vdUi.f) vdUi.f.touched = true; });
 // 切回這個畫面：離開 10 分鐘以上，首頁的提醒換一句；過了半夜，「今天抽到」會收起來。離開的時候記下時間
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { remindBack(); remindRender(); drawRender(); } else remindLeave(); });
 window.addEventListener('pagehide', remindLeave);
@@ -3577,6 +3762,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('rc-')) rcAction(a.slice(3));
   else if (a.startsWith('remind-')) remindAction(a.slice(7), b);
   else if (a.startsWith('draw-')) drawAction(a.slice(5), b);
+  else if (a.startsWith('vd-')) vdAction(a.slice(3), b);
   else if (a.startsWith('deck-')) deckAction(a.slice(5), b);
   else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
   else if (a === 'bs-hold') bsHoldTgl();
@@ -4908,7 +5094,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -4944,12 +5130,14 @@ function setFlat(st) {
       const K = (Array.isArray(v) ? v : []).filter(x => x && typeof x.id === 'string' && DECK_ID.test(x.id));
       (K.length ? K : [DECK0]).forEach(x => put(k + '.' + x.id, { n: String(x.n == null ? '' : x.n), col: deckColOf(x), home: !!x.home, c: +x.c || 0 }));
     }
+    // 影片：一支一項（videos.代號），和句子一樣，兩台裝置各自加的合起來都在；刪掉的也有時間，不會被另一台加回來
+    else if (k === 'videos') (Array.isArray(v) ? v : []).forEach(x => { if (x && VD_KEY.test(x.id) && VD_ID.test(x.y)) put(k + '.' + x.id, { y: x.y, n: String(x.n || ''), m: +x.m || 0, c: +x.c || 0 }); });
     else put(k, v);
   });
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {} };
+  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -4963,7 +5151,7 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
@@ -4977,6 +5165,9 @@ function applySet(f) {
   }).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
   // 牌：把一副一項的排回清單，照建立的先後
   state.decks = Object.keys(dk).filter(id => DECK_ID.test(id) && dk[id] && typeof dk[id] === 'object').map(id => ({ id, n: deckCutName(dk[id].n == null ? '' : dk[id].n), col: deckColOf(dk[id]), home: !!dk[id].home, c: +dk[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+  // 影片：把一支一項的排回清單，照加入的先後
+  const vd = obj(o.videos);
+  state.videos = Object.keys(vd).filter(id => VD_KEY.test(id) && vd[id] && VD_ID.test(vd[id].y)).map(id => ({ id, y: vd[id].y, n: vdCut(String(vd[id].n || '')), m: Math.max(0, Math.round(+vd[id].m || 0)), c: +vd[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
   if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
 }
@@ -5107,6 +5298,7 @@ function refreshSynced() {
   remindRender();
   drawRender();
   if (!screens.remind.hidden && remindUi.mode === 'list') remindRenderPage();   // 正在打字的時候不動它
+  if (!screens.video.hidden && vdUi.scr === 'list') vdRender();   // 影片：清單才重畫，正在加入、播放的時候不動它
 }
 function syncNow() {
   if (!syncOn || !sync || !tokenOk()) { paintSync(); return Promise.resolve(); }
