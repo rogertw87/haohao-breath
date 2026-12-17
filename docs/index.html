@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=93">
+<link rel="stylesheet" href="styles.css?v=94">
 </head>
 <body>
 <main class="home">
@@ -294,6 +294,47 @@
     </div>
   </div>
 </section>
+
+<!-- 影片：收藏 YouTube 影片，點一下就在網站裡播。看影片不算練習、不記錄（首頁「聆聽」和「抽牌」中間那一列進來） -->
+<section class="screen video-page" id="videoPage" hidden>
+  <div class="vd-inner">
+    <div class="vd-scr" id="vdList">
+      <button class="back" data-action="vd-close">← 返回</button>
+      <h2 class="ex-name remind-title">影片</h2>
+      <p class="remind-sub">收藏喜歡的 YouTube 影片，點一下就在這裡播。看影片不算練習，也不記錄。</p>
+      <p class="remind-sub remind-empty" id="vdEmpty">還沒有影片。在 YouTube 按「分享」，再按「複製連結」，貼到「加入影片」就加進來了。</p>
+      <div class="vd-items" id="vdItems"></div>
+      <button class="btn btn-primary" id="vdAdd" data-action="vd-add">加入影片</button>
+    </div>
+    <div class="vd-scr" id="vdForm" hidden>
+      <button class="back" data-action="vd-back">← 取消</button>
+      <h2 class="ex-name remind-title" id="vdFormTitle">加入影片</h2>
+      <p class="remind-sub">貼上 YouTube 網址，名字和長度會自動填好。</p>
+      <label class="remind-field"><span>影片網址</span><input id="vdUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…"></label>
+      <p class="vd-msg" id="vdMsg" aria-live="polite"></p>
+      <div class="vd-prev" id="vdPrev" hidden><img alt="" id="vdPrevImg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(21,48,58,.45)"></circle><path d="M10 8v8l6.5-4z" fill="#fff"></path></svg><div class="vd-probe" id="vdProbe"></div></div>
+      <label class="remind-field"><span>名字</span><input id="vdName" type="text" maxlength="80" autocomplete="off" placeholder="例如：睡前的冥想"></label>
+      <button class="btn btn-primary" id="vdSave" data-action="vd-save">加入</button>
+      <button class="remind-link" id="vdDel" data-action="vd-del" hidden>刪除這支影片</button>
+      <div class="remind-ask" id="vdAsk" role="alert" hidden><span>確定刪除這支影片？</span><button class="remind-pill go" data-action="vd-del-yes">刪除</button><button class="remind-pill" data-action="vd-del-no">取消</button></div>
+    </div>
+    <div class="vd-scr" id="vdPlay" hidden>
+      <div class="vd-head"><span id="vdPName"></span><span class="vd-left" id="vdLeft"></span></div>
+      <div class="vd-bar" aria-hidden="true"><span id="vdBar"></span></div>
+      <div class="vd-video"><div class="vd-host" id="vdHost"></div>
+        <div class="vd-err" id="vdErr" role="alert" hidden><span>影片在這裡播不了，可能是網路不穩，或這支影片不允許在其他網站播放。</span><a id="vdYt" href="https://www.youtube.com/" target="_blank" rel="noopener">到 YouTube 看</a></div>
+      </div>
+      <p class="vd-phase" id="vdPhase" aria-live="polite"></p>
+      <button class="btn btn-secondary" data-action="vd-stop">結束</button>
+    </div>
+    <div class="vd-scr" id="vdDone" hidden>
+      <div class="vd-done"><span class="vd-dl">看完了</span><span class="vd-dn" id="vdDoneName"></span></div>
+      <button class="btn btn-primary" data-action="vd-again">再看一次</button>
+      <button class="btn btn-secondary" data-action="vd-back">回到影片</button>
+    </div>
+  </div>
+</section>
+
 
 <!-- 編輯這副牌（原本叫「我的句子」）：牌卡名稱、牌背的顏色、要不要顯示在首頁，和這副牌的句子（清單、新增、修改、刪除、一次貼很多句）。從「抽牌」的畫面進來 -->
 <section class="screen remind-page" id="remindPage" hidden>
@@ -966,6 +1007,6 @@
   </div>
 </section>
 
-<script src="app.js?v=114"></script>
+<script src="app.js?v=115"></script>
 </body>
 </html>

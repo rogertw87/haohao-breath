@@ -312,14 +312,17 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
 /* ---------- 抽牌 ---------- */
 /* 首頁最下面那一列：名字下面多一行小字（今天抽到的那一句） */
-.row-draw { padding-top: 19px; padding-bottom: 19px; }
 .row-text { display: block; flex: 1; min-width: 0; }
 .row-draw .row-main { flex: 1; }
 .row-draw .row-name { display: block; }
 .row-sub { display: block; font-size: calc(14px * var(--fs, 1)); line-height: 1.5; color: var(--ink); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-draw .row-icon svg { width: 30px; height: 30px; }
+.row-draw .row-icon svg, .row-video .row-icon svg { width: 30px; height: 30px; }
+/* 首頁「影片」的圖示：圓角方框加一個播放的三角形，跟著主題的顏色 */
+.row-video .row-icon rect { stroke: var(--accent); }
+.row-video .row-icon .vd-tri { fill: var(--accent); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
 /* 脈輪、脈輪2、中脈、仙女棒的光在首頁右邊，小字右邊留空不要疊到 */
-:root[data-theme="chakra"] .row-draw, :root[data-theme="chakra7"] .row-draw, :root[data-theme="gold"] .row-draw, :root[data-theme="senko"] .row-draw { padding-right: 78px; }
+:root[data-theme="chakra"] .row-draw, :root[data-theme="chakra7"] .row-draw, :root[data-theme="gold"] .row-draw, :root[data-theme="senko"] .row-draw,
+:root[data-theme="chakra"] .row-video, :root[data-theme="chakra7"] .row-video, :root[data-theme="gold"] .row-video, :root[data-theme="senko"] .row-video { padding-right: 78px; }
 /* 抽牌的畫面。有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚 */
 /* 牌背是一小片星空。星星用夜空主題星星的五種顏色（白最多，另外有淡藍、藍、暖白、橘白）；沒有另外選顏色的時候，
    底色是夜空主題的黑，細框是淡淡的藍白色。顏色都放在這裡和下面的 .deck-c-… */
@@ -396,9 +399,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .deck-pile.big .deck-pile-top { box-shadow: inset 0 0 0 4px var(--draw-back), inset 0 0 0 5px var(--draw-ln), 0 4px 10px var(--shadow); }
 /* 編輯這副牌：牌卡名稱、牌背、要不要顯示在首頁 */
 .deck-namerow { display: flex; align-items: center; gap: 10px; }
-.remind-field input[type="text"] { flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); font-weight: 400; padding: 0 14px; text-shadow: none; }
-.remind-field input[type="text"]::placeholder { color: var(--muted-2); opacity: .8; }
-.remind-field input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.remind-field input[type="text"], .remind-field input[type="url"] { flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); font-weight: 400; padding: 0 14px; text-shadow: none; }
+.remind-field input[type="text"]::placeholder, .remind-field input[type="url"]::placeholder { color: var(--muted-2); opacity: .8; }
+.remind-field input[type="text"]:focus-visible, .remind-field input[type="url"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .deck-ncnt { flex: none; margin: 0; }
 .deck-brow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .deck-thumb { display: block; position: relative; flex: none; width: calc(56px * var(--fs, 1)); aspect-ratio: 220 / 308; border-radius: 5px; overflow: hidden; background: var(--draw-back); box-shadow: inset 0 0 0 1px var(--draw-ln); }
@@ -1385,6 +1388,46 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .rc-cnt { font: 400 calc(40px * var(--fsl, 1))/1.25 var(--mono); color: var(--accent); min-height: calc(50px * var(--fsl, 1)); }
 .rc-rep { font-size: calc(13px * var(--fs, 1)); color: var(--muted); }
 
+
+/* ---------- 影片：收藏 YouTube 影片，在網站裡播 ---------- */
+/* 有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚（和抽牌一樣） */
+.video-page { z-index: 4; }
+.vd-inner { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 44px 20px 40px; box-sizing: border-box; background: color-mix(in srgb, var(--screen) 74%, transparent); }
+.vd-scr { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.vd-scr .btn { flex: none; }
+.video-page .back { padding: 8px 4px; }
+.vd-items { display: flex; flex-direction: column; gap: 8px; }
+.vd-item { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.vd-play { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 64px; padding: 10px 4px 10px 10px; box-sizing: border-box; border: none; border-radius: 16px; background: none; color: var(--ink); font: inherit; text-align: left; text-shadow: none; cursor: pointer; }
+.vd-th { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; flex: none; width: calc(84px * var(--fs, 1)); height: calc(48px * var(--fs, 1)); border-radius: 10px; background: var(--chip); }
+.vd-th img, .vd-prev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vd-th svg, .vd-prev svg { position: relative; width: 20px; height: 20px; }
+.vd-prev svg { width: 36px; height: 36px; }
+.vd-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vd-n { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(16px * var(--fs, 1)); line-height: 1.45; overflow-wrap: anywhere; }
+.vd-m { font-size: calc(13px * var(--fs, 1)); color: var(--muted); }
+.vd-edit { flex: none; min-width: 56px; min-height: 44px; margin-right: 6px; padding: 0 10px; border: none; border-radius: 12px; background: none; font: inherit; font-size: calc(14px * var(--fs, 1)); color: var(--accent); cursor: pointer; }
+.vd-msg { margin: -6px 4px 0; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+.vd-msg.err { color: var(--ink-2); font-weight: 500; }
+.vd-prev { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--chip); }
+.vd-probe { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+#vdSave { margin-top: 6px; }
+.vd-scr .remind-field input { flex: none; }   /* 和牌卡名稱共用樣式；這裡輸入框直接放在欄位裡（上下排），不能用 flex: 1，不然會被壓扁 */
+.vd-head { display: flex; justify-content: space-between; gap: 12px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
+.vd-head span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-left { flex: none; font-family: var(--mono); }
+.vd-bar { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.vd-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+/* 影片框：YouTube 的播放器本來就是黑底；播不了的時候蓋一層暗的說明和「到 YouTube 看」 */
+.vd-video { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 8px; border-radius: 14px; overflow: hidden; background: #000; }
+.vd-host, .vd-host iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vd-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; box-sizing: border-box; background: rgba(10, 20, 24, .82); color: #fff; text-align: center; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; }
+.vd-err a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: #15303a; text-decoration: none; font-size: calc(15px * var(--fs, 1)); }
+.vd-phase { flex: 1; display: flex; align-items: center; justify-content: center; margin: 0; padding: 12px 0; text-align: center; font-size: calc(20px * var(--fs, 1)); color: var(--ink); }
+.vd-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.vd-dl { font-size: calc(15px * var(--fs, 1)); letter-spacing: .2em; color: var(--muted); }
+.vd-dn { font-size: calc(20px * var(--fsl, 1)); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+
 /* ---------- 手機橫放 ---------- */
 /* 只在手機橫放（畫面矮）的時候才用：直立的手機、平板、電腦都照舊。
    練習中：左邊動畫，右邊提示文字、倒數和按鈕，一個畫面放得下、不用捲。
@@ -1515,4 +1558,16 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 }
 @media (orientation: landscape) and (max-height: 305px) {
   :is(#run, #whRun, #rbRun, #lsRun) { --ls: .8; }
+}
+/* 影片：手機橫放時播放的畫面分左右，左邊影片放大，右邊名字、剩幾分鐘和「結束」 */
+@supports selector(:has(a)) {
+@media (orientation: landscape) and (max-height: 560px) {
+  .vd-inner:has(> #vdPlay:not([hidden])) { max-width: 900px; padding: 16px 32px 18px; }
+  #vdPlay { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 32px; row-gap: 10px; }
+  #vdPlay .vd-head { grid-column: 2; grid-row: 1; }
+  #vdPlay .vd-bar { grid-column: 2; grid-row: 2; }
+  #vdPlay .vd-video { grid-column: 1; grid-row: 1 / -1; align-self: center; margin-top: 0; }
+  #vdPlay .vd-phase { grid-column: 2; grid-row: 3; }
+  #vdPlay .btn { grid-column: 2; grid-row: 4; }
+}
 }
