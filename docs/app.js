@@ -4550,8 +4550,8 @@ const CD_RUN=1.4;   // 練習時蠟燭的大小：1＝火焰大約佔方框的�
 const cdPlace=(st,W,H)=>{const L=st.lay||{},colW=Math.min(W,480),F=!L.home&&L.vis&&st.run?CD_FLAME[st.ex]:null;
   if(F){const k=.5*CD_RUN*Math.min(1.1,Math.max(.8,Math.min(L.vis.w,L.vis.h)/260))*(F.k||1),px=L.vis.x+L.vis.w/2,py=L.vis.y+L.vis.h/2+(F.dy||0);return {mode:'flame',k,px,py,fd:F.fd||[66,146],x:px-CD_GEO.fx*k,y:py-CD_GEO.fy*k};}
   const mode=L.home?'home':st.run?'side':'dim';
-  // 手機橫放：蠟燭照螢幕高度縮放、靠右邊、底部貼齊畫面下緣（火焰大約在四成高的地方）；字後面的暗影鋪滿整個寬度，左邊暗、右邊蠟燭那裡不暗
-  if(landscape()){const k=.6*H/(CD_GEO.H-CD_GEO.fy),px=W-Math.max(80,.12*W),py=H-(CD_GEO.H-CD_GEO.by)*k;return {mode,k,px,py,colW:W,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};}
+  // 手機橫放：蠟燭照螢幕高度縮放（高 390 時和直立差不多大）、靠右邊，火焰大約在四成高的地方，燭身下面超出畫面；字後面的暗影鋪滿整個寬度，左邊暗、右邊蠟燭那裡不暗
+  if(landscape()){const k=H/780,px=W-Math.max(96,.14*W),py=.42*H+(CD_GEO.by-CD_GEO.fy)*k;return {mode,k,px,py,colW:W,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};}
   const k=.5*colW/360,px=(W-colW)/2+.8*colW,py=Math.max(.694*H,H-.62*colW);return {mode,k,px,py,colW,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};};
 const CD_FX={lay:true,layMs:60,relay:true,init(){},move(){},
   draw(st,g,W,H){const cv=g.canvas;

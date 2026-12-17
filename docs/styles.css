@@ -1457,6 +1457,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   .title { margin-bottom: 24px; }
   .list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
   .row { padding: 18px 8px; }
+  /* 燭光：蠟燭在右邊，首頁那一句提醒右邊留空，字不疊在火焰上 */
+  :root[data-theme="candle"] .remind-hit { padding-right: max(110px, calc(14vw + 14px)); }
 }
 /* 抽牌：左邊是牌，右邊是返回、標題、開關、還有幾張和按鈕（選牌的畫面照舊）。舊的瀏覽器不認得 :has，就照直立的排法 */
 @supports selector(:has(a)) {
