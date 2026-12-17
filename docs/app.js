@@ -2031,7 +2031,10 @@ function bpDraw(st) {
   }
   const g2 = c.getContext('2d');
   g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, c.width, c.height); g2.setTransform(d, 0, 0, d, 0, 0);
-  const S = Math.min(160, W * .4, H * .2), X = W / 2, Y = Math.max(84, H * .15), pulse = (reducedMotion() ? .5 : .5 + .5 * Math.sin(t * 2 * Math.PI / 10)) * (1 - st.fade);
+  // 手機橫放：畫布只佔左半邊（styles.css），腳畫大一點、放在左半邊的正中間。腳的範圍大約是 X−1.53S～X+0.33S、Y～Y+1.65S
+  let S = Math.min(160, W * .4, H * .2), X = W / 2, Y = Math.max(84, H * .15);
+  if (landscape()) { S = Math.min(160, (W - 64) / 1.86 * .9, (H - 90) / 1.68); X = W / 2 + .6 * S; Y = (H + 33) / 2 - .81 * S; }
+  const pulse = (reducedMotion() ? .5 : .5 + .5 * Math.sin(t * 2 * Math.PI / 10)) * (1 - st.fade);
   c.style.opacity = (1 - .45 * st.fade).toFixed(3);
   bnToeC(g2, k, X, Y, S, st.ph, pulse, bp.cv.off, bp.cv.cache, 1, veil);
 }
@@ -3791,6 +3794,9 @@ document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('
 // ---------- 會動的主題背景：營火的火星、螢火蟲、櫻花瓣 ----------
 // 只有一個畫布，跟著目前最上層的畫面（首頁或某個練習畫面）移動；換畫面時會接著動。切到別的 App 時瀏覽器會自動暫停。
 // 手機開了「減少動態效果」：營火改用畫好火星的靜態背景；螢火蟲、櫻花只畫一張靜止的。
+// 手機橫放（畫面矮）：和 styles.css 最後「手機橫放」那一段用同一個條件
+const LAND_MQ = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 560px)') : null;
+function landscape() { return !!(LAND_MQ && LAND_MQ.matches); }
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
 const fx = { c: null, raf: 0, last: null, kind: null, st: null, w: 0, h: 0, drawn: null };
@@ -3884,7 +3890,7 @@ const glowC=(g,x,y,r,col,a,mid)=>{if(a<=.002)return;const gr=g.createRadialGradi
 const chLay=(st,W,H,beam)=>{const l=st.lay||{},v=l.vis;
   if(v){const top=96,bot=H-110,vc=v.y+v.h/2,hh=Math.min(v.h,260),cb=l.clear&&l.clear.length?Math.max(...l.clear.map(r=>r.y+r.h)):vc+hh/2+90,root=Math.min(bot-6,cb+70),crown=top+8,throat=vc-hh*.34;
     return {run:true,x:v.x+v.w/2,top,bot:beam?bot+6:bot,k:1,clear:l.clear,ys:[root,Math.min(root-34,cb+28),vc+hh*.34,vc,throat,(crown+throat)/2,crown]};}
-  const x=W/2+Math.min(W,480)/2-54,top=132,bot=beam?H+10:H-30,ys=[];for(let i=0;i<7;i++)ys.push(bot-(beam?40:18)+(top+10-(bot-(beam?40:18)))*i/6);
+  const x=W/2+fxColW(W)/2-54,top=132,bot=beam?H+10:H-30,ys=[];for(let i=0;i<7;i++)ys.push(bot-(beam?40:18)+(top+10-(bot-(beam?40:18)))*i/6);
   return {run:false,x,top,bot,k:l.home===false?0:1,ys};};
 const fxClear=(g,rs)=>{(rs||[]).forEach(r=>fxClear1(g,r));};
 const fxClear1=(g,r)=>{if(!r)return;g.save();g.globalCompositeOperation='destination-out';g.translate(r.x+r.w/2,r.y+r.h/2);g.scale(Math.max(r.w/2+60,110)/80,(r.h/2+16)/80);
@@ -4309,6 +4315,8 @@ const axBlob=(g,x,y,r,c0,c1)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.a
 const axEase=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);};
 const axRand=seed=>{let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};};
 const axCol=W=>{const w=Math.min(W,480);return [(W-w)/2,w];};   // 內容那一欄（最寬 480）的左邊和寬度
+// 首頁內容有多寬：直立最寬 480；手機橫放時首頁變寬（styles.css 最寬 960），掛在右邊的脈輪、中脈、仙女棒也跟著放到右邊，不擋到第二排的練習名稱
+const fxColW=W=>Math.min(W,landscape()?960:480);
 // ── 仙女棒（線香花火）：照自己的節奏從花蕾一路燒到盛開，再慢慢安靜下來，不跟著呼吸 ──
 // 六種花樣，後面的出現時前面的都還在：花蕾（火球顫動、幾點短短的火花）→ 牡丹（火花盡頭開一朵小花）→ 松葉（一層一層分岔）
 // → 垂柳（長長的火花拖著尾巴往下垂）→ 金雨（金色火屑慢慢飄落）→ 盛開（一陣一陣炸開一整圈，有的圈帶玫瑰色或淡藍色）
@@ -4415,7 +4423,7 @@ const chkLay=(st,W,H)=>{const l=st.lay||{},v=l.vis,cl=l.clear||[];
   // 比較寬的呼吸圖形（例如諧振式呼吸的波形）底下有一行「一輪幾秒」的小字，脈輪停在小字上面
   if(v){const x=v.x+v.w/2,top=Math.max(100,v.y-52),bot=v.y+v.h-8-(v.w-v.h>40?30:0),sp=(bot-top)/6,ys=[];for(let i=0;i<7;i++)ys.push(bot-sp*i);
     return {run:true,x,ys,R:Math.max(12,Math.min(19,sp*.37)),k:1,clear:cl};}
-  const x=W/2+Math.min(W,480)/2-60,y1=H-64,y0=150,ys=[];for(let i=0;i<7;i++)ys.push(y1-(y1-y0)*i/6);
+  const x=W/2+fxColW(W)/2-60,y1=H-64,y0=150,ys=[];for(let i=0;i<7;i++)ys.push(y1-(y1-y0)*i/6);
   return {run:false,x,ys,R:Math.max(14,Math.min(25,(y1-y0)/6*.34)),k:l.home===false?0:1};};
 // 不動的底：星星，畫成一張和畫布一樣大的圖，每一格整張貼上去
 const chkBase=(st,g,W,H,key,paint)=>{const d=Math.min(2,window.devicePixelRatio||1),k2=key+'|'+W+'|'+H+'|'+d;
@@ -4541,7 +4549,10 @@ const CD_FLAME={box:{},'478':{fd:[32,82]},belly:{fd:[32,82]},nostril:{},res:{}};
 const CD_RUN=1.4;   // 練習時蠟燭的大小：1＝火焰大約佔方框的七成；1.4＝火焰和方框差不多高，燭身也跟著大
 const cdPlace=(st,W,H)=>{const L=st.lay||{},colW=Math.min(W,480),F=!L.home&&L.vis&&st.run?CD_FLAME[st.ex]:null;
   if(F){const k=.5*CD_RUN*Math.min(1.1,Math.max(.8,Math.min(L.vis.w,L.vis.h)/260))*(F.k||1),px=L.vis.x+L.vis.w/2,py=L.vis.y+L.vis.h/2+(F.dy||0);return {mode:'flame',k,px,py,fd:F.fd||[66,146],x:px-CD_GEO.fx*k,y:py-CD_GEO.fy*k};}
-  const k=.5*colW/360,px=(W-colW)/2+.8*colW,py=Math.max(.694*H,H-.62*colW);return {mode:L.home?'home':st.run?'side':'dim',k,px,py,colW,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};};
+  const mode=L.home?'home':st.run?'side':'dim';
+  // 手機橫放：蠟燭照螢幕高度縮放（高 390 時和直立差不多大）、靠右邊，火焰大約在四成高的地方，燭身下面超出畫面；字後面的暗影鋪滿整個寬度，左邊暗、右邊蠟燭那裡不暗
+  if(landscape()){const k=H/780,px=W-Math.max(96,.14*W),py=.42*H+(CD_GEO.by-CD_GEO.fy)*k;return {mode,k,px,py,colW:W,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};}
+  const k=.5*colW/360,px=(W-colW)/2+.8*colW,py=Math.max(.694*H,H-.62*colW);return {mode,k,px,py,colW,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};};
 const CD_FX={lay:true,layMs:60,relay:true,init(){},move(){},
   draw(st,g,W,H){const cv=g.canvas;
     // 版面有更新才重算位置
@@ -4569,10 +4580,10 @@ const FXS = {
     const e=st.dotEl;if(!e)return null;const r=e.getBoundingClientRect(),cr=c.getBoundingClientRect();if(!r.width||!cr.width)return null;const k=c.clientWidth/cr.width;return [(r.left+r.width/2-cr.left)*k,(r.top+r.height/2-cr.top)*k];},
   move(st,dt,W,H){const rm=reducedMotion();
     if(!rm&&!(st.cv&&st.cv.isConnected)){st.sp.length=0;st.em.length=0;st.gl.length=0;st.wl.length=0;st.pp.length=0;st.x=null;return;}   // 剛換畫面：等畫布接上再開始
-    if(!rm)st.t+=dt;const T=st.t,v=(st.lay||{}).vis,col=axCol(W),d=rm?null:this.dot(st);
+    if(!rm)st.t+=dt;const T=st.t,v=(st.lay||{}).vis,lw=fxColW(W),col=[(W-lw)/2,lw],d=rm?null:this.dot(st);
     if(d){st.x=d[0];st.y=d[1];st.top=null;}
-    else if(v){st.x=col[0]+col[1]-46+(rm?0:3*Math.sin(T*.8));st.y=Math.max(104,v.y-4);st.top=64;}   // 沒有圓點的練習：掛在呼吸圖形的右上方
-    else if((st.lay||{}).home){st.x=col[0]+col[1]*.8+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=-4;}   // 首頁：從最上面垂下來，掛在右邊
+    else if(v){st.x=(landscape()?v.x+v.w+20:col[0]+col[1]-46)+(rm?0:3*Math.sin(T*.8));st.y=Math.max(104,v.y-4);st.top=64;}   // 沒有圓點的練習：掛在呼吸圖形的右上方（手機橫放時圖形在左欄，掛在圖形右邊、兩欄中間）
+    else if((st.lay||{}).home){st.x=(landscape()?col[0]+col[1]-96:col[0]+col[1]*.8)+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=-4;}   // 首頁：從最上面垂下來，掛在右邊
     else{st.x=col[0]+col[1]-46+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=88;}   // 其他畫面（白骨觀練習、設定頁）：靠右邊，從標題列下面垂下來，不穿過右上角的時間
     if(rm){st.inten=.8;return;}
     const n=this.stage(T);if(Math.abs(n-st.lk.n)>.04)st.lk=skLook(n);   // 越後面的段越旺：前面慢慢來，後面旺得快
