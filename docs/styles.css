@@ -1384,3 +1384,133 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .rc-text .wh-hint { line-height: 1.6; }
 .rc-cnt { font: 400 calc(40px * var(--fsl, 1))/1.25 var(--mono); color: var(--accent); min-height: calc(50px * var(--fsl, 1)); }
 .rc-rep { font-size: calc(13px * var(--fs, 1)); color: var(--muted); }
+
+/* ---------- 手機橫放 ---------- */
+/* 只在手機橫放（畫面矮）的時候才用：直立的手機、平板、電腦都照舊。
+   練習中：左邊動畫，右邊提示文字、倒數和按鈕，一個畫面放得下、不用捲。
+   完成畫面也分左右；首頁變寬、練習兩個一排；抽牌左邊是牌、右邊是按鈕。設定、說明、編輯這副牌照舊一欄往下捲。
+   右欄由上到下：第 3 列空白、第 4～6 列文字、第 7 列空白、第 8 列「聲音已暫停」、第 9 列按鈕；左欄的動畫跨第 3～9 列、上下置中 */
+@media (orientation: landscape) and (max-height: 560px) {
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) > .run-inner {
+    max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto minmax(0, 1fr) auto auto;
+    column-gap: 40px; padding: 16px 32px 18px;
+  }
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) .run-head { grid-column: 1 / -1; grid-row: 1; }
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) .progress { grid-column: 1 / -1; grid-row: 2; margin-top: 10px; }
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun) .stage { display: contents; }
+  /* 左欄：動畫 */
+  #run .anim, #whRun .wh-circle, #rbRun .rb-box, #rcRun .rc-box {
+    grid-column: 1; grid-row: 3 / 10; align-self: center; justify-self: center; scale: var(--ls, 1);
+  }
+  #rcRun .rc-box { align-self: stretch; justify-self: stretch; min-height: 0; margin: 14px 0 0; scale: none; }
+  /* 右欄：文字、按鈕 */
+  #run .bs-rate { grid-column: 2; grid-row: 4; margin-bottom: 8px; }
+  #run .phase, #whRun .wh-text, #rbRun .wh-text, #bpRun .wh-text, #rcRun .rc-text { grid-column: 2; grid-row: 5; margin-bottom: 16px; }
+  #run .bs-chart { grid-column: 2; grid-row: 6; justify-self: center; }
+  #rbRun .rb-dots { grid-column: 2; grid-row: 6; margin-bottom: 16px; }
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) .resume-tip { grid-column: 2; grid-row: 8; }
+  #run .run-btns, #whRun .wh-actions, #rbRun .rb-actions, #bpRun .rb-actions, #rcRun #rcActions { grid-column: 2; grid-row: 9; }
+  /* 按鈕：「暫停」「停止」並排（諧振式呼吸慢慢變慢時「先停在這個速度」在上面一整排） */
+  #run .run-btns, #rbRun .rb-actions, #bpRun .rb-actions, #rcRun #rcActions { grid-template-columns: 1fr 1fr; }
+  #bpRun .bp-stage { padding-bottom: 0; }
+  /* 白骨觀：左腳畫在左半邊（畫布只佔左半，程式照畫布的寬高把腳放在中間） */
+  #bpRun .bp-cv { width: 50%; right: auto; }
+  /* 朗誦・百字明咒、大悲咒：左邊第幾遍和小點，右邊咒文和按鈕 */
+  #rcRun .bz-box { display: contents; }
+  #rcRun .bz-count { grid-column: 1; grid-row: 4; justify-self: center; }
+  #rcRun .bz-sub { grid-column: 1; grid-row: 5; justify-self: center; }
+  #rcRun .bz-dots { grid-column: 1; grid-row: 6; justify-self: center; margin-bottom: 8px; }
+  #rcRun .bz-text { grid-column: 2; grid-row: 3 / 8; align-self: center; max-height: 100%; margin: 10px 0 14px; }
+  /* 聆聽：左邊耳機和聲音的名字，右邊音量和按鈕 */
+  #lsRun > .run-inner { height: 100%; min-height: 0; padding-bottom: 18px; }
+  #lsRun .ls-stage { grid-column: 1; grid-row: 3 / 10; align-self: center; min-height: 0; scale: var(--ls, 1); }
+  #lsRun #lqRunBox { grid-column: 2; grid-row: 4; margin-top: 14px; }
+  #lsRun .ls-vols { grid-column: 2; grid-row: 5; margin-top: 14px; }
+  #lsRun .ls-actions { grid-column: 2; grid-row: 8; }
+  #lsRun .ls-stop, #lsRun .lq-actions { grid-column: 2; grid-row: 9; }
+
+  /* 完成畫面：左邊完成的時間、右邊按鈕（瀏覽器的網址列佔掉高度時，直的排法會把按鈕擠到畫面外） */
+  :is(#done, #whDone, #rbDone, #bpDone, #rcDone, #lsDone) > .run-inner {
+    max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
+    column-gap: 40px; padding: 18px 32px;
+  }
+  /* 萬一還是放不下（字特大、螢幕又很矮），可以往下捲，不會有按不到的按鈕 */
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #whHold, #done, #whDone, #rbDone, #bpDone, #rcDone, #lsDone) { overflow-y: auto; }
+
+  /* 冰人呼吸閉氣：左邊時間，右邊「需要吸氣了」和「結束」 */
+  #whHold > .run-inner {
+    max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    column-gap: 40px; padding: 16px 32px 18px;
+  }
+  #whHold .wh-hold-head { grid-column: 1 / -1; grid-row: 1; }
+  #whHold .wh-hold-body { grid-column: 1; grid-row: 2 / -1; }
+  #whHold .resume-tip { grid-column: 2; grid-row: 3; }
+  #whHold .wh-breathe-in { grid-column: 2; grid-row: 4; height: 96px; }
+  #whHold .wh-hold-stop { grid-column: 2; grid-row: 5; justify-self: center; }
+
+  /* 首頁：變寬，練習兩個一排；主題的背景圖、動畫、影片也跟著變寬 */
+  .home, .home::before, .home > .sparks, .home > .vidbg { max-width: 960px; }
+  .home-inner { padding: 28px 32px 40px; }
+  .menu { top: 41px; right: 24px; }
+  .title { margin-bottom: 24px; }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+  .row { padding: 18px 8px; }
+}
+/* 抽牌：左邊是牌，右邊是返回、標題、開關、還有幾張和按鈕（選牌的畫面照舊）。舊的瀏覽器不認得 :has，就照直立的排法 */
+@supports selector(:has(a)) {
+@media (orientation: landscape) and (max-height: 560px) {
+  .draw-inner:has(> .draw-one:not([hidden])) {
+    max-width: 900px; display: grid; grid-template-columns: auto minmax(0, 400px); justify-content: center;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto;
+    column-gap: 56px; row-gap: 0; padding: 14px 32px;
+  }
+  .draw-inner:has(> .draw-one:not([hidden])) > * { grid-column: 2; }
+  .draw-inner:has(> .draw-one:not([hidden])) > .back { grid-row: 1; justify-self: start; }
+  .draw-inner:has(> .draw-one:not([hidden])) > .remind-title { grid-row: 2; }
+  .draw-inner:has(> .draw-one:not([hidden])) > .remind-sw { grid-row: 3; margin-top: 6px; }
+  .draw-one { display: contents; }
+  .draw-one > .draw-count { grid-column: 2; grid-row: 4; margin-top: 6px; }
+  .draw-one > .draw-deck, .draw-one > .draw-none { grid-column: 1; grid-row: 1 / -1; align-self: center; }
+  .draw-one > #drawMain { grid-column: 2; grid-row: 6; margin-top: 12px; }
+  .draw-one > #drawMine { grid-column: 2; grid-row: 7; margin-top: 8px; }
+  .draw-one > .deck-more { grid-column: 2; grid-row: 8; margin: 0; }
+  .draw-one > .draw-none { width: min(280px, 40vw); }
+  /* 牌的高度跟著螢幕高度（上下留白和下面那行小字的位置扣掉），寬照比例 */
+  .draw-card { height: min(calc(308px * var(--fs, 1)), calc(100vh - 72px)); height: min(calc(308px * var(--fs, 1)), calc(100dvh - 72px)); width: auto; aspect-ratio: 220 / 308; }
+}
+}
+/* 抽牌：更矮的螢幕（瀏覽器的網址列佔掉一些高度時），「再抽一張」「編輯這副牌」並排 */
+@supports selector(:has(a)) {
+@media (orientation: landscape) and (max-height: 370px) {
+  .draw-inner:has(> .draw-one:not([hidden])) { grid-template-columns: auto minmax(0, 195px) minmax(0, 195px); column-gap: 10px; }
+  .draw-inner:has(> .draw-one:not([hidden])) > *, .draw-one > .draw-count, .draw-one > .deck-more { grid-column: 2 / 4; }
+  .draw-one > .draw-deck, .draw-one > .draw-none { margin-right: 46px; }
+  .draw-one > #drawMain { grid-column: 2; grid-row: 6; }
+  .draw-one > #drawMine { grid-column: 3; grid-row: 6; margin-top: 12px; }
+  .draw-one > #drawMain, .draw-one > #drawMine { padding: 0 6px; }
+}
+}
+/* 抽牌：螢幕矮、牌變小的時候，牌上的字跟著牌的高度縮小（直立時牌高 308px、字 17px；長句 15px、更長 14px）。
+   字還是盡量照原本的大小（選了大、特大也一樣），只有牌上放不下的時候才縮小：短句最多放大到 1.3 倍、長句 1.15 倍，很長的句子不放大 */
+@supports (container-type: size) {
+@media (orientation: landscape) and (max-height: 560px) {
+  .draw-card { container-type: size; }
+  .draw-face { padding: 9.7cqh 5.5cqh; }
+  .draw-text { font-size: min(calc(17px * var(--fs, 1)), 7.18cqh); }
+  .draw-text.lg { font-size: min(calc(15px * var(--fs, 1)), 5.6cqh); }
+  .draw-text.xl { font-size: min(calc(14px * var(--fs, 1)), 4.55cqh); }
+}
+}
+/* 更矮的螢幕：動畫縮小一點；「吸氣」和倒數的數字排成一行，才放得進去 */
+@media (orientation: landscape) and (max-height: 335px) {
+  :is(#run, #whRun, #rbRun, #lsRun) { --ls: .88; }
+  #run .phase { flex-direction: row; align-items: baseline; justify-content: center; gap: 14px; margin-bottom: 10px; }
+  #run .phase-count { min-height: 0; }
+  #run .bs-rate { margin-bottom: 4px; }
+  #run .run-btns.bs .bs-hold { height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 305px) {
+  :is(#run, #whRun, #rbRun, #lsRun) { --ls: .8; }
+}
