@@ -1313,6 +1313,36 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 :root[data-theme="falls"] .home::before { display: block; background: var(--page) var(--sky, none) 60% 50% / cover; }
 :root[data-theme="falls"] body, :root[data-theme="falls"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }   /* 瀑布很亮，字加暗影才看得清楚 */
 .vidbg[data-k="falls"] { object-position: 60% 50%; }
+:root[data-theme="stream"] { /* 溪流：清淺的水流過長滿青苔的石頭的影片，穩定過，10.5 秒頭尾接得起來的循環；寫法和瀑布一樣 */
+  --page: #0c0f0a;
+  --screen: #0c0f0a;
+  --ink: #f0f3ea;
+  --ink-2: #deecc4;
+  --accent: #b4dc7c;
+  --accent-2: #cdea9c;
+  --line-2: #34402c;
+  --line: #222a1d;
+  --soft-2: #171c13;
+  --chip: #1e2519;
+  --soft: #0c0f0a;
+  --line-3: #1e2519;
+  --muted-2: #aeb8a2;
+  --muted: #d1dbc4;
+  --track: #557a34;
+  --guide: #171c13;
+  --figure: #1e2519;
+  --fade: rgba(12,15,10,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #141a11;
+  --sel: #b4dc7c;
+  --selfg: #0f160b;
+  --dot: #eaf6dc;
+  --dot-glow: 0 0 0 2px rgba(6,14,8,.85), 0 0 0 7px rgba(190,230,160,.25), 0 0 18px 5px rgba(150,210,120,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="stream"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
+:root[data-theme="stream"] body, :root[data-theme="stream"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }   /* 水面很亮很花，字加暗影才看得清楚 */
 /* 聆聽：中間的耳機和光圈換成大拇趾（畫在背景的畫布上）；變暗時放一個淡淡的大拇趾 */
 :root[data-theme^="bone"] .ls-orb { height: 230px; }
 :root[data-theme^="bone"] .ls-orb > * { display: none; }
