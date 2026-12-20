@@ -1282,6 +1282,37 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   --img-filter: brightness(1.9);
 }
 :root[data-theme="senko"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
+:root[data-theme="falls"] { /* 瀑布：朋友在雪士達山拍的瀑布影片（長滿青苔的岩壁，水一絲一絲流下來），穩定過，10.5 秒頭尾接得起來的循環；影片是橫的，手機直放時看中間那幾道水 */
+  --page: #0a0f0b;
+  --screen: #0a0f0b;
+  --ink: #eef3ea;
+  --ink-2: #d9ecc8;
+  --accent: #a9d68a;
+  --accent-2: #c7e8a6;
+  --line-2: #2f4031;
+  --line: #1e2a20;
+  --soft-2: #141c15;
+  --chip: #1a251b;
+  --soft: #0a0f0b;
+  --line-3: #1a251b;
+  --muted-2: #a9b8a4;
+  --muted: #cddbc6;
+  --track: #4d7a3a;
+  --guide: #141c15;
+  --figure: #1a251b;
+  --fade: rgba(10,15,11,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #121a13;
+  --sel: #a9d68a;
+  --selfg: #0d160d;
+  --dot: #eaf6dc;
+  --dot-glow: 0 0 0 2px rgba(6,14,8,.85), 0 0 0 7px rgba(190,230,160,.25), 0 0 18px 5px rgba(150,210,120,.4);
+  --sky-pos: 60% 50%;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="falls"] .home::before { display: block; background: var(--page) var(--sky, none) 60% 50% / cover; }
+:root[data-theme="falls"] body, :root[data-theme="falls"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }   /* 瀑布很亮，字加暗影才看得清楚 */
+.vidbg[data-k="falls"] { object-position: 60% 50%; }
 /* 聆聽：中間的耳機和光圈換成大拇趾（畫在背景的畫布上）；變暗時放一個淡淡的大拇趾 */
 :root[data-theme^="bone"] .ls-orb { height: 230px; }
 :root[data-theme^="bone"] .ls-orb > * { display: none; }
