@@ -1489,6 +1489,51 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .vd-dl { font-size: calc(15px * var(--fs, 1)); letter-spacing: .2em; color: var(--muted); }
 .vd-dn { font-size: calc(20px * var(--fsl, 1)); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
 
+/* ---------- 朗讀：貼上文字，用手機內建的語音一句一句唸 ---------- */
+/* 外框、清單、表單和「影片」共用樣式（.vd-inner、.vd-scr、.vd-item…） */
+.reader-page { z-index: 4; }
+.row-reader .row-icon svg { width: 30px; height: 30px; }
+.row-reader .row-icon path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="chakra"] .row-reader, :root[data-theme="chakra7"] .row-reader, :root[data-theme="gold"] .row-reader, :root[data-theme="senko"] .row-reader { padding-right: 78px; }
+.rd-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); }
+.rd-ico svg { width: 16px; height: 16px; fill: var(--accent); }
+.vd-play.rd-play { padding-left: 14px; }
+.rd-pos { flex: none; }
+/* 一句一句的文字：正在唸的那句底色亮起來，唸過的變淡；點一句從那裡開始唸 */
+.rd-box { max-height: 46vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 12px 14px; box-sizing: border-box; font-size: calc(18px * var(--fs, 1)); line-height: 1.9; text-shadow: none; }
+.rd-s { display: inline; margin: 0; padding: 1px 2px; border: none; border-radius: 4px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .2s; }
+.rd-s.past { color: var(--muted); }
+.rd-s.on { background: color-mix(in srgb, var(--accent) 20%, transparent); font-weight: 500; }
+.rd-s:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rd-ctrl { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 4px; }
+.rd-ctrl button { display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; padding: 0; }
+.rd-sm { width: 52px; height: 52px; border: 1px solid var(--line-2); background: var(--card); }
+.rd-sm svg { width: 22px; height: 22px; fill: var(--ink); }
+.rd-big { width: 76px; height: 76px; border: none; background: var(--ink); }
+.rd-big svg { width: 30px; height: 30px; fill: var(--page); }
+.rd-msg { margin: 0 4px; min-height: calc(22px * var(--fs, 1)); text-align: center; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+.rd-opts { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+.rd-row { display: flex; align-items: center; gap: 12px; font-size: calc(15px * var(--fs, 1)); color: var(--ink); }
+.rd-lab { flex: none; width: 4.5em; color: var(--muted); }
+.rd-row input[type=range] { flex: 1; min-width: 0; height: 28px; margin: 0; }
+.rd-val { flex: none; width: 3.6em; text-align: right; }
+.rd-seg { flex: 1; display: flex; gap: 6px; min-width: 0; }
+.rd-seg button { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(14px * var(--fs, 1)); white-space: nowrap; cursor: pointer; text-shadow: none; }
+.rd-seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.rd-vbtn { width: 100%; min-height: 48px; padding: 0; border: none; background: none; font: inherit; font-size: calc(15px * var(--fs, 1)); text-align: left; cursor: pointer; }
+.rd-vname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-vgo { flex: none; color: var(--accent); }
+.rd-vlist { display: flex; flex-direction: column; margin-top: -4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.rd-vlist button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: none; border-bottom: 1px solid var(--line); background: none; font: inherit; font-size: calc(15px * var(--fs, 1)); color: var(--ink); text-align: left; cursor: pointer; text-shadow: none; }
+.rd-vlist button:last-child { border-bottom: none; }
+.rd-vlist button span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-vlist button span:last-child { flex: none; color: var(--accent); }
+/* 抽牌：牌翻開以後，下面多一個「唸出來」 */
+.draw-say { display: inline-flex; align-items: center; gap: 8px; align-self: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 22px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(14px * var(--fs, 1)); cursor: pointer; text-shadow: none; }
+.draw-say svg { width: 20px; height: 20px; }
+.draw-say path { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .rd-s { transition: none; } }
+
 /* ---------- 手機橫放 ---------- */
 /* 只在手機橫放（畫面矮）的時候才用：直立的手機、平板、電腦都照舊。
    練習中：左邊動畫，右邊提示文字、倒數和按鈕，一個畫面放得下、不用捲。
