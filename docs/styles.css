@@ -1500,7 +1500,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .vd-play.rd-play { padding-left: 14px; }
 .rd-pos { flex: none; }
 /* 一句一句的文字：正在唸的那句底色亮起來，唸過的變淡；點一句從那裡開始唸 */
-.rd-box { max-height: 46vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 12px 14px; box-sizing: border-box; font-size: calc(18px * var(--fs, 1)); line-height: 1.9; text-shadow: none; }
+.rd-box { position: relative; max-height: 56vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 12px 14px; box-sizing: border-box; font-size: calc(18px * var(--fs, 1)); line-height: 1.9; text-shadow: none; }
 .rd-s { display: inline; margin: 0; padding: 1px 2px; border: none; border-radius: 4px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .2s; }
 .rd-s.past { color: var(--muted); }
 .rd-s.on { background: color-mix(in srgb, var(--accent) 20%, transparent); font-weight: 500; }
