@@ -3784,7 +3784,7 @@ function rdKill() {
   if (rdWake) { rdWake = false; releaseWake(); }
 }
 function rdOpen() { setMenu(false); rdKill(); rdUi = { scr: 'list', f: null, p: null, vOpen: false }; show('reader'); rdRender(); screens.reader.scrollTop = 0; }
-function rdGo(scr) { rdUi.scr = scr; rdUi.vOpen = false; rdRender(); screens.reader.scrollTop = 0; }
+function rdGo(scr) { rdUi.scr = scr; rdUi.vOpen = false; rdUi.si = null; rdRender(); screens.reader.scrollTop = 0; }
 function rdRender() {
   if (screens.reader.hidden) return;
   const s = rdUi.scr, L = rdAll();
@@ -3826,10 +3826,12 @@ function rdReadRender(full) {
     SL.forEach((t, j) => { const b = document.createElement('button'); b.className = 'rd-s'; b.dataset.action = 'rd-at'; b.dataset.i = j; b.textContent = t; b.setAttribute('aria-label', '從這一句開始唸：' + t); box.appendChild(b); });
   }
   Array.from(box.children).forEach((b, j) => { b.classList.toggle('on', !fin && j === i); b.classList.toggle('past', !fin && j < i); });
+  // 正在唸的那一句自動捲到文字框的中間（用畫面上的位置算，不受外框影響）
   const on = !fin && box.children[i];
   if (on && rdUi.si !== P.id + '|' + i) {
     rdUi.si = P.id + '|' + i;
-    box.scrollTo({ top: Math.max(0, on.offsetTop - box.clientHeight / 2 + on.offsetHeight / 2), behavior: reducedMotion() ? 'auto' : 'smooth' });
+    const br = box.getBoundingClientRect(), r = on.getBoundingClientRect();
+    box.scrollTo({ top: Math.max(0, box.scrollTop + (r.top - br.top) - box.clientHeight / 2 + r.height / 2), behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
   $('rdIco').setAttribute('d', P.on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M8 4v16l12-8z');
   $('rdToggle').setAttribute('aria-label', P.on ? '暫停' : '開始唸');
