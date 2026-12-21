@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=97">
+<link rel="stylesheet" href="styles.css?v=98">
 </head>
 <body>
 <main class="home">
@@ -300,6 +300,7 @@
         </span><span class="draw-face"><span class="draw-text" id="drawText"></span></span></span></span>
       </button>
       <p class="remind-sub draw-hint" id="drawHint"></p>
+      <button class="draw-say" id="drawSay" data-action="draw-say" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12.5h4.5L16 8v16l-5.5-4.5H6z"></path><path d="M20 12.5c1.4 1 2.2 2.2 2.2 3.5s-.8 2.5-2.2 3.5M23 9.5c2.4 1.7 3.8 4 3.8 6.5s-1.4 4.8-3.8 6.5"></path></svg><span id="drawSayT">唸出來</span></button>
     </div>
     <p class="draw-none" id="drawNone" hidden>還沒有句子。先加幾句想提醒自己的話，再回來抽。</p>
     <button class="btn btn-primary" id="drawMain" data-action="draw-take">抽一張</button>
@@ -348,6 +349,53 @@
     </div>
   </div>
 </section>
+
+<!-- 朗讀：貼上文字，用手機內建的語音一句一句唸。不算練習、不記錄（首頁「抽牌」下面那一列進來） -->
+<section class="screen reader-page" id="readerPage" hidden>
+  <div class="vd-inner">
+    <div class="vd-scr" id="rdList">
+      <button class="back" data-action="rd-close">← 返回</button>
+      <h2 class="ex-name remind-title">朗讀</h2>
+      <p class="remind-sub">貼上想聽的文字，好好呼吸一句一句唸給你聽。用的是手機內建的語音，文字不會傳到網站。</p>
+      <p class="remind-sub remind-empty" id="rdEmpty">還沒有文字。按下面的按鈕，把想聽的文章、經文或冥想引導貼進來。</p>
+      <div class="vd-items" id="rdItems"></div>
+      <button class="btn btn-primary" id="rdAdd" data-action="rd-add">＋ 貼上新的文字</button>
+      <p class="vd-msg" id="rdNoVoice" hidden>這個瀏覽器沒有內建語音，沒辦法唸。請用手機的 Chrome 打開好好呼吸。</p>
+    </div>
+    <div class="vd-scr" id="rdForm" hidden>
+      <button class="back" data-action="rd-back">← 取消</button>
+      <h2 class="ex-name remind-title" id="rdFormTitle">貼上新的文字</h2>
+      <label class="remind-field"><span>要唸的文字</span><textarea id="rdText" rows="10" placeholder="把想聽的文字貼在這裡"></textarea></label>
+      <p class="vd-msg" id="rdMsg" aria-live="polite"></p>
+      <label class="remind-field"><span>名字（可以不填）</span><input id="rdName" type="text" maxlength="40" autocomplete="off" placeholder="沒填就用第一句"></label>
+      <button class="btn btn-primary" id="rdSave" data-action="rd-save">儲存，開始唸</button>
+      <button class="remind-link" id="rdDel" data-action="rd-del" hidden>刪除這份文字</button>
+      <div class="remind-ask" id="rdAsk" role="alert" hidden><span>確定刪除這份文字？</span><button class="remind-pill go" data-action="rd-del-yes">刪除</button><button class="remind-pill" data-action="rd-del-no">取消</button></div>
+    </div>
+    <div class="vd-scr" id="rdRead" hidden>
+      <button class="back" data-action="rd-back">← 返回</button>
+      <div class="vd-head"><span id="rdName2"></span><span class="rd-pos" id="rdPos"></span></div>
+      <div class="vd-bar" aria-hidden="true"><span id="rdBar"></span></div>
+      <div class="rd-box" id="rdBox"></div>
+      <div class="rd-ctrl">
+        <button class="rd-sm" data-action="rd-prev" aria-label="上一句"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+        <button class="rd-big" id="rdToggle" data-action="rd-toggle" aria-label="開始唸"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="rdIco" d="M8 4v16l12-8z"></path></svg></button>
+        <button class="rd-sm" data-action="rd-next" aria-label="下一句"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+      </div>
+      <p class="rd-msg" id="rdPMsg" aria-live="polite"></p>
+      <div class="rd-opts">
+        <label class="rd-row"><span class="rd-lab">快慢</span><input type="range" id="rdRate" min="0.6" max="1.4" step="0.1"><span class="rd-val" id="rdRateT"></span></label>
+        <div class="rd-row"><span class="rd-lab">句間停</span><div class="rd-seg" id="rdGaps"></div></div>
+        <div class="rd-row"><span class="rd-lab">唸幾遍</span><div class="rd-seg" id="rdReps"></div></div>
+        <button class="rd-row rd-vbtn" data-action="rd-voices" aria-expanded="false" id="rdVBtn"><span class="rd-lab">聲音</span><span class="rd-vname" id="rdVName"></span><span class="rd-vgo" aria-hidden="true">換 ›</span></button>
+        <p class="vd-msg" id="rdVHint" hidden></p>
+        <div class="rd-vlist" id="rdVList" hidden></div>
+      </div>
+      <button class="remind-link" data-action="rd-edit">修改這份文字</button>
+    </div>
+  </div>
+</section>
+
 
 
 <!-- 編輯這副牌（原本叫「我的句子」）：牌卡名稱、牌背的顏色、要不要顯示在首頁，和這副牌的句子（清單、新增、修改、刪除、一次貼很多句）。從「抽牌」的畫面進來 -->
@@ -1021,6 +1069,6 @@
   </div>
 </section>
 
-<script src="app.js?v=118"></script>
+<script src="app.js?v=119"></script>
 </body>
 </html>

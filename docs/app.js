@@ -66,7 +66,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [] });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {} });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -82,8 +82,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -970,9 +970,12 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
+  // 離開朗讀、抽牌：正在唸的停掉（rdUi、rdOne 在下面「朗讀」那一段；一開始還沒有東西在唸）
+  if (rdOne && mode !== 'draw') rdKill();
+  if (rdUi && rdUi.p && rdUi.p.on && mode !== 'reader') { rdKill(); rdUi.p.on = false; }
   document.body.style.overflow = mode ? 'hidden' : '';
   galSync();
   remindRender();   // 首頁的「提醒自己」：回首頁的時候重畫
@@ -1016,6 +1019,11 @@ function renderHome() {
   dr.className = 'row row-draw'; dr.dataset.action = 'draw-open';
   dr.innerHTML = '<span class="row-main"><span class="row-icon">' + DRAW_ICON + '</span><span class="row-name">抽牌</span></span>';
   list.appendChild(dr);
+  // 「朗讀」：貼上文字，用手機內建的語音一句一句唸（不算練習）
+  const rr = document.createElement('button');
+  rr.className = 'row row-reader'; rr.dataset.action = 'rd-open';
+  rr.innerHTML = '<span class="row-main"><span class="row-icon">' + READER_ICON + '</span><span class="row-name">朗讀</span></span>';
+  list.appendChild(rr);
   drawRender();
 }
 
@@ -3499,6 +3507,10 @@ function drawRender() {
   if (ph !== 'down') { const t = $('drawText'); t.textContent = card ? card.t : ''; t.className = 'draw-text' + (len > 70 ? ' xl' : len > 40 ? ' lg' : ''); }
   $('drawCard').setAttribute('aria-label', up && card ? '抽到的牌：' + card.t + '。再點一下，換下一張' : '蓋著的一疊牌，點一下翻開最上面那一張');
   $('drawHint').textContent = !n ? '' : ph === 'back' ? '點一下牌，翻開' : '再點一下牌，換下一張';
+  // 牌翻開了：下面多一個「唸出來」（這個瀏覽器沒有內建語音就不出現）
+  $('drawSay').hidden = !(up && card && rdTTS());
+  $('drawSayT').textContent = rdOne ? '停止' : '唸出來';
+  $('drawSay').setAttribute('aria-label', rdOne ? '停止唸' : '把這一句唸出來');
   $('drawMain').textContent = !n ? '＋ 新增一句' : ph === 'back' ? '抽一張' : '再抽一張';
   $('drawMine').textContent = n ? '編輯這副牌（' + n + ' 句）' : '編輯這副牌';
   $('drawMore').hidden = many || K.length >= DECK_MAX;   // 只有一副的時候，在這裡加第二副
@@ -3516,14 +3528,16 @@ function drawAction(a, b) {
   const many = deckAll().length > 1;
   if (a === 'open') { setMenu(false); drawOpen(); }
   else if (a === 'close') {
-    clearTimeout(drawT); drawUi.ph = 'back'; $('drawFlip').classList.remove('up');
+    rdHush(); clearTimeout(drawT); drawUi.ph = 'back'; $('drawFlip').classList.remove('up');
     if (many && drawUi.scr === 'deck') { drawUi.scr = 'shelf'; drawRender(); screens.draw.scrollTop = 0; }   // 從一副牌回到選牌的畫面
     else show(null);
   }
   else if (a === 'pick') { deckCur = b.dataset.id; drawOpen('deck'); }
+  else if (a === 'say') { const c = drawCard(deckCurId()); if (c) rdSayOne(c.t); }
   else if (a === 'new') { clearTimeout(drawT); deckNewOpen(many && drawUi.scr === 'shelf' ? 'shelf' : 'draw'); }
   else if (a === 'mine') { clearTimeout(drawT); show('remind'); remindGo('list', null, '', 'draw'); }
   else if (a === 'take') {
+    rdHush();
     const id = deckCurId();
     // 這副牌還沒有句子：直接去新增第一句
     if (!deckCards(id).length) { show('remind'); remindGo('add', null, '', 'draw'); return; }
@@ -3721,6 +3735,209 @@ function vdAction(a, b) {
 $('vdUrl').addEventListener('input', vdOnUrl);
 $('vdPrevImg').onerror = () => { $('vdPrevImg').style.visibility = 'hidden'; };   // 預覽的小圖載不到：藏起來，留下底色和播放的圖示
 $('vdName').addEventListener('input', () => { const n = $('vdName'); if (Array.from(n.value).length > VD_NMAX) n.value = Array.from(n.value).slice(0, VD_NMAX).join(''); if (vdUi.f) vdUi.f.touched = true; });
+// ---------- 朗讀：貼上文字，用手機內建的語音（Web Speech API）一句一句唸。不算練習、不記錄 ----------
+// state.reads：[{id, n:名字, t:文字, c:加入的時間}]，照加入的先後，跟著雲端同步（一份一項 reads.代號）
+// state.rdS：{v:聲音的名稱, r:快慢, g:句間停幾秒, k:唸幾遍（0 是一直唸）}，只存在這台裝置（每台手機的聲音不一樣）
+// Android 的 pause() 等於 cancel()，沒辦法從句子中間接著唸：所以本來就一句一句唸，暫停是停掉、記住第幾句，再按播放從那一句的開頭重唸。
+// 一次唸太長的文字，Chrome 有時唸到一半就停住，所以長句再從逗號切開。離開畫面（關螢幕、切到別的 App）多半會停，所以唸的時候讓螢幕保持亮著
+const RD_MAX = 30, RD_NMAX = 20, RD_LEN = 20000, RD_KEY = /^r[a-z0-9]+$/;
+const READER_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12.5h4.5L16 8v16l-5.5-4.5H6z"></path><path d="M20 12.5c1.4 1 2.2 2.2 2.2 3.5s-.8 2.5-2.2 3.5M23 9.5c2.4 1.7 3.8 4 3.8 6.5s-1.4 4.8-3.8 6.5"></path></svg>';
+const RD_SAY_ICON = READER_ICON;
+const rdCut = (t, n) => Array.from(String(t || '')).slice(0, n).join('');
+// 把文字切成一句一句（句號、問號、驚嘆號、分號、換行；後面的引號跟著前一句）。超過 80 個字的句子從逗號再切
+function rdSplit(t) {
+  const out = [];
+  String(t || '').replace(/\r/g, '').split(/\n+/).forEach(p => {
+    (p.match(/[^。！？!?；;]+[。！？!?；;」』）)"”]*|[。！？!?；;]+/g) || []).forEach(x => {
+      x = x.trim(); if (!x) return;
+      while (x.length > 80) { let c = x.lastIndexOf('，', 80); if (c < 20) c = 80; out.push(x.slice(0, c + 1)); x = x.slice(c + 1).trim(); }
+      if (x) out.push(x);
+    });
+  });
+  return out;
+}
+const rdAll = () => (Array.isArray(state.reads) ? state.reads : []);
+const rdGet = id => rdAll().find(x => x.id === id) || null;
+const rdSet = () => { const S = state.rdS || {}; return { v: S.v || '', r: +S.r || 0.9, g: S.g == null ? 1 : +S.g, k: S.k == null ? 1 : +S.k }; };
+const rdTTS = () => ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null);
+var rdUi = { scr: 'list', f: null, p: null, vOpen: false }, rdTok = 0, rdT = 0, rdWake = false, rdSL = null, rdSK = null, rdVL = false, rdOne = null;
+function rdSents(id) { const x = rdGet(id), t = x ? x.t : ''; if (rdSK !== t) { rdSK = t; rdSL = rdSplit(t); } return rdSL; }
+// 中文的聲音，台灣的排前面、裝在手機裡的排前面
+function rdVoices() {
+  const S = rdTTS(); if (!S) return [];
+  if (!rdVL) { rdVL = true; try { S.addEventListener('voiceschanged', () => { if (!screens.reader.hidden && rdUi.scr === 'read') rdRender(); }); } catch (e) {} }
+  return S.getVoices().filter(v => /^(zh|cmn|yue)/i.test(v.lang)).sort((a, b) => (/TW/i.test(b.lang) - /TW/i.test(a.lang)) || (b.localService - a.localService));
+}
+function rdVoice() { const L = rdVoices(), n = rdSet().v; return L.find(v => v.name === n) || L[0] || null; }
+const rdVLab = v => (/TW/i.test(v.lang) ? '台灣' : /HK|yue/i.test(v.lang) ? '香港' : /CN/i.test(v.lang) ? '中國' : v.lang) + '・' + v.name.replace(/^(Google|Microsoft)\s*/, '');
+function rdUtter(t) {
+  const u = new SpeechSynthesisUtterance(t), v = rdVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'zh-TW';
+  u.rate = rdSet().r;
+  return u;
+}
+// 停掉正在唸的（換句、暫停、離開都先停）
+function rdKill() {
+  rdTok++; clearTimeout(rdT);
+  const S = rdTTS(); if (S) try { S.cancel(); } catch (e) {}
+  rdOne = null;
+  if (rdWake) { rdWake = false; releaseWake(); }
+}
+function rdOpen() { setMenu(false); rdKill(); rdUi = { scr: 'list', f: null, p: null, vOpen: false }; show('reader'); rdRender(); screens.reader.scrollTop = 0; }
+function rdGo(scr) { rdUi.scr = scr; rdUi.vOpen = false; rdRender(); screens.reader.scrollTop = 0; }
+function rdRender() {
+  if (screens.reader.hidden) return;
+  const s = rdUi.scr, L = rdAll();
+  $('rdList').hidden = s !== 'list'; $('rdForm').hidden = s !== 'form'; $('rdRead').hidden = s !== 'read';
+  if (s === 'list') {
+    $('rdEmpty').hidden = L.length > 0;
+    $('rdNoVoice').hidden = !!rdTTS();
+    $('rdAdd').textContent = L.length ? '＋ 貼上新的文字' : '＋ 貼上第一份文字';
+    const box = $('rdItems'); box.innerHTML = '';
+    L.forEach(x => {
+      const row = document.createElement('div'); row.className = 'vd-item';
+      const pb = document.createElement('button'); pb.className = 'vd-play rd-play'; pb.dataset.action = 'rd-play'; pb.dataset.id = x.id; pb.setAttribute('aria-label', '唸 ' + x.n);
+      const ic = document.createElement('span'); ic.className = 'rd-ico'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"></path></svg>';
+      const tx = document.createElement('span'); tx.className = 'vd-tx';
+      const n = document.createElement('span'); n.className = 'vd-n'; n.textContent = x.n;
+      const m = document.createElement('span'); m.className = 'vd-m'; m.textContent = Array.from(x.t.replace(/\s/g, '')).length + ' 字・' + rdSplit(x.t).length + ' 句';
+      tx.append(n, m); pb.append(ic, tx);
+      const eb = document.createElement('button'); eb.className = 'vd-edit'; eb.dataset.action = 'rd-edit-one'; eb.dataset.id = x.id; eb.textContent = '修改'; eb.setAttribute('aria-label', '修改 ' + x.n);
+      row.append(pb, eb); box.appendChild(row);
+    });
+  } else if (s === 'form') {
+    const f = rdUi.f || {};
+    $('rdFormTitle').textContent = f.id ? '修改文字' : '貼上新的文字';
+    $('rdSave').textContent = f.id ? '儲存' : '儲存，開始唸';
+    const msg = $('rdMsg'); msg.textContent = f.msg || '一次可以貼很長的文字，網站會一句一句唸。'; msg.classList.toggle('err', !!f.err);
+    $('rdDel').hidden = !f.id || !!f.del; $('rdAsk').hidden = !f.id || !f.del;
+  } else if (s === 'read') rdReadRender(true);
+}
+// 唸的畫面：句子、第幾句、按鈕、設定。full：連句子一起重畫（換了一份文字時）
+function rdReadRender(full) {
+  const P = rdUi.p || {}, x = P.id ? rdGet(P.id) : null, SL = x ? rdSents(P.id) : [], n = SL.length, C = rdSet();
+  const fin = n > 0 && P.i >= n, i = Math.min(P.i || 0, Math.max(0, n - 1));
+  $('rdName2').textContent = x ? x.n : '';
+  $('rdPos').textContent = !n ? '' : fin ? '共 ' + n + ' 句' : '第 ' + (i + 1) + ' 句／共 ' + n + ' 句' + (C.k !== 1 ? '　第 ' + ((P.rnd || 0) + 1) + (C.k ? '／' + C.k : '') + ' 遍' : '');
+  $('rdBar').style.width = n ? Math.min(100, (fin ? n : i) / n * 100) + '%' : '0%';
+  const box = $('rdBox');
+  if (full || box.childElementCount !== n || box.dataset.id !== P.id) {
+    box.innerHTML = ''; box.dataset.id = P.id || '';
+    SL.forEach((t, j) => { const b = document.createElement('button'); b.className = 'rd-s'; b.dataset.action = 'rd-at'; b.dataset.i = j; b.textContent = t; b.setAttribute('aria-label', '從這一句開始唸：' + t); box.appendChild(b); });
+  }
+  Array.from(box.children).forEach((b, j) => { b.classList.toggle('on', !fin && j === i); b.classList.toggle('past', !fin && j < i); });
+  const on = !fin && box.children[i];
+  if (on && rdUi.si !== P.id + '|' + i) {
+    rdUi.si = P.id + '|' + i;
+    box.scrollTo({ top: Math.max(0, on.offsetTop - box.clientHeight / 2 + on.offsetHeight / 2), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
+  $('rdIco').setAttribute('d', P.on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M8 4v16l12-8z');
+  $('rdToggle').setAttribute('aria-label', P.on ? '暫停' : '開始唸');
+  $('rdPMsg').textContent = P.msg || '';
+  $('rdRate').value = C.r; $('rdRateT').textContent = C.r.toFixed(1) + ' 倍';
+  const seg = (el, opts, cur, key) => {
+    if (!el.childElementCount) opts.forEach(([v, l]) => { const b = document.createElement('button'); b.dataset.action = 'rd-opt'; b.dataset.k = key; b.dataset.v = v; b.textContent = l; el.appendChild(b); });
+    Array.from(el.children).forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === cur));
+  };
+  seg($('rdGaps'), [[0, '不停'], [1, '1 秒'], [3, '3 秒'], [5, '5 秒']], C.g, 'g');
+  seg($('rdReps'), [[1, '1 遍'], [3, '3 遍'], [7, '7 遍'], [0, '一直']], C.k, 'k');
+  const VL = rdVoices(), cv = rdVoice(), has = !!rdTTS();
+  $('rdVName').textContent = cv ? rdVLab(cv) : has ? '系統預設' : '沒有內建語音';
+  $('rdVHint').hidden = VL.length > 0;
+  $('rdVHint').textContent = has ? '沒有找到中文的聲音。可以到手機的「文字轉語音」設定下載中文語音。' : '這個瀏覽器沒有內建語音，沒辦法唸。請用手機的 Chrome 打開好好呼吸。';
+  const open = rdUi.vOpen && VL.length > 0, vl = $('rdVList');
+  $('rdVBtn').setAttribute('aria-expanded', open);
+  vl.hidden = !open;
+  if (open) {
+    vl.innerHTML = '';
+    VL.forEach(v => { const b = document.createElement('button'); b.dataset.action = 'rd-voice'; b.dataset.name = v.name; const on = cv && v.name === cv.name; b.setAttribute('aria-pressed', !!on); const a = document.createElement('span'); a.textContent = rdVLab(v); const c = document.createElement('span'); c.setAttribute('aria-hidden', 'true'); c.textContent = on ? '✓' : ''; b.append(a, c); vl.appendChild(b); });
+  }
+}
+function rdForm(id) {
+  rdKill();
+  const x = id ? rdGet(id) : null;
+  rdUi.f = { id: x ? id : null, msg: '', err: false, del: false };
+  $('rdText').value = x ? x.t : '';
+  $('rdName').value = x ? x.n : '';
+  rdGo('form');
+  if (!x) try { $('rdText').focus(); } catch (e) {}
+}
+function rdSave() {
+  const f = rdUi.f; if (!f) return;
+  const txt = $('rdText').value.replace(/\r/g, '').trim().slice(0, RD_LEN), SL = rdSplit(txt), L = rdAll();
+  if (!SL.length) { Object.assign(f, { msg: '先把要唸的文字貼在上面。', err: true }); rdRender(); try { $('rdText').focus(); } catch (e) {} return; }
+  if (!f.id && L.length >= RD_MAX) { Object.assign(f, { msg: '最多存 ' + RD_MAX + ' 份，先刪掉一份不用的。', err: true }); rdRender(); return; }
+  const name = rdCut($('rdName').value.trim(), RD_NMAX) || rdCut(SL[0].replace(/[。！？!?；;，,、]+$/, ''), RD_NMAX);
+  let id = f.id;
+  if (id) state.reads = L.map(x => (x.id === id ? { ...x, n: name, t: txt } : x));
+  else { id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); state.reads = [...L, { id, n: name, t: txt, c: Date.now() }]; }
+  save(); rdUi.f = null; rdUi.p = { id, i: 0, rnd: 0, on: false, msg: '' }; rdGo('read');
+}
+function rdPlay() {
+  const P = rdUi.p; if (!P) return;
+  if (!rdTTS()) { P.msg = '這個瀏覽器沒有內建語音，沒辦法唸。請用手機的 Chrome 打開好好呼吸。'; rdReadRender(); return; }
+  const n = rdSents(P.id).length; if (!n) return;
+  if (P.i >= n) { P.i = 0; P.rnd = 0; }
+  rdKill(); rdWake = true; lockWake();
+  P.on = true; P.msg = ''; rdReadRender(); rdSay();
+}
+function rdPause(msg) { const P = rdUi.p; if (!P) return; rdKill(); P.on = false; P.msg = msg || '暫停了。再按播放，從這一句的開頭重唸。'; rdReadRender(); }
+function rdSay() {
+  const P = rdUi.p; if (!P || !P.on) return;
+  const L = rdSents(P.id), C = rdSet(), S = rdTTS();
+  if (P.i >= L.length) {
+    const r = (P.rnd || 0) + 1;
+    if (C.k === 0 || r < C.k) { P.i = 0; P.rnd = r; rdReadRender(); rdT = setTimeout(rdSay, C.g * 1000 + 600); return; }
+    rdKill(); P.on = false; P.rnd = 0; P.msg = '唸完了。再按播放，從頭開始。'; rdReadRender(); return;
+  }
+  const my = ++rdTok, u = rdUtter(L[P.i]);
+  u.onend = () => { if (my !== rdTok || !P.on || rdUi.p !== P) return; P.i++; rdReadRender(); rdT = setTimeout(rdSay, P.i < L.length ? C.g * 1000 : 0); };
+  u.onerror = e => { if (my !== rdTok || e.error === 'interrupted' || e.error === 'canceled') return; rdKill(); P.on = false; P.msg = '這台裝置沒辦法唸（' + e.error + '）。'; rdReadRender(); };
+  try { S.speak(u); } catch (e) { rdKill(); P.on = false; P.msg = '這台裝置沒辦法唸。'; rdReadRender(); }
+}
+// 跳到第 i 句：正在唸就從那一句接著唸；沒在唸就開始唸
+function rdAt(i) {
+  const P = rdUi.p; if (!P) return;
+  const n = rdSents(P.id).length; if (!n) return;
+  P.i = Math.max(0, Math.min(n - 1, i)); P.msg = '';
+  if (P.on) { rdKill(); rdWake = true; lockWake(); rdReadRender(); rdSay(); } else rdReadRender();
+}
+// 抽牌：把翻開的那一句唸出來；再按一次停掉。換牌、離開抽牌也停掉
+function rdHush() { if (rdOne) { rdKill(); drawRender(); } }
+function rdSayOne(t) {
+  if (rdOne) { rdHush(); return; }
+  const S = rdTTS(); if (!S || !t) return;
+  rdKill();
+  const u = rdUtter(t), done = () => { if (rdOne === u) { rdOne = null; drawRender(); } };
+  u.onend = done; u.onerror = done;
+  rdOne = u; drawRender();
+  try { S.speak(u); } catch (e) { done(); }
+}
+function rdAction(a, b) {
+  const P = rdUi.p;
+  if (a === 'open') rdOpen();
+  else if (a === 'close') { rdKill(); rdUi.f = null; rdUi.p = null; show(null); }
+  else if (a === 'back') { rdKill(); rdUi.f = null; rdUi.p = null; rdGo('list'); }
+  else if (a === 'add') rdForm(null);
+  else if (a === 'edit-one') rdForm(b.dataset.id);
+  else if (a === 'edit') { if (P) rdForm(P.id); }
+  else if (a === 'save') rdSave();
+  else if (a === 'del') { if (rdUi.f) { rdUi.f.del = true; rdRender(); } }
+  else if (a === 'del-no') { if (rdUi.f) { rdUi.f.del = false; rdRender(); } }
+  else if (a === 'del-yes') { const f = rdUi.f; if (!f || !f.id) return; state.reads = rdAll().filter(x => x.id !== f.id); save(); rdUi.f = null; rdGo('list'); }
+  else if (a === 'play') { rdUi.p = { id: b.dataset.id, i: 0, rnd: 0, on: false, msg: '' }; rdGo('read'); }
+  else if (a === 'toggle') { if (P) P.on ? rdPause() : rdPlay(); }
+  else if (a === 'prev') { if (P) rdAt((P.i >= rdSents(P.id).length ? rdSents(P.id).length : P.i) - 1); }
+  else if (a === 'next') { if (P) rdAt(P.i + 1); }
+  else if (a === 'at') { if (!P) return; if (P.i >= rdSents(P.id).length) P.rnd = 0; const on = P.on; rdAt(+b.dataset.i); if (!on) rdPlay(); }
+  else if (a === 'opt') { state.rdS = { ...(state.rdS || {}), [b.dataset.k]: +b.dataset.v }; if (b.dataset.k === 'k' && P) P.rnd = 0; save(); rdReadRender(); }
+  else if (a === 'voices') { rdUi.vOpen = !rdUi.vOpen; rdReadRender(); }
+  else if (a === 'voice') { state.rdS = { ...(state.rdS || {}), v: b.dataset.name }; save(); rdUi.vOpen = false; rdReadRender(); if (P && P.on) rdAt(P.i); }
+}
+$('rdRate').addEventListener('input', e => { state.rdS = { ...(state.rdS || {}), r: Math.round(parseFloat(e.target.value) * 10) / 10 }; save(); rdReadRender(); });
+$('rdName').addEventListener('input', () => { const n = $('rdName'); if (Array.from(n.value).length > RD_NMAX) n.value = rdCut(n.value, RD_NMAX); });
+// 關螢幕、切到別的 App：停下來，回來按播放從那一句接著唸
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rdUi.p && rdUi.p.on) rdPause('離開畫面時停下來了。再按播放，從這一句接著唸。'); rdHush(); } });
 // 切回這個畫面：離開 10 分鐘以上，首頁的提醒換一句；過了半夜，「今天抽到」會收起來。離開的時候記下時間
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { remindBack(); remindRender(); drawRender(); } else remindLeave(); });
 window.addEventListener('pagehide', remindLeave);
@@ -3764,6 +3981,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('remind-')) remindAction(a.slice(7), b);
   else if (a.startsWith('draw-')) drawAction(a.slice(5), b);
   else if (a.startsWith('vd-')) vdAction(a.slice(3), b);
+  else if (a.startsWith('rd-')) rdAction(a.slice(3), b);
   else if (a.startsWith('deck-')) deckAction(a.slice(5), b);
   else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
   else if (a === 'bs-hold') bsHoldTgl();
@@ -5097,7 +5315,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -5134,13 +5352,15 @@ function setFlat(st) {
       (K.length ? K : [DECK0]).forEach(x => put(k + '.' + x.id, { n: String(x.n == null ? '' : x.n), col: deckColOf(x), home: !!x.home, c: +x.c || 0 }));
     }
     // 影片：一支一項（videos.代號），和句子一樣，兩台裝置各自加的合起來都在；刪掉的也有時間，不會被另一台加回來
+    // 朗讀的文字：一份一項（reads.代號），和影片一樣
+    else if (k === 'reads') (Array.isArray(v) ? v : []).forEach(x => { if (x && RD_KEY.test(x.id) && typeof x.t === 'string' && x.t.trim()) put(k + '.' + x.id, { n: String(x.n || ''), t: x.t, c: +x.c || 0 }); });
     else if (k === 'videos') (Array.isArray(v) ? v : []).forEach(x => { if (x && VD_KEY.test(x.id) && VD_ID.test(x.y)) put(k + '.' + x.id, { y: x.y, n: String(x.n || ''), m: +x.m || 0, c: +x.c || 0 }); });
     else put(k, v);
   });
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {} };
+  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -5154,7 +5374,7 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
@@ -5171,6 +5391,9 @@ function applySet(f) {
   // 影片：把一支一項的排回清單，照加入的先後
   const vd = obj(o.videos);
   state.videos = Object.keys(vd).filter(id => VD_KEY.test(id) && vd[id] && VD_ID.test(vd[id].y)).map(id => ({ id, y: vd[id].y, n: vdCut(String(vd[id].n || '')), m: Math.max(0, Math.round(+vd[id].m || 0)), c: +vd[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+  // 朗讀的文字：把一份一項的排回清單，照加入的先後
+  const rt = obj(o.reads);
+  state.reads = Object.keys(rt).filter(id => RD_KEY.test(id) && rt[id] && typeof rt[id].t === 'string' && rt[id].t.trim()).map(id => ({ id, n: rdCut(String(rt[id].n || ''), RD_NMAX) || '未命名', t: String(rt[id].t).slice(0, RD_LEN), c: +rt[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
   if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
 }
