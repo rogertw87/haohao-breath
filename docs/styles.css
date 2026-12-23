@@ -1375,6 +1375,167 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 :root[data-theme="sea"] body, :root[data-theme="sea"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }   /* 海面的閃光很亮，字加暗影才看得清楚 */
 :root[data-theme="sea"] .home { background: none; }   /* 首頁的海面鋪滿整個畫面，不只中間那一欄 */
 :root[data-theme="sea"] .home::before, :root[data-theme="sea"] .home > .sparks, :root[data-theme="sea"] .home > .vidbg { max-width: none; }
+:root[data-theme="space"] { /* 地球：NASA 太空人在國際太空站拍的（jsc2022m000172），轉了 180 度 */
+  --page: #05080f;
+  --screen: #05080f;
+  --ink: #eef5fa;
+  --ink-2: #d3e4fa;
+  --accent: #a9d0f5;
+  --accent-2: #c8e2fb;
+  --line-2: #6f8fb8;
+  --line: #273a58;
+  --soft-2: #0d1624;
+  --chip: #132034;
+  --soft: #05080f;
+  --line-3: #132034;
+  --muted-2: #b7cad7;
+  --muted: #d3e1ea;
+  --track: #325f96;
+  --guide: #6f8fb8;
+  --figure: #132034;
+  --fade: rgba(5,8,15,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0b1320;
+  --sel: #a9d0f5;
+  --selfg: #081220;
+  --dot: #eaf5ff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(170,215,245,.25), 0 0 18px 5px rgba(120,190,235,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="aurora"] { /* 極光：NASA 太空人在國際太空站拍的（和地球同一支原片，約 2838 秒處），轉了 180 度，速度沒有改 */
+  --page: #050a08;
+  --screen: #050a08;
+  --ink: #eef7f1;
+  --ink-2: #cdf0d8;
+  --accent: #a4e6b8;
+  --accent-2: #c0f3cf;
+  --line-2: #67a57c;
+  --line: #25402f;
+  --soft-2: #0d1813;
+  --chip: #13231b;
+  --soft: #050a08;
+  --line-3: #13231b;
+  --muted-2: #b3cbbd;
+  --muted: #d0e2d7;
+  --track: #2f7a4c;
+  --guide: #67a57c;
+  --figure: #13231b;
+  --fade: rgba(5,10,8,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0b1510;
+  --sel: #a4e6b8;
+  --selfg: #07150d;
+  --dot: #ecfff2;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(170,240,195,.25), 0 0 18px 5px rgba(110,220,150,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="city"] { /* 夜景：NASA 太空人在國際太空站拍的城市燈火（jsc2023m000111，約 2203 秒處），轉了 180 度，放慢成一半的速度 */
+  --page: #0b0805;
+  --screen: #0b0805;
+  --ink: #faf4e9;
+  --ink-2: #f7e2b8;
+  --accent: #f3cf86;
+  --accent-2: #fbe0a8;
+  --line-2: #a98a55;
+  --line: #45361f;
+  --soft-2: #1a140c;
+  --chip: #251c11;
+  --soft: #0b0805;
+  --line-3: #251c11;
+  --muted-2: #d2c4ac;
+  --muted: #e6dac5;
+  --track: #8a6426;
+  --guide: #a98a55;
+  --figure: #251c11;
+  --fade: rgba(11,8,5,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #17110a;
+  --sel: #f3cf86;
+  --selfg: #1a1206;
+  --dot: #fff4dc;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(255,220,150,.25), 0 0 18px 5px rgba(245,190,100,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="milky"] { /* 銀河：Pexels 的免費影片（Luz Calor Som，編號 27254149），在地面對著夜空拍的縮時 */
+  --page: #090a14;
+  --screen: #090a14;
+  --ink: #f1f2fb;
+  --ink-2: #dcdffb;
+  --accent: #bcc4f8;
+  --accent-2: #d3d8fd;
+  --line-2: #7d84bb;
+  --line: #30345a;
+  --soft-2: #141628;
+  --chip: #1c1f36;
+  --soft: #090a14;
+  --line-3: #1c1f36;
+  --muted-2: #bfc3d8;
+  --muted: #d9dcea;
+  --track: #4d55a0;
+  --guide: #7d84bb;
+  --figure: #1c1f36;
+  --fade: rgba(9,10,20,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #111324;
+  --sel: #bcc4f8;
+  --selfg: #0c0e1e;
+  --dot: #f0f1ff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(190,198,250,.25), 0 0 18px 5px rgba(150,160,240,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="sun"] { /* 太陽：NASA 的 SDO 太陽觀測衛星拍的紫外線影像（GSFC_20160624_SDO_m12292_TwistingSolarMaterial），紅色是後來加上去的；直式的把畫面轉了 90 度 */
+  --page: #120503;
+  --screen: #120503;
+  --ink: #fdf1ea;
+  --ink-2: #ffdcc0;
+  --accent: #ffc091;
+  --accent-2: #ffd6b4;
+  --line-2: #b87350;
+  --line: #55261a;
+  --soft-2: #240c07;
+  --chip: #32120a;
+  --soft: #120503;
+  --line-3: #32120a;
+  --muted-2: #dcc0b2;
+  --muted: #eed8cc;
+  --track: #a0431f;
+  --guide: #b87350;
+  --figure: #32120a;
+  --fade: rgba(18,5,3,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #1e0a06;
+  --sel: #ffc091;
+  --selfg: #1e0904;
+  --dot: #fff0e0;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(255,200,150,.25), 0 0 18px 5px rgba(255,150,90,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+/* 外太空的五個主題：影片有直式、橫式兩支，首頁鋪滿整個畫面，寫法和海洋一樣 */
+:root[data-theme="space"] .home::before,
+:root[data-theme="aurora"] .home::before,
+:root[data-theme="city"] .home::before,
+:root[data-theme="milky"] .home::before,
+:root[data-theme="sun"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
+:root[data-theme="space"] body, :root[data-theme="space"] .row,
+:root[data-theme="aurora"] body, :root[data-theme="aurora"] .row,
+:root[data-theme="city"] body, :root[data-theme="city"] .row,
+:root[data-theme="milky"] body, :root[data-theme="milky"] .row,
+:root[data-theme="sun"] body, :root[data-theme="sun"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }
+:root[data-theme="space"] .home,
+:root[data-theme="aurora"] .home,
+:root[data-theme="city"] .home,
+:root[data-theme="milky"] .home,
+:root[data-theme="sun"] .home { background: none; }
+:root[data-theme="space"] .home::before, :root[data-theme="space"] .home > .sparks, :root[data-theme="space"] .home > .vidbg,
+:root[data-theme="aurora"] .home::before, :root[data-theme="aurora"] .home > .sparks, :root[data-theme="aurora"] .home > .vidbg,
+:root[data-theme="city"] .home::before, :root[data-theme="city"] .home > .sparks, :root[data-theme="city"] .home > .vidbg,
+:root[data-theme="milky"] .home::before, :root[data-theme="milky"] .home > .sparks, :root[data-theme="milky"] .home > .vidbg,
+:root[data-theme="sun"] .home::before, :root[data-theme="sun"] .home > .sparks, :root[data-theme="sun"] .home > .vidbg { max-width: none; }
 /* 聆聽：中間的耳機和光圈換成大拇趾（畫在背景的畫布上）；變暗時放一個淡淡的大拇趾 */
 :root[data-theme^="bone"] .ls-orb { height: 230px; }
 :root[data-theme^="bone"] .ls-orb > * { display: none; }
