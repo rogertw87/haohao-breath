@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=101">
+<link rel="stylesheet" href="styles.css?v=102">
 </head>
 <body>
 <main class="home">
@@ -326,6 +326,7 @@
       <p class="remind-sub remind-empty" id="vdEmpty">還沒有影片。在 YouTube 按「分享」，再按「複製連結」，貼到「加入影片」就加進來了。</p>
       <div class="vd-items" id="vdItems"></div>
       <button class="btn btn-primary" id="vdAdd" data-action="vd-add">加入影片</button>
+      <p class="vd-terms">影片由 YouTube 提供。使用「影片」，表示你同意 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 服務條款</a>。</p>
     </div>
     <div class="vd-scr" id="vdForm" hidden>
       <button class="back" data-action="vd-back">← 取消</button>
@@ -622,6 +623,7 @@
       <span class="wh-hold-tag">吐氣後閉氣</span>
       <span class="wh-hold-time" id="whHoldTime">0:00</span>
       <span class="wh-hold-target" id="whTarget" hidden></span>
+      <span class="wh-hold-sit">請坐著或躺著</span>
     </div>
     <button class="resume-tip" data-action="resume" hidden>聲音已暫停，點一下繼續</button>
     <button class="wh-breathe-in" data-action="wh-in">需要吸氣了</button>
@@ -655,7 +657,8 @@
       <li><strong>絕對不要在水中、泡澡、游泳、開車，或站著時練習。</strong></li>
       <li>請坐著或躺著，在安全的地方練習。</li>
       <li>手腳發麻、頭暈、刺痛是常見反應；如果感到不舒服，請停止並恢復正常呼吸。</li>
-      <li>孕婦、癲癇、心臟或血管相關疾病、高血壓，或有其他健康狀況的人，請先詢問醫師。</li>
+      <li><strong>懷孕或有癲癇的人，請不要練習。</strong></li>
+      <li>有心臟或血管相關疾病、高血壓，或有其他健康狀況的人，請先詢問醫師。</li>
       <li>不要硬撐閉氣時間。</li>
     </ul>
     <div id="whAckBox">
@@ -1075,6 +1078,6 @@
   </div>
 </section>
 
-<script src="app.js?v=125"></script>
+<script src="app.js?v=126"></script>
 </body>
 </html>

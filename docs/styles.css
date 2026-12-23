@@ -542,6 +542,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .wh-hold-tag { font-size: calc(17px * var(--fs, 1)); letter-spacing: .1em; color: #8fb0ba; }
 .wh-hold-time { font: 200 calc(84px * var(--fsl, 1))/1 var(--mono); color: #d6e8ee; }
 .wh-hold-target { font-size: calc(14px * var(--fs, 1)); color: #7f9ea8; }
+.wh-hold-sit { font-size: calc(15px * var(--fs, 1)); color: #8fb0ba; }
 .wh-breathe-in {
   height: 104px; border: 1px solid #2a4a56; border-radius: 28px; background: #14303a;
   color: #e6f1f4; font-size: calc(22px * var(--fs, 1)); font-weight: 500; cursor: pointer;
@@ -1663,8 +1664,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .vd-edit { flex: none; min-width: 56px; min-height: 44px; margin-right: 6px; padding: 0 10px; border: none; border-radius: 12px; background: none; font: inherit; font-size: calc(14px * var(--fs, 1)); color: var(--accent); cursor: pointer; }
 .vd-msg { margin: -6px 4px 0; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
 .vd-msg.err { color: var(--ink-2); font-weight: 500; }
-.vd-prev { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--chip); }
-.vd-probe { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.vd-prev { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--chip); }
+.vd-probe { position: absolute; inset: 0; }
+.vd-probe:empty { pointer-events: none; }
+.vd-probe iframe { display: block; width: 100%; height: 100%; border: 0; }
+.vd-terms { margin: 0 4px; font-size: calc(13px * var(--fs, 1)); line-height: 1.7; color: var(--muted); }
+.vd-terms a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 #vdSave { margin-top: 6px; }
 .vd-scr .remind-field input { flex: none; }   /* 和牌卡名稱共用樣式；這裡輸入框直接放在欄位裡（上下排），不能用 flex: 1，不然會被壓扁 */
 .vd-head { display: flex; justify-content: space-between; gap: 12px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
@@ -1673,7 +1678,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .vd-bar { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .vd-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
 /* 影片框：YouTube 的播放器本來就是黑底；播不了的時候蓋一層暗的說明和「到 YouTube 看」 */
-.vd-video { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 8px; border-radius: 14px; overflow: hidden; background: #000; }
+.vd-video { position: relative; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; margin-top: 8px; border-radius: 14px; overflow: hidden; background: #000; }
 .vd-host, .vd-host iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .vd-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; box-sizing: border-box; background: rgba(10, 20, 24, .82); color: #fff; text-align: center; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; }
 .vd-err a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: #15303a; text-decoration: none; font-size: calc(15px * var(--fs, 1)); }
