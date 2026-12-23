@@ -3664,14 +3664,14 @@ function vdOnUrl() {
   vdRender();
   if ((y || '') !== was) vdPrev(y);
 }
-// 預覽：用看不見的播放器讀出影片的名字和長度，名字欄空著就自動填（沒網路、影片不允許嵌入就不會填）
+// 預覽：在小圖的位置放看得到的播放器（YouTube 規定至少 200×200，上面不能蓋東西），順便讀出影片的名字和長度，名字欄空著就自動填（沒網路、影片不允許嵌入就只有小圖，也不會填）
 function vdKillPrev() { clearTimeout(vdMT); if (vdFP) { try { vdFP.destroy(); } catch (e) {} vdFP = null; } vdPY = null; const b = $('vdProbe'); if (b) b.innerHTML = ''; }
 function vdPrev(y) {
   vdKillPrev(); if (!y) return; vdPY = y;
   vdLoadYT().then(() => {
     if (vdPY !== y) return;
     const box = $('vdProbe'); box.innerHTML = ''; const host = document.createElement('div'); box.appendChild(host);
-    vdFP = new window.YT.Player(host, { host: VD_HOST, videoId: y, width: '1', height: '1', playerVars: { playsinline: 1, rel: 0 }, events: { onReady: e => vdMeta(e.target, y, 0) } });
+    vdFP = new window.YT.Player(host, { host: VD_HOST, videoId: y, width: '100%', height: '100%', playerVars: { playsinline: 1, rel: 0 }, events: { onReady: e => vdMeta(e.target, y, 0), onError: () => { if (vdPY === y) vdKillPrev(); } } });
   }).catch(() => {});
 }
 function vdMeta(p, y, tries) {
