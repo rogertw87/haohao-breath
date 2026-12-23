@@ -91,7 +91,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .menu-item:hover { background: color-mix(in srgb, var(--screen) 50%, transparent); }
 .menu-theme { min-width: 210px; box-sizing: border-box; padding: 2px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
 .menu-theme[hidden] { display: none; }
-#themeItem { min-width: 210px; }
 .menu-item svg .dot { fill: var(--accent); stroke: none; }
 .menu-theme-cur { margin-left: auto; padding-left: 12px; font-size: calc(12px * var(--fs, 1)); color: var(--muted-2); white-space: nowrap; }
 .menu-item svg.menu-chev { width: 14px; height: 14px; margin-left: 6px; stroke: var(--muted-2); stroke-width: 2; transition: transform .2s; }
@@ -1702,9 +1701,28 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* ---------- 朗讀：貼上文字，用手機內建的語音一句一句唸 ---------- */
 /* 外框、清單、表單和「影片」共用樣式（.vd-inner、.vd-scr、.vd-item…） */
 .reader-page { z-index: 4; }
-.row-reader .row-icon svg { width: 30px; height: 30px; }
-.row-reader .row-icon path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.row-reader .row-icon svg, .row-badges .row-icon svg, .row-set .row-icon svg { width: 30px; height: 30px; }
+.row-reader .row-icon path, .row-badges .row-icon path, .row-set .row-icon path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="chakra"] .row-reader, :root[data-theme="chakra7"] .row-reader, :root[data-theme="gold"] .row-reader, :root[data-theme="senko"] .row-reader { padding-right: 78px; }
+:root[data-theme="chakra"] .row-badges, :root[data-theme="chakra7"] .row-badges, :root[data-theme="gold"] .row-badges, :root[data-theme="senko"] .row-badges,
+:root[data-theme="chakra"] .row-set, :root[data-theme="chakra7"] .row-set, :root[data-theme="gold"] .row-set, :root[data-theme="senko"] .row-set { padding-right: 78px; }
+
+/* ---------- 設定：主題、字體大小、離線使用、雲端同步、加到手機桌面、使用說明 ---------- */
+/* 外框和「影片」共用（.vd-inner），裡面的每一列和右上角選單共用（.menu-item、.menu-theme），這裡放大一點 */
+.set-page { z-index: 4; }
+.set-page .vd-inner { gap: 10px; }
+.set-page .back { padding: 8px 4px; }
+.set-title { margin: 8px 4px 0; font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: var(--ink-2); }
+.set-card { border: 1px solid var(--line); border-radius: 20px; background: var(--card); overflow: hidden; }
+.set-card > .menu-item { min-height: 56px; padding: 0 16px; gap: 14px; font-size: calc(17px * var(--fs, 1)); }
+.set-card > .menu-item:not(:first-child) { border-top: 1px solid var(--line); }
+.set-card .menu-item svg { width: 22px; height: 22px; }
+.set-card .menu-item svg.menu-chev { width: 18px; height: 18px; margin-left: auto; }
+.set-card .menu-item .menu-theme-cur + svg.menu-chev, .set-card .menu-item .sync-st:not([hidden]) + svg.menu-chev { margin-left: 6px; }
+.set-card .menu-theme-cur, .set-card .sync-st { font-size: calc(14px * var(--fs, 1)); }
+.set-card .menu-theme { min-width: 0; padding: 2px 16px 16px; }
+.set-card .menu-theme-opts { gap: 8px; }
+.set-card .menu-theme-opt { min-height: 44px; font-size: calc(15px * var(--fs, 1)); }
 .rd-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--chip); }
 .rd-ico svg { width: 16px; height: 16px; fill: var(--accent); }
 .vd-play.rd-play { padding-left: 14px; }

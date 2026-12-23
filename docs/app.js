@@ -982,7 +982,7 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage'), set: $('setPage') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
   // 離開朗讀、抽牌：正在唸的停掉（rdUi、rdOne 在下面「朗讀」那一段；一開始還沒有東西在唸）
@@ -1026,7 +1026,7 @@ function renderHome() {
   vr.className = 'row row-video'; vr.dataset.action = 'vd-open';
   vr.innerHTML = '<span class="row-main"><span class="row-icon">' + VIDEO_ICON + '</span><span class="row-name">影片</span></span>';
   list.appendChild(vr);
-  // 最下面一列「抽牌」：隨時抽一張自己寫的句子來看
+  // 「抽牌」：隨時抽一張自己寫的句子來看
   const dr = document.createElement('button');
   dr.className = 'row row-draw'; dr.dataset.action = 'draw-open';
   dr.innerHTML = '<span class="row-main"><span class="row-icon">' + DRAW_ICON + '</span><span class="row-name">抽牌</span></span>';
@@ -1036,6 +1036,13 @@ function renderHome() {
   rr.className = 'row row-reader'; rr.dataset.action = 'rd-open';
   rr.innerHTML = '<span class="row-main"><span class="row-icon">' + READER_ICON + '</span><span class="row-name">朗讀</span></span>';
   list.appendChild(rr);
+  // 最下面兩列「勳章」「設定」：原本在右上角選單裡（選單只留感謝、隱私權）
+  for (const [cls, act, icon, name] of [['row-badges', 'badges-open', BADGE_ICON, '勳章'], ['row-set', 'set-open', SET_ICON, '設定']]) {
+    const r = document.createElement('button');
+    r.className = 'row ' + cls; r.dataset.action = act;
+    r.innerHTML = '<span class="row-main"><span class="row-icon">' + icon + '</span><span class="row-name">' + name + '</span></span>';
+    list.appendChild(r);
+  }
   drawRender();
 }
 
@@ -3753,6 +3760,8 @@ $('vdName').addEventListener('input', () => { const n = $('vdName'); if (Array.f
 // Android 的 pause() 等於 cancel()，沒辦法從句子中間接著唸：所以本來就一句一句唸，暫停是停掉、記住第幾句，再按播放從那一句的開頭重唸。
 // 一次唸太長的文字，Chrome 有時唸到一半就停住，所以長句再從逗號切開。離開畫面（關螢幕、切到別的 App）多半會停，所以唸的時候讓螢幕保持亮著
 const RD_MAX = 30, RD_NMAX = 20, RD_LEN = 20000, RD_KEY = /^r[a-z0-9]+$/;
+const BADGE_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11.3 4 14.8 12.5M20.7 4 17.2 12.5M16 12.7a7.3 7.3 0 1 0 0 14.6a7.3 7.3 0 1 0 0-14.6"></path></svg>';
+const SET_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h10.5M22.5 10H27M5 22h4.5M16.5 22H27M19 6.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M13 18.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7"></path></svg>';
 const READER_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12.5h4.5L16 8v16l-5.5-4.5H6z"></path><path d="M20 12.5c1.4 1 2.2 2.2 2.2 3.5s-.8 2.5-2.2 3.5M23 9.5c2.4 1.7 3.8 4 3.8 6.5s-1.4 4.8-3.8 6.5"></path></svg>';
 const RD_SAY_ICON = READER_ICON;
 const rdCut = (t, n) => Array.from(String(t || '')).slice(0, n).join('');
@@ -3981,6 +3990,8 @@ document.addEventListener('click', e => {
     setTimeout(() => { state.todayHide = today(); save(); renderToday(); }, 340);
   }
   else if (a === 'badges-close') show(null);
+  else if (a === 'set-open') { setMenu(false); setThemeOpen(false); setFszOpen(false); show('set'); screens.set.scrollTop = 0; }   // 每次打開，主題和字體大小都先收起來
+  else if (a === 'set-close') show(null);
   else if (a === 'btab') { bTab = b.dataset.tab; renderBadges(); }
   else if (a === 'award-next') { awards.shift(); showAward(); }
   else if (a.startsWith('install-')) installAction(a.slice(8), e);
@@ -4127,10 +4138,10 @@ function platform() {
 const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 function installInfo() {
   const p = platform();
-  if (p === 'inapp') return ['目前在 LINE 或其他 App 裡開啟', ['點右上角或右下角的「⋯」或分享按鈕', '選「用預設瀏覽器開啟」或「在 Safari／Chrome 中開啟」', '在瀏覽器裡再點一次選單的「加到手機桌面」']];
+  if (p === 'inapp') return ['目前在 LINE 或其他 App 裡開啟', ['點右上角或右下角的「⋯」或分享按鈕', '選「用預設瀏覽器開啟」或「在 Safari／Chrome 中開啟」', '在瀏覽器裡打開首頁最下面的「設定」，再點一次「加到手機桌面」']];
   if (p === 'ios') return ['iPhone／iPad（請用 Safari 開啟）', ['點畫面下方（或網址列旁）的分享按鈕：方框加向上箭頭', '往下滑，點「加入主畫面」', '點右上角「新增」，桌面就會出現好好呼吸的圖示']];
   if (p === 'android') return ['Android（建議用 Chrome 開啟）', installEvt ? ['點下方「立即加入」', '在跳出的視窗點「安裝」或「新增」'] : ['點右上角的「⋮」選單', '點「加到主畫面」或「安裝應用程式」', '點「新增」，桌面就會出現好好呼吸的圖示']];
-  return ['電腦瀏覽器', installEvt ? ['點下方「立即加入」'] : ['手機打開這個網址後，再點選單的「加到手機桌面」', '電腦版 Chrome／Edge 可點網址列右側的安裝圖示']];
+  return ['電腦瀏覽器', installEvt ? ['點下方「立即加入」'] : ['手機打開這個網址後，點首頁最下面的「設定」，再點「加到手機桌面」', '電腦版 Chrome／Edge 可點網址列右側的安裝圖示']];
 }
 function installAction(a, e) {
   if (a === 'open') {
@@ -4159,7 +4170,7 @@ function installAction(a, e) {
 // 已經從桌面圖示打開的話，就不顯示這個選項
 $('installItem').hidden = isStandalone();
 
-// ---------- 主題（首頁選單：淺色、深色、夜空、營火1、營火2（油畫）、營火3（影片）、燭光（影片）、螢火蟲、櫻花、脈輪1、脈輪2、中脈、仙女棒；顏色在 styles.css） ----------
+// ---------- 主題（首頁「設定」裡：淺色、深色、夜空、營火1、營火2（油畫）、營火3（影片）、燭光（影片）、螢火蟲、櫻花、脈輪1、脈輪2、中脈、仙女棒；顏色在 styles.css） ----------
 // 白骨1～3 不再是主題（選單拿掉了），只當作白骨觀練習裡的三種動畫；下面和 styles.css 裡 bone1～3 的背景、顏色目前用不到
 const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];
 const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];
@@ -5309,10 +5320,8 @@ function syncSparks() {
 function setMenu(open) {
   $('menuPop').hidden = !open;
   $('menuBtn').setAttribute('aria-expanded', open);
-  setThemeOpen(false);   // 選單每次打開，主題都先收起來
-  setFszOpen(false);
 }
-// ---------- 字體大小（選單裡：標準、大、特大；記在這台裝置，不跟著雲端同步，每台裝置的螢幕不一樣） ----------
+// ---------- 字體大小（首頁「設定」裡：標準、大、特大；記在這台裝置，不跟著雲端同步，每台裝置的螢幕不一樣） ----------
 // 一般的字乘 --fs；26px 以上的大字、大數字乘 --fsl（只放大一半，免得撐破版面）。styles.css 和說明、感謝、隱私權頁都用這兩個變數
 const FSZ = [['標準', 1], ['大', 1.15], ['特大', 1.3]];
 function fszK() { return FSZ[+state.fsz] ? +state.fsz : 0; }
@@ -5327,7 +5336,7 @@ function setFszOpen(open) { $('fszOpts').hidden = !open; $('fszItem').setAttribu
 $('fszItem').addEventListener('click', () => setFszOpen($('fszOpts').hidden));
 document.querySelectorAll('[data-fsz-pick]').forEach(b => b.addEventListener('click', () => { state.fsz = +b.dataset.fszPick; save(); applyFsz(); remindMeasure(); }));
 applyFsz();
-// 選單裡的「主題」：和勳章同一層，點了才展開所有主題
+// 「設定」裡的「主題」：點了才展開所有主題
 function setThemeOpen(open) { $('themeOpts').hidden = !open; $('themeItem').setAttribute('aria-expanded', open); }
 $('themeItem').addEventListener('click', () => setThemeOpen($('themeOpts').hidden));
 $('menuBtn').addEventListener('click', () => setMenu($('menuPop').hidden));
@@ -5677,7 +5686,7 @@ function agoLabel(t) {
 function paintSync() {
   if (!syncOn) return;
   const st = !sync ? 'off' : syncBusy ? 'busy' : syncErr === 'fail' ? 'fail' : (!tokenOk() || !sync.at || syncDirty()) ? 'tap' : 'ok';
-  // 選單「雲端同步」：雲朵裡的小記號和右邊的狀態
+  // 「設定」裡的「雲端同步」：雲朵裡的小記號和右邊的狀態
   const sst = $('syncSt');
   sst.hidden = !sync;
   sst.className = 'sync-st ' + st;
