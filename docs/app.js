@@ -311,28 +311,39 @@ let bTab = 'gal';
 // 地藏王菩薩的畫（docs/assets/dizang.jpg，900×1257）；檔案還沒放上來時，先不顯示「下一張」預告
 let dizangOk = false;
 { const im = new Image(); im.onload = () => { dizangOk = true; if (!screens.badges.hidden) renderBadges(); }; im.src = 'assets/dizang.jpg'; }
+// 點亮：90 天一輪，每 30 天換一張：銀河（每天一顆星）→ 地藏王菩薩的畫（5×6 塊）→ 海上日落（橫的油畫，docs/assets/sea-sunset.jpg，1320×864，6×5 塊）
+// 兩幅畫都從最下面一排往上翻，每排先中間再往兩側；海上日落的太陽剛好在一塊裡（第 2 排第 3 格），留到最後一天
+const LIT_PIC = [null,
+  { t: '地藏王菩薩的畫', sub: '地藏王菩薩', c: 5, r: 6, ord: [2, 1, 3, 0, 4] },
+  { t: '海上日落', sub: '海上日落', c: 6, r: 5, ord: [2, 3, 1, 4, 0, 5], last: 8 }];
+const litStage = nd => { const stg = nd > 0 ? Math.floor((nd - 1) / 30) : 0; return { k: stg % 3, lit: nd - stg * 30, full: Math.floor(stg / 3) }; };
+function litTiles(p, lit) {
+  const rk = {}; let q = 0;
+  for (let r = p.r - 1; r >= 0; r--) for (const c of p.ord) { const i = r * p.c + c; if (i !== p.last) rk[i] = q++; }
+  if (p.last != null) rk[p.last] = q;
+  return Array.from({ length: 30 }, (_, i) => ({ pos: (i % p.c) * 100 / (p.c - 1) + '% ' + Math.floor(i / p.c) * 100 / (p.r - 1) + '%', on: rk[i] < lit, last: rk[i] === lit - 1 }));
+}
 function renderBadges() {
   const B = bdg();
-  // 60 天一輪：前 30 天點亮銀河（每天一顆星），後 30 天翻開地藏王菩薩的畫（每天一塊）
-  const SP = 30, nd = Object.keys(B.days).length, stg = nd > 0 ? Math.floor((nd - 1) / SP) : 0;
-  const lit = nd - stg * SP, isJ = stg % 2 === 1, full = Math.floor(stg / 2);
+  const SP = 30, nd = Object.keys(B.days).length, { k: lk, lit, full } = litStage(nd), pic = LIT_PIC[lk], isJ = !!pic;
   $('bStageJ').hidden = !isJ; $('bStageG').hidden = isJ;
-  $('bNext').hidden = isJ || !dizangOk; $('bJText').hidden = !isJ;
+  $('bStageJ').classList.toggle('sea', lk === 2);
+  $('bNext').hidden = lk === 2 || (lk === 0 && !dizangOk); $('bNext').classList.toggle('sea', lk === 1);
+  $('bNextTitle').textContent = lk === 1 ? '海上日落' : '地藏王菩薩的畫';
+  $('bNextDesc').textContent = lk === 1 ? '這張畫完整後，每練習一天翻開一塊，從岸邊的水光往上，第 90 天太陽亮起來。' : '銀河完成後，每練習一天翻開一塊，從蓮花座往上，第 60 天整張畫完整。';
+  $('bJText').hidden = !isJ;
+  $('bJText').textContent = lk === 2 ? '現在正在翻開「海上日落」這幅油畫，從岸邊的水光往上，最後一塊是太陽，第 90 天整張畫完整。之後再從新的銀河開始。' : '現在正在翻開地藏王菩薩的畫，從蓮花座往上，第 60 天整張畫完整。';
   $('bNextLeft').textContent = lit >= SP ? '明天開始' : '再 ' + (SP - lit) + ' 天';
-  // 畫分成 5×6 塊，從最下面一排（蓮花座）往上翻，每排先中間再往兩側
-  const JROW = [2, 1, 3, 0, 4], jRank = {};
-  { let q = 0; for (let r = 5; r >= 0; r--) for (const c of JROW) jRank[r * 5 + c] = q++; }
-  const jl = isJ ? lit : 0;
   $('bTiles').innerHTML = '';
-  for (let i = 0; i < 30; i++) {
-    const r = Math.floor(i / 5), c = i % 5, on = jRank[i] < jl, last = jRank[i] === jl - 1;
+  if (pic) for (const { pos, on, last } of litTiles(pic, lit)) {
     const cell = document.createElement('div'), t = document.createElement('div');
     cell.className = 'bj-cell' + (on ? ' on' : '');
     t.className = 'bj-tile' + (last ? ' last' : '');
-    t.style.backgroundPosition = (c * 25) + '% ' + (r * 20) + '%';
+    t.style.backgroundPosition = pos;
     cell.appendChild(t); $('bTiles').appendChild(cell);
   }
-  $('bJSub').textContent = '地藏王菩薩・' + jl + ' / 30';
+  $('bJSub').textContent = pic ? pic.sub + '・' + lit + ' / 30' : '';
+  $('bTiles').setAttribute('aria-label', pic ? pic.sub + '：30 塊已經翻開 ' + lit + ' 塊' : '');
   // 銀河（星塵版）：深色主題直接畫在背景上；淺色主題放在銀河黑的框裡，天數寫在框下面
   const dk = DARK_THEMES.includes(state.theme);
   $('bStageG').classList.toggle('box', !dk);
@@ -379,30 +390,27 @@ function showAward() {
 const mins = sec => Math.max(1, Math.round(sec / 60));
 // 首頁的「點亮」卡片：銀河（或地藏王菩薩的畫）練到哪裡，再提醒今天練了沒；點一下打開勳章的「點亮」
 function renderLit() {
-  const B = bdg(), SP = 30, nd = Object.keys(B.days).length, stg = nd > 0 ? Math.floor((nd - 1) / SP) : 0;
-  const lit = nd - stg * SP, isJ = stg % 2 === 1, full = Math.floor(stg / 2), done = !!B.days[today()], stk = streak(B.days);
+  const B = bdg(), SP = 30, nd = Object.keys(B.days).length, { k: lk, lit, full } = litStage(nd);
+  const pic = LIT_PIC[lk], isJ = !!pic, done = !!B.days[today()], stk = streak(B.days);
   const dk = DARK_THEMES.includes(state.theme);
   // 今天點掉了就不出現，明天再出現
   if (state.litHide === today()) { $('lit').hidden = true; return; }
   $('lit').hidden = false; $('lit').classList.remove('bye'); $('lit').classList.toggle('dk', dk);
-  $('litGal').hidden = isJ; $('litJ').hidden = !isJ;
+  $('litGal').hidden = isJ; $('litJ').hidden = !isJ; $('litJ').classList.toggle('sea', lk === 2);
   // 銀河：小框是銀河黑，裡面是會動的星塵銀河（淺色主題也一樣）
   $('lit').classList.toggle('gal', !isJ);
   $('litCv').dataset.gk = isJ ? '' : 'mini|' + lit;
   if (!isJ) galSync();
   else {
-    // 畫分成 5×6 塊，從最下面一排（蓮花座）往上翻，每排先中間再往兩側（和勳章頁一樣）
-    const JROW = [2, 1, 3, 0, 4], jRank = {};
-    { let q = 0; for (let r = 5; r >= 0; r--) for (const c of JROW) jRank[r * 5 + c] = q++; }
     $('litTiles').innerHTML = '';
-    for (let i = 0; i < 30; i++) { const t = document.createElement('div'); t.className = jRank[i] < lit ? 'on' : ''; t.style.backgroundPosition = ((i % 5) * 25) + '% ' + (Math.floor(i / 5) * 20) + '%'; $('litTiles').appendChild(t); }
+    for (const { pos, on } of litTiles(pic, lit)) { const t = document.createElement('div'); t.className = on ? 'on' : ''; t.style.backgroundPosition = pos; $('litTiles').appendChild(t); }
   }
   const more = isJ ? '再翻開一塊' : '再亮一顆星', fin = lit >= SP;
   const note = !nd ? '每練習一天，就點亮一顆星。從今天開始吧。'
-    : done ? (fin ? (isJ ? '整張畫完整了！明天開始新的銀河。' : '銀河完整了！明天開始翻開地藏王菩薩的畫。') : (isJ ? '今天翻開了一塊，明天再來翻下一塊。' : '今天的星已經亮了，明天再來點亮下一顆。'))
+    : done ? (fin ? (lk === 2 ? '整張畫完整了！明天開始新的銀河。' : lk === 1 ? '整張畫完整了！明天開始翻開下一張「海上日落」。' : '銀河完整了！明天開始翻開地藏王菩薩的畫。') : (isJ ? '今天翻開了一塊，明天再來翻下一塊。' : '今天的星已經亮了，明天再來點亮下一顆。'))
     : stk >= 2 ? '已經連續 ' + stk + ' 天，今天也來練一次，' + more + '。' : '今天還沒練。完成一次練習，就' + more + '。';
   const big = !nd ? '還沒有點亮' : isJ ? '翻開 ' + lit + ' / 30' : '已經點亮 ' + nd + ' 天';
-  const title = isJ ? '地藏王菩薩的畫' : full > 0 ? '第 ' + (full + 1) + ' 個銀河・' + lit + ' / 30' : '點亮銀河・' + lit + ' / 30';
+  const title = pic ? pic.t : full > 0 ? '第 ' + (full + 1) + ' 個銀河・' + lit + ' / 30' : '點亮銀河・' + lit + ' / 30';
   $('litTitle').textContent = title; $('litBig').textContent = big; $('litNote').textContent = note;
   $('litNote').classList.toggle('todo', !!nd && !done);
   $('lit').setAttribute('aria-label', title + '，' + big + '。' + note + '點一下關掉這個提醒，明天會再出現');

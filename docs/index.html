@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=102">
+<link rel="stylesheet" href="styles.css?v=103">
 </head>
 <body>
 <main class="home">
@@ -476,7 +476,7 @@
       <div class="bj" id="bStageJ" hidden>
         <div class="bj-pic">
           <div class="bj-ghost"></div>
-          <div class="bj-grid" id="bTiles"></div>
+          <div class="bj-grid" id="bTiles" role="img"></div>
         </div>
         <div class="bj-cap"><span class="bj-note" id="bJNote"></span><span class="bj-sub" id="bJSub"></span></div>
       </div>
@@ -487,16 +487,16 @@
       <div class="bgal-text">
         <span class="bgal-title">一起點亮銀河</span>
         <p>每完成一天的練習，旋臂上就會亮起一顆星，銀河也跟著往中心長一段。累積 30 天，星星亮到中心，整個銀河就完整了。</p>
+        <p id="bJText" hidden></p>
         <div class="bnext" id="bNext" hidden>
           <div class="bnext-pic"><div></div></div>
           <div class="bnext-text">
             <span class="bnext-tag">下一張</span>
-            <span class="bnext-title">地藏王菩薩的畫</span>
-            <span class="bnext-desc">銀河完成後，每練習一天翻開一塊，從蓮花座往上，第 60 天整張畫完整。</span>
+            <span class="bnext-title" id="bNextTitle">地藏王菩薩的畫</span>
+            <span class="bnext-desc" id="bNextDesc">銀河完成後，每練習一天翻開一塊，從蓮花座往上，第 60 天整張畫完整。</span>
           </div>
           <span class="bnext-left" id="bNextLeft"></span>
         </div>
-        <p id="bJText" hidden>現在正在翻開地藏王菩薩的畫，從蓮花座往上，第 60 天整張畫完整。之後再從新的銀河開始。</p>
       </div>
     </div>
     <div class="bcard bgrid bstamps" id="bStamps" hidden></div>
@@ -1078,6 +1078,6 @@
   </div>
 </section>
 
-<script src="app.js?v=126"></script>
+<script src="app.js?v=127"></script>
 </body>
 </html>
