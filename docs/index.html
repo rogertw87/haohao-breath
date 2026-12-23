@@ -31,54 +31,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=103">
+<link rel="stylesheet" href="styles.css?v=104">
 </head>
 <body>
 <main class="home">
   <div class="menu" id="menu">
     <button class="menu-btn" id="menuBtn" aria-label="選單" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
     <div class="menu-pop" id="menuPop" hidden>
-      <button class="menu-item" id="themeItem" aria-expanded="false" aria-controls="themeOpts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.8 1.7-1.6 0-.9-.8-1.3-.8-2.2 0-.9.7-1.5 1.6-1.5h2.3a4.2 4.2 0 0 0 4.2-4.2C21 6.7 17 3 12 3Z"></path><circle class="dot" cx="7.5" cy="11.5" r="1.3"></circle><circle class="dot" cx="10" cy="7.5" r="1.3"></circle><circle class="dot" cx="15" cy="7.5" r="1.3"></circle></svg><span>主題</span><span class="menu-theme-cur" id="themeCur"></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-      <div class="menu-theme" id="themeOpts" hidden>
-        <div class="menu-theme-opts">
-          <button class="menu-theme-opt" data-theme-pick="light">淺色</button>
-          <button class="menu-theme-opt" data-theme-pick="dark">深色</button>
-          <button class="menu-theme-opt" data-theme-pick="night">夜空</button>
-          <button class="menu-theme-opt" data-theme-pick="fire">營火1</button>
-          <button class="menu-theme-opt" data-theme-pick="oil">營火2</button>
-          <button class="menu-theme-opt" data-theme-pick="vfire">營火3</button>
-          <button class="menu-theme-opt" data-theme-pick="candle">燭光</button>
-          <button class="menu-theme-opt" data-theme-pick="fireflies">螢火蟲</button>
-          <button class="menu-theme-opt" data-theme-pick="sakura">櫻花</button>
-          <button class="menu-theme-opt" data-theme-pick="chakra">脈輪1</button>
-          <button class="menu-theme-opt" data-theme-pick="chakra7">脈輪2</button>
-          <button class="menu-theme-opt" data-theme-pick="gold">中脈</button>
-          <button class="menu-theme-opt" data-theme-pick="senko">仙女棒</button>
-          <button class="menu-theme-opt" data-theme-pick="falls">瀑布</button>
-          <button class="menu-theme-opt" data-theme-pick="stream">溪流</button>
-          <button class="menu-theme-opt" data-theme-pick="sea">海洋</button>
-          <button class="menu-theme-opt" data-theme-pick="space">地球</button>
-          <button class="menu-theme-opt" data-theme-pick="aurora">極光</button>
-          <button class="menu-theme-opt" data-theme-pick="city">夜景</button>
-          <button class="menu-theme-opt" data-theme-pick="milky">銀河</button>
-          <button class="menu-theme-opt" data-theme-pick="sun">太陽</button>
-        </div>
-      </div>
-      <button class="menu-item" id="fszItem" aria-expanded="false" aria-controls="fszOpts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19L8 5.5 13.5 19M4.7 14h6.6"></path><path d="M15.5 19l3-7.5 3 7.5M16.7 16.2h3.6"></path></svg><span>字體大小</span><span class="menu-theme-cur" id="fszCur"></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-      <div class="menu-theme" id="fszOpts" hidden>
-        <div class="menu-theme-opts">
-          <button class="menu-theme-opt" data-fsz-pick="0">標準</button>
-          <button class="menu-theme-opt" data-fsz-pick="1">大</button>
-          <button class="menu-theme-opt" data-fsz-pick="2">特大</button>
-        </div>
-      </div>
-      <button class="menu-item" data-action="badges-open"><svg viewBox="0 0 24 24"><path d="M8.5 3l2.6 6.4M15.5 3l-2.6 6.4M12 9.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11"></path></svg><span>勳章</span></button>
-      <button class="menu-item" id="syncItem" data-action="sync-open" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.4 9.1 4.7 4.7 0 0 0 7 18.5Z"></path><path id="syncMark" d=""></path></svg><span>雲端同步</span><span class="sync-st" id="syncSt" hidden></span></button>
-      <a class="menu-item" href="help.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01"></path></svg><span>使用說明</span></a>
       <a class="menu-item" href="thanks.html"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg><span>感謝</span></a>
       <a class="menu-item" href="privacy.html"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3Z"></path></svg><span>隱私權</span></a>
-      <button class="menu-item" id="offItem" data-action="off-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.6 12 14.8l4.2-4.2M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"></path></svg><span>離線使用</span></button>
-      <button class="menu-item" id="installItem" data-action="install-open"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 8v7M8.8 11.8 12 15l3.2-3.2"></path></svg><span>加到手機桌面</span></button>
     </div>
   </div>
   <div class="home-inner">
@@ -260,7 +221,7 @@
   </div>
 </section>
 
-<!-- 抽牌：一疊蓋著的牌，點一下翻開。抽的是自己加的句子；可以有好幾副牌，有兩副以上先選一副再抽（首頁最下面那一列進來） -->
+<!-- 抽牌：一疊蓋著的牌，點一下翻開。抽的是自己加的句子；可以有好幾副牌，有兩副以上先選一副再抽（首頁「抽牌」那一列進來） -->
 <section class="screen draw-page" id="drawPage" hidden>
   <div class="draw-inner">
     <button class="back" data-action="draw-close">← 返回</button>
@@ -459,6 +420,61 @@
       <div class="deck-cols" id="deckCols"></div>
       <p class="remind-sub">牌背的花樣現在只有星空這一種，其他的之後再加。</p>
       <button class="btn btn-primary deck-go" data-action="deck-color-done">好了</button>
+    </div>
+  </div>
+</section>
+
+<!-- 設定：主題、字體大小、離線使用、雲端同步、加到手機桌面、使用說明（首頁最下面那一列進來） -->
+<section class="screen set-page" id="setPage" hidden>
+  <div class="vd-inner">
+    <button class="back" data-action="set-close">← 返回</button>
+    <h2 class="ex-name remind-title">設定</h2>
+    <h3 class="set-title">畫面</h3>
+    <div class="set-card">
+      <button class="menu-item" id="themeItem" aria-expanded="false" aria-controls="themeOpts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.8 1.7-1.6 0-.9-.8-1.3-.8-2.2 0-.9.7-1.5 1.6-1.5h2.3a4.2 4.2 0 0 0 4.2-4.2C21 6.7 17 3 12 3Z"></path><circle class="dot" cx="7.5" cy="11.5" r="1.3"></circle><circle class="dot" cx="10" cy="7.5" r="1.3"></circle><circle class="dot" cx="15" cy="7.5" r="1.3"></circle></svg><span>主題</span><span class="menu-theme-cur" id="themeCur"></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <div class="menu-theme" id="themeOpts" hidden>
+        <div class="menu-theme-opts">
+          <button class="menu-theme-opt" data-theme-pick="light">淺色</button>
+          <button class="menu-theme-opt" data-theme-pick="dark">深色</button>
+          <button class="menu-theme-opt" data-theme-pick="night">夜空</button>
+          <button class="menu-theme-opt" data-theme-pick="fire">營火1</button>
+          <button class="menu-theme-opt" data-theme-pick="oil">營火2</button>
+          <button class="menu-theme-opt" data-theme-pick="vfire">營火3</button>
+          <button class="menu-theme-opt" data-theme-pick="candle">燭光</button>
+          <button class="menu-theme-opt" data-theme-pick="fireflies">螢火蟲</button>
+          <button class="menu-theme-opt" data-theme-pick="sakura">櫻花</button>
+          <button class="menu-theme-opt" data-theme-pick="chakra">脈輪1</button>
+          <button class="menu-theme-opt" data-theme-pick="chakra7">脈輪2</button>
+          <button class="menu-theme-opt" data-theme-pick="gold">中脈</button>
+          <button class="menu-theme-opt" data-theme-pick="senko">仙女棒</button>
+          <button class="menu-theme-opt" data-theme-pick="falls">瀑布</button>
+          <button class="menu-theme-opt" data-theme-pick="stream">溪流</button>
+          <button class="menu-theme-opt" data-theme-pick="sea">海洋</button>
+          <button class="menu-theme-opt" data-theme-pick="space">地球</button>
+          <button class="menu-theme-opt" data-theme-pick="aurora">極光</button>
+          <button class="menu-theme-opt" data-theme-pick="city">夜景</button>
+          <button class="menu-theme-opt" data-theme-pick="milky">銀河</button>
+          <button class="menu-theme-opt" data-theme-pick="sun">太陽</button>
+        </div>
+      </div>
+      <button class="menu-item" id="fszItem" aria-expanded="false" aria-controls="fszOpts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19L8 5.5 13.5 19M4.7 14h6.6"></path><path d="M15.5 19l3-7.5 3 7.5M16.7 16.2h3.6"></path></svg><span>字體大小</span><span class="menu-theme-cur" id="fszCur"></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <div class="menu-theme" id="fszOpts" hidden>
+        <div class="menu-theme-opts">
+          <button class="menu-theme-opt" data-fsz-pick="0">標準</button>
+          <button class="menu-theme-opt" data-fsz-pick="1">大</button>
+          <button class="menu-theme-opt" data-fsz-pick="2">特大</button>
+        </div>
+      </div>
+    </div>
+    <h3 class="set-title">資料和手機</h3>
+    <div class="set-card">
+      <button class="menu-item" id="offItem" data-action="off-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.6 12 14.8l4.2-4.2M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"></path></svg><span>離線使用</span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button class="menu-item" id="syncItem" data-action="sync-open" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.4 9.1 4.7 4.7 0 0 0 7 18.5Z"></path><path id="syncMark" d=""></path></svg><span>雲端同步</span><span class="sync-st" id="syncSt" hidden></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button class="menu-item" id="installItem" data-action="install-open"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 8v7M8.8 11.8 12 15l3.2-3.2"></path></svg><span>加到手機桌面</span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </div>
+    <h3 class="set-title">幫忙</h3>
+    <div class="set-card">
+      <a class="menu-item" href="help.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01"></path></svg><span>使用說明</span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
     </div>
   </div>
 </section>
@@ -1078,6 +1094,6 @@
   </div>
 </section>
 
-<script src="app.js?v=127"></script>
+<script src="app.js?v=128"></script>
 </body>
 </html>
