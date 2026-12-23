@@ -2207,7 +2207,7 @@ function rcColors() {
     m = /^#([0-9a-f]{6})$/i.exec(v); if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
     m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(v); return m ? [+m[1], +m[2], +m[3]] : null;
   }, get = (v, d) => rgb(cs.getPropertyValue(v)) || rgb(d), bg = get('--screen', '#eef4f5');
-  return rcC = { key, ink: get('--ink', '#15303a'), acc: get('--dot', '#5aaac0'), mut: get('--muted-2', '#5d7f8a'), dark: (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) < 110, sh: key === 'oil' || key === 'vfire' || key === 'falls' || key === 'stream' || key === 'sea' || key === 'candle' };
+  return rcC = { key, ink: get('--ink', '#15303a'), acc: get('--dot', '#5aaac0'), mut: get('--muted-2', '#5d7f8a'), dark: (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) < 110, sh: key === 'oil' || key === 'vfire' || key === 'falls' || key === 'stream' || key === 'candle' || !!WIDE_VID[key] };
 }
 let rc = null, rcRaf = 0;
 function rcOpen() {
@@ -2386,7 +2386,7 @@ const LS_MAX = 3, LS_MINS = [10, 20, 30, 45, 60, 0], LS_FADES = [1, 10], LS_DIM_
 // 「接著播」：一段播完接下一段。最多 6 段；每段設播幾次（預設 1 次，最多 30 次）或幾分鐘；安靜只能設幾分鐘
 // 換段：慢慢交疊（前後各 2.5 秒）、直接接上、中間安靜（淡出 2 秒、安靜 10 秒、淡入 2 秒）
 const LQ_MAX = 6, LQ_XF = [['x', '慢慢交疊'], ['cut', '直接接上'], ['gap', '中間安靜']], LQ_HALF = 2.5, LQ_GAP = 10, LQ_GFADE = 2, LQ_NMAX = 30;
-const LQ_DARK = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea'];   // 深色的主題：「一起播／接著播」選中的那一邊改用重點色
+const LQ_DARK = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];   // 深色的主題：「一起播／接著播」選中的那一邊改用重點色
 const lqOnceOk = k => typeof k === 'string' && k !== 'silence' && k !== 'none';   // 有音檔的聲音都可以設「播幾次」；安靜不行
 let ls = null, lsIv = 0, lsWarn = false, lsWarnT = 0;
 // 接著播：加一段／改一段的視窗 { i, k, m, n, d }、清單上展開的那一段、正在拖的那一段、每個聲音播一遍幾秒（-1 是讀不到）
@@ -4150,12 +4150,13 @@ $('installItem').hidden = isStandalone();
 
 // ---------- 主題（首頁選單：淺色、深色、夜空、營火1、營火2（油畫）、營火3（影片）、燭光（影片）、螢火蟲、櫻花、脈輪1、脈輪2、中脈、仙女棒；顏色在 styles.css） ----------
 // 白骨1～3 不再是主題（選單拿掉了），只當作白骨觀練習裡的三種動畫；下面和 styles.css 裡 bone1～3 的背景、顏色目前用不到
-const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea'];
-const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea'];
-// 海洋有直式、橫式兩支影片：畫面寬大於等於高就用橫式，轉方向時自動換（syncSea）
+const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];
+const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];
+// 海洋和外太空的五個主題有直式、橫式兩支影片：畫面寬大於等於高就用橫式，轉方向時自動換（syncWide）
 const WIDE_MQ = window.matchMedia ? window.matchMedia('(min-aspect-ratio: 1/1)') : null;
-function seaFile() { return 'assets/ocean/ocean-' + (WIDE_MQ && WIDE_MQ.matches ? 'l' : 'p'); }
-const SKY = { get sea() { return "url('" + seaFile() + "-poster.jpg')"; }, vfire: "url('assets/video/fire3-poster.jpg')", falls: "url('assets/falls/falls-poster.jpg')", stream: "url('assets/stream/stream-poster.jpg')", fireflies: "url('assets/themes2/fireflies.jpg')", sakura: "url('assets/themes2/sakura-run.jpg')",  // 各畫面的背景圖
+const WIDE_VID = { sea: 'assets/ocean/ocean', space: 'assets/space/earth', aurora: 'assets/space/aurora', city: 'assets/space/city', milky: 'assets/space/milky', sun: 'assets/space/sun' };
+function wideFile(k) { return WIDE_VID[k] + (WIDE_MQ && WIDE_MQ.matches ? '-l' : '-p'); }
+const SKY = { vfire: "url('assets/video/fire3-poster.jpg')", falls: "url('assets/falls/falls-poster.jpg')", stream: "url('assets/stream/stream-poster.jpg')", fireflies: "url('assets/themes2/fireflies.jpg')", sakura: "url('assets/themes2/sakura-run.jpg')",  // 各畫面的背景圖
   chakra: 'linear-gradient(180deg,#191340 0%,#120e2e 48%,#0b0a1c 100%)', chakra7: 'linear-gradient(180deg,#110d28 0%,#0b0920 50%,#060512 100%)', gold: 'linear-gradient(180deg,#1f1327 0%,#150d1b 50%,#0c0910 100%)',
   bone1: 'linear-gradient(180deg,#0c131a 0%,#0a1016 60%,#070b10 100%)', bone2: 'radial-gradient(ellipse at 50% 42%,#f7f3ea 0%,#f3eee3 55%,#e9e1cf 100%)', bone3: 'linear-gradient(180deg,#17120e 0%,#120e0b 60%,#0d0a08 100%)',
   senko: 'linear-gradient(180deg,#14141d 0%,#131110 55%,#12100e 100%)', oil: 'linear-gradient(180deg,#132654 0%,#10203f 38%,#0e1424 62%,#120c0a 100%)' };
@@ -4189,6 +4190,7 @@ function applyTheme() {
   if (t === 'light') delete root.dataset.theme; else root.dataset.theme = t;
   if (t === 'night') root.style.setProperty('--sky', starTex());
   else if (t === 'fire') root.style.setProperty('--sky', reducedMotion() ? "url('assets/warm/ember-v1.jpg')" : "url('assets/warm/ember-v1-plain.jpg')");
+  else if (WIDE_VID[t]) root.style.setProperty('--sky', "url('" + wideFile(t) + "-poster.jpg')");
   else if (SKY[t]) root.style.setProperty('--sky', SKY[t]);
   else root.style.removeProperty('--sky');
   syncSparks();
@@ -4208,7 +4210,7 @@ document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('
 const LAND_MQ = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 560px)') : null;
 function landscape() { return !!(LAND_MQ && LAND_MQ.matches); }
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', falls: 'fscrim', stream: 'fscrim', sea: 'wscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
+const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', falls: 'fscrim', stream: 'fscrim', sea: 'wscrim', space: 'wscrim', aurora: 'wscrim', city: 'sscrim', milky: 'wscrim', sun: 'sscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
 const fx = { c: null, raf: 0, last: null, kind: null, st: null, w: 0, h: 0, drawn: null };
 let brPhase = null;  // 練習時目前這一段（吸氣、閉氣或吐氣）什麼時候開始、有多長
 // 練習時吸飽的程度 0～1：吸氣慢慢變 1、吐氣慢慢變 0、閉氣時維持；不在練習（或冰人呼吸）就是 null
@@ -5195,6 +5197,8 @@ const FXS = {
   if(L.home&&W>600){const c=W/2,w=Math.min(W/2,420),gr=g.createLinearGradient(c-w,0,c+w,0);[[0,0],[.25,.3],[.5,.36],[.75,.3],[1,0]].forEach(([p,a])=>gr.addColorStop(p,'rgba(4,12,20,'+a+')'));g.fillStyle=gr;g.fillRect(c-w,0,w*2,H);return;}
   if(L.vis){g.fillStyle='rgba(4,12,20,.34)';g.fillRect(0,0,W,H);}
   g.save();g.globalAlpha=L.home||L.vis?.6:.85;oilScrim(g,W,H,L);g.restore();}},
+ // 夜景、太陽：亮的地方多，先整片壓暗一點，再畫和海洋一樣的暗影
+ sscrim:{lay:true,init(){},move(){},draw(st,g,W,H){g.fillStyle='rgba(8,4,2,.24)';g.fillRect(0,0,W,H);FXS.wscrim.draw(st,g,W,H);}},
  bone1:bnFx('moon'),bone2:bnFx('ink'),bone3:bnFx('candle')
 };
 // 脈輪、中脈：量出呼吸圖形和「吸氣／數字」在畫面上的位置（看不見的不算），中脈的光才知道要放哪、避開哪裡
@@ -5235,7 +5239,7 @@ function drawFx(now) {
 // ---------- 影片主題（營火3）：<video> 跟著畫布放在同一個畫面裡、畫布底下 ----------
 // 一定要靜音＋playsinline 手機才會自動播；減少動態效果時不播；播不了（例如 iPhone 省電模式）就藏起來，露出底下同一格的靜止圖
 // 燭光（box）：影片不鋪滿，裝在可以搬動的框裡，位置由 CD_FX 算
-const VIDEO = { get sea() { return { src: seaFile() + '.mp4', poster: seaFile() + '-poster.jpg' }; }, vfire: { src: 'assets/video/fire3.mp4', poster: 'assets/video/fire3-poster.jpg' }, falls: { src: 'assets/falls/falls.mp4', poster: 'assets/falls/falls-poster.jpg' }, stream: { src: 'assets/stream/stream.mp4', poster: 'assets/stream/stream-poster.jpg' }, candle: { src: 'assets/candle/candle.mp4', poster: 'assets/candle/candle-poster.jpg', box: true } };
+const VIDEO = { vfire: { src: 'assets/video/fire3.mp4', poster: 'assets/video/fire3-poster.jpg' }, falls: { src: 'assets/falls/falls.mp4', poster: 'assets/falls/falls-poster.jpg' }, stream: { src: 'assets/stream/stream.mp4', poster: 'assets/stream/stream-poster.jpg' }, candle: { src: 'assets/candle/candle.mp4', poster: 'assets/candle/candle-poster.jpg', box: true } };
 function vidGo(v) {
   if (!v || !v.isConnected) return;
   if (reducedMotion()) { try { v.pause(); } catch (err) {} return; }
@@ -5250,7 +5254,7 @@ function vidWait() {
   E.forEach(e => document.addEventListener(e, go, true));
 }
 function syncVideo() {
-  const V = VIDEO[state.theme];
+  const V = WIDE_VID[state.theme] ? { src: wideFile(state.theme) + '.mp4', poster: wideFile(state.theme) + '-poster.jpg' } : VIDEO[state.theme];
   if (!V) { if (fx.v) { (fx.vw || fx.v).remove(); fx.v = null; fx.vw = null; } return; }
   if (fx.v && fx.v.dataset.k === state.theme && fx.v.dataset.s === V.src) { if (fx.v.isConnected) vidGo(fx.v); return; }
   if (fx.v) (fx.vw || fx.v).remove();
@@ -5261,9 +5265,9 @@ function syncVideo() {
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.poster = V.poster; v.preload = reducedMotion() ? 'none' : 'auto'; v.src = V.src;
   if (V.box) { const w = fx.vw = document.createElement('div'), b = document.createElement('div'); w.className = 'cdwrap'; w.setAttribute('aria-hidden', 'true'); b.className = 'cdbox'; b.dataset.cdbox = '1'; b.appendChild(v); w.appendChild(b); }
 }
-// 海洋：手機轉方向、電腦視窗變寬變窄時，換成直式或橫式的影片和背景圖
-function syncSea() { if (state.theme === 'sea') applyTheme(); }
-if (WIDE_MQ) { if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', syncSea); else if (WIDE_MQ.addListener) WIDE_MQ.addListener(syncSea); }
+// 海洋、外太空：手機轉方向、電腦視窗變寬變窄時，換成直式或橫式的影片和背景圖
+function syncWide() { if (WIDE_VID[state.theme]) applyTheme(); }
+if (WIDE_MQ) { if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', syncWide); else if (WIDE_MQ.addListener) WIDE_MQ.addListener(syncWide); }
 // 從別的 App 或分頁回來：馬上叫影片繼續播，過一下再叫一次（有的手機剛回來時還不讓播）
 const vidBack = () => { if (document.hidden || !fx.v) return; vidGo(fx.v); setTimeout(() => vidGo(fx.v), 500); setTimeout(() => vidGo(fx.v), 1500); };
 document.addEventListener('visibilitychange', vidBack); window.addEventListener('pageshow', vidBack); window.addEventListener('focus', vidBack);
