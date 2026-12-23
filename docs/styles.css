@@ -1343,6 +1343,38 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 }
 :root[data-theme="stream"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
 :root[data-theme="stream"] body, :root[data-theme="stream"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }   /* 水面很亮很花，字加暗影才看得清楚 */
+:root[data-theme="sea"] { /* 海洋：Pexels 的免費影片（Ahmed，編號 32055397），陽光灑在起伏的海水上，放慢一半，12 秒頭尾接得起來的循環；有直式、橫式兩支，見 app.js 的 seaFile */
+  --page: #07121a;
+  --screen: #07121a;
+  --ink: #eef5fa;
+  --ink-2: #cfe6f6;
+  --accent: #9fd0ee;
+  --accent-2: #c2e4f8;
+  --line-2: #6f9ab4;
+  --line: #2b4557;
+  --soft-2: #0f1e29;
+  --chip: #152836;
+  --soft: #07121a;
+  --line-3: #152836;
+  --muted-2: #b7cad7;
+  --muted: #d3e1ea;
+  --track: #2f6a8c;
+  --guide: #6f9ab4;
+  --figure: #152836;
+  --fade: rgba(7,18,26,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0d1a24;
+  --sel: #9fd0ee;
+  --selfg: #08151f;
+  --dot: #eaf5ff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(170,215,245,.25), 0 0 18px 5px rgba(120,190,235,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="sea"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
+:root[data-theme="sea"] body, :root[data-theme="sea"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }   /* 海面的閃光很亮，字加暗影才看得清楚 */
+:root[data-theme="sea"] .home { background: none; }   /* 首頁的海面鋪滿整個畫面，不只中間那一欄 */
+:root[data-theme="sea"] .home::before, :root[data-theme="sea"] .home > .sparks, :root[data-theme="sea"] .home > .vidbg { max-width: none; }
 /* 聆聽：中間的耳機和光圈換成大拇趾（畫在背景的畫布上）；變暗時放一個淡淡的大拇趾 */
 :root[data-theme^="bone"] .ls-orb { height: 230px; }
 :root[data-theme^="bone"] .ls-orb > * { display: none; }
