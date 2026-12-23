@@ -3809,7 +3809,6 @@ function rdRender() {
   } else if (s === 'form') {
     const f = rdUi.f || {};
     $('rdFormTitle').textContent = f.id ? '修改文字' : '貼上新的文字';
-    $('rdSave').textContent = f.id ? '儲存' : '儲存，開始唸';
     const msg = $('rdMsg'); msg.textContent = f.msg || '一次可以貼很長的文字，網站會一句一句唸。'; msg.classList.toggle('err', !!f.err);
     $('rdDel').hidden = !f.id || !!f.del; $('rdAsk').hidden = !f.id || !f.del;
   } else if (s === 'read') rdReadRender(true);
@@ -3874,7 +3873,7 @@ function rdSave() {
   let id = f.id;
   if (id) state.reads = L.map(x => (x.id === id ? { ...x, n: name, t: txt } : x));
   else { id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); state.reads = [...L, { id, n: name, t: txt, c: Date.now() }]; }
-  save(); rdUi.f = null; rdUi.p = { id, i: 0, rnd: 0, on: false, msg: '' }; rdGo('read');
+  save(); rdUi.f = null; rdGo('list');   // 只存起來，回到清單；要唸再點那一份
 }
 function rdPlay() {
   const P = rdUi.p; if (!P) return;
