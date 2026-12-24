@@ -70,7 +70,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {} });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [] });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -86,8 +86,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -982,7 +982,7 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage'), set: $('setPage') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage'), recipe: $('recipePage'), set: $('setPage') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
   // 離開朗讀、抽牌：正在唸的停掉（rdUi、rdOne 在下面「朗讀」那一段；一開始還沒有東西在唸）
@@ -1036,6 +1036,11 @@ function renderHome() {
   rr.className = 'row row-reader'; rr.dataset.action = 'rd-open';
   rr.innerHTML = '<span class="row-main"><span class="row-icon">' + READER_ICON + '</span><span class="row-name">朗讀</span></span>';
   list.appendChild(rr);
+  // 「食譜」：食譜卡，可以放照片（不算練習）
+  const cr = document.createElement('button');
+  cr.className = 'row row-recipe'; cr.dataset.action = 'rp-open';
+  cr.innerHTML = '<span class="row-main"><span class="row-icon">' + RECIPE_ICON + '</span><span class="row-name">食譜</span></span>';
+  list.appendChild(cr);
   // 最下面兩列「勳章」「設定」：原本在右上角選單裡（選單只留感謝、隱私權）
   for (const [cls, act, icon, name] of [['row-badges', 'badges-open', BADGE_ICON, '勳章'], ['row-set', 'set-open', SET_ICON, '設定']]) {
     const r = document.createElement('button');
@@ -3760,9 +3765,10 @@ $('vdName').addEventListener('input', () => { const n = $('vdName'); if (Array.f
 // Android 的 pause() 等於 cancel()，沒辦法從句子中間接著唸：所以本來就一句一句唸，暫停是停掉、記住第幾句，再按播放從那一句的開頭重唸。
 // 一次唸太長的文字，Chrome 有時唸到一半就停住，所以長句再從逗號切開。離開畫面（關螢幕、切到別的 App）多半會停，所以唸的時候讓螢幕保持亮著
 const RD_MAX = 30, RD_NMAX = 20, RD_LEN = 20000, RD_KEY = /^r[a-z0-9]+$/;
-const BADGE_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.5 4h5.3L16 8.6 18.2 4h5.3L19 12.6M8.5 4 13 12.6M16 12.2a7.8 7.8 0 1 0 0 15.6a7.8 7.8 0 1 0 0-15.6ZM16 16.2L17.06 18.74L19.8 18.96L17.71 20.76L18.35 23.44L16 22L13.65 23.44L14.29 20.76L12.2 18.96L14.94 18.74Z"></path></svg>';
+const BADGE_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9.5 4 14.2 12.4M22.5 4 17.8 12.4M16 12.2a7.8 7.8 0 1 0 0 15.6a7.8 7.8 0 1 0 0-15.6ZM16 16.2L17.06 18.74L19.8 18.96L17.71 20.76L18.35 23.44L16 22L13.65 23.44L14.29 20.76L12.2 18.96L14.94 18.74Z"></path></svg>';
 const SET_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h10.5M22.5 10H27M5 22h4.5M16.5 22H27M19 6.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M13 18.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7"></path></svg>';
 const READER_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12.5h4.5L16 8v16l-5.5-4.5H6z"></path><path d="M20 12.5c1.4 1 2.2 2.2 2.2 3.5s-.8 2.5-2.2 3.5M23 9.5c2.4 1.7 3.8 4 3.8 6.5s-1.4 4.8-3.8 6.5"></path></svg>';
+const RECIPE_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.7 4.3V9.5c0 2.6 1 4.3 2.6 5.1L7.9 26a2.1 2.1 0 0 0 4.2 0L11.7 14.6c1.6-.8 2.6-2.5 2.6-5.1V4.3M10 4.3V9.8"></path><path d="M22 4c-2.6 0-4.3 2.4-4.3 5.5 0 2.5 1 4.3 2.6 5.1L19.9 26a2.1 2.1 0 0 0 4.2 0L23.7 14.6c1.6-.8 2.6-2.6 2.6-5.1C26.3 6.4 24.6 4 22 4Z"></path></svg>';
 const RD_SAY_ICON = READER_ICON;
 const rdCut = (t, n) => Array.from(String(t || '')).slice(0, n).join('');
 // 把文字切成一句一句（句號、問號、驚嘆號、分號、換行；後面的引號跟著前一句）。超過 80 個字的句子從逗號再切
@@ -3960,6 +3966,208 @@ $('rdRate').addEventListener('input', e => { state.rdS = { ...(state.rdS || {}),
 $('rdName').addEventListener('input', () => { const n = $('rdName'); if (Array.from(n.value).length > RD_NMAX) n.value = rdCut(n.value, RD_NMAX); });
 // 關螢幕、切到別的 App：停下來，回來按播放從那一句接著唸
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rdUi.p && rdUi.p.on) rdPause('離開畫面時停下來了。再按播放，從這一句接著唸。'); rdHush(); } });
+// ---------- 食譜：食譜卡（材料、步驟分開存，點一下劃掉），可以放照片。不算練習、不記錄 ----------
+// state.recipes：[{id, n:名字, k:分類, m:分鐘（0 是沒填）, ing:[材料], st:[步驟], ph:[照片代號], c:加入的時間}]，新的在最前面，跟著雲端同步（一份一項 recipes.代號）
+// 照片縮小以後存在這台裝置的 IndexedDB（haohao-recipe，和「我的錄音」分開），不同步；別台裝置沒有那張照片，就不顯示
+const RP_MAX = 100, RP_NMAX = 30, RP_ING = 60, RP_ST = 40, RP_PH = 4, RP_PX = 1280, RP_KEY = /^c[a-z0-9]+$/, RP_PKEY = /^p[a-z0-9]+$/;
+const RP_CATS = ['主菜', '配菜', '湯品', '主食', '甜點', '其他'];
+function rpDb(mode, fn) {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('haohao-recipe', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p');
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => {
+      const db = r.result, tx = db.transaction('p', mode), q = fn(tx.objectStore('p'));
+      tx.oncomplete = () => { db.close(); ok(Array.isArray(q) ? q.map(x => x.result) : null); };
+      tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+    };
+  });
+}
+// 一行一項：去掉前面的符號；步驟再去掉自己寫的編號
+function rpLines(t, max, len, step) {
+  return String(t || '').split(/\r?\n/).map(l => {
+    l = l.replace(/^\s*[-•・*＊●○▪◆]+\s*/, '');
+    if (step) l = l.replace(/^\s*(?:步驟\s*)?[(（]?\d{1,2}[)）.、:：](?!\d)\s*/, '');
+    return rdCut(l.trim(), len);
+  }).filter(Boolean).slice(0, max);
+}
+// 「雞蛋 3 顆」「鹽：少許」分成名稱和份量；分不出來就整行照原樣
+function rpPart(l) {
+  const m = /^(.+?)[：:]\s*(.+)$/.exec(l) || /^(.+?)\s+([\d０-９½¼¾⅓⅔約半一二兩三四五六七八九十幾少適].*)$/.exec(l);
+  return m ? [m[1], m[2]] : [l, ''];
+}
+// 把照片縮小成 JPEG（長邊 RP_PX 點），一張大約 200 到 400 KB
+function rpShrink(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(u); no(); };
+    im.onload = () => {
+      const k = Math.min(1, RP_PX / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => (b ? ok(b) : no()), 'image/jpeg', .82);
+    };
+    im.src = u;
+  });
+}
+// 檢查一道食譜的內容（存起來的、從雲端來的都走這裡）；不對就回 null
+function rpClean(id, x) {
+  if (!RP_KEY.test(id) || !x || typeof x !== 'object') return null;
+  const strs = (v, max, len) => (Array.isArray(v) ? v : []).filter(l => typeof l === 'string' && l.trim()).slice(0, max).map(l => rdCut(l, len)), m = Math.round(+x.m || 0);
+  return { id, n: rdCut(String(x.n || ''), RP_NMAX) || '未命名', k: RP_CATS.includes(x.k) ? x.k : '其他', m: m > 0 && m < 1000 ? m : 0, ing: strs(x.ing, RP_ING, 80), st: strs(x.st, RP_ST, 500),
+    ph: (Array.isArray(x.ph) ? x.ph : []).filter(p => typeof p === 'string' && RP_PKEY.test(p)), c: +x.c || 0 };
+}
+const rpAll = () => (Array.isArray(state.recipes) ? state.recipes : []);
+const rpGet = id => rpAll().find(x => x.id === id) || null;
+// f：正在新增或修改 { id, from:從哪個畫面來, k, ph:[照片代號], msg, del, busy }。新選的照片先放 rpNew，按「儲存」才寫進資料庫
+var rpUi = { scr: 'list', id: null, q: '', cat: '', tick: {}, f: null }, rpUrl = {}, rpNew = {}, rpLd = false;
+const rpHave = ph => (ph || []).filter(p => rpUrl[p]);   // 這台裝置真的有的照片
+function rpLoad() {
+  if (rpLd) return; rpLd = true;
+  rpDb('readonly', s => [s.getAllKeys(), s.getAll()]).then(([K, V]) => {
+    K.forEach((k, i) => { if (!rpUrl[k] && V[i]) rpUrl[k] = URL.createObjectURL(V[i]); });
+    rpRender();
+  }).catch(() => { rpLd = false; });
+}
+function rpDrop(ids) { ids.forEach(p => { if (rpUrl[p]) URL.revokeObjectURL(rpUrl[p]); delete rpUrl[p]; delete rpNew[p]; }); }
+function rpOpen() { setMenu(false); rpLoad(); rpUi = { scr: 'list', id: null, q: '', cat: '', tick: {}, f: null }; $('rpQ').value = ''; show('recipe'); rpGo('list'); }
+function rpGo(scr) { rpUi.scr = scr; $('rpZoom').hidden = true; rpRender(); screens.recipe.scrollTop = 0; }
+const rpMeta = x => x.k + (x.m ? '・' + x.m + ' 分鐘' : '');
+function rpEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function rpBtn(cls, act, data, text) { const b = rpEl('button', cls, text); b.dataset.action = 'rp-' + act; Object.assign(b.dataset, data); return b; }
+function rpChips(box, list, on, act) {
+  box.innerHTML = '';
+  list.forEach(([v, l]) => { const b = rpBtn('remind-pill' + (v === on ? ' on' : ''), act, { v }, l); b.setAttribute('aria-pressed', v === on); box.appendChild(b); });
+}
+function rpImg(p, alt) { const i = rpEl('img'); i.alt = alt || ''; i.src = rpUrl[p]; return i; }
+function rpRender() {
+  if (screens.recipe.hidden) return;
+  const s = rpUi.scr;
+  $('rpList').hidden = s !== 'list'; $('rpForm').hidden = s !== 'form'; $('rpView').hidden = s !== 'view';
+  if (s === 'list') rpListRender(); else if (s === 'form') rpFormRender(); else rpViewRender();
+}
+function rpListRender() {
+  const L = rpAll(), has = RP_CATS.filter(c => L.some(x => x.k === c));
+  if (!has.includes(rpUi.cat)) rpUi.cat = '';
+  // 名字、分類、材料都找；打好幾個詞就要每個都有
+  const q = rpUi.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const S = L.filter(x => { if (rpUi.cat && x.k !== rpUi.cat) return false; const h = (x.n + ' ' + x.k + ' ' + (x.ing || []).join(' ')).toLowerCase(); return q.every(w => h.includes(w)); });
+  $('rpEmpty').hidden = L.length > 0; $('rpFind').hidden = !L.length; $('rpNone').hidden = !L.length || S.length > 0;
+  $('rpCats').hidden = has.length < 2;
+  rpChips($('rpCats'), [['', '全部'], ...has.map(c => [c, c])], rpUi.cat, 'cat');
+  const box = $('rpItems'); box.innerHTML = '';
+  S.forEach(x => {
+    const row = rpEl('div', 'vd-item'), b = rpBtn('vd-play', 'view', { id: x.id }), th = rpEl('span', 'rp-th'), tx = rpEl('span', 'vd-tx'), p = rpHave(x.ph)[0];
+    th.setAttribute('aria-hidden', 'true');
+    if (p) th.appendChild(rpImg(p)); else th.innerHTML = RECIPE_ICON;
+    tx.append(rpEl('span', 'vd-n', x.n), rpEl('span', 'vd-m', rpMeta(x))); b.append(th, tx);
+    const eb = rpBtn('vd-edit', 'edit-one', { id: x.id }, '修改'); eb.setAttribute('aria-label', '修改 ' + x.n);
+    row.append(b, eb); box.appendChild(row);
+  });
+}
+function rpFormRender() {
+  const f = rpUi.f; if (!f) return;
+  $('rpFormTitle').textContent = f.id ? '修改食譜' : '新增食譜';
+  const box = $('rpPhotos'), H = rpHave(f.ph); box.innerHTML = '';
+  H.forEach((p, i) => {
+    const d = rpEl('div', 'rp-ph'), x = rpBtn('rp-ph-x', 'ph-del', { p }); x.setAttribute('aria-label', '拿掉照片 ' + (i + 1));
+    x.innerHTML = '<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"></path></svg></span>';
+    d.append(rpImg(p, '照片 ' + (i + 1)), x); box.appendChild(d);
+  });
+  if (H.length < RP_PH) box.appendChild(rpBtn('rp-ph-add', 'pick', {}, '＋ 照片'));
+  rpChips($('rpKinds'), RP_CATS.map(c => [c, c]), f.k, 'kind');
+  $('rpMsg').textContent = f.msg || ''; $('rpMsg').hidden = !f.msg;
+  $('rpDel').hidden = !f.id || !!f.del; $('rpAsk').hidden = !f.id || !f.del;
+}
+function rpViewRender() {
+  const x = rpGet(rpUi.id); if (!x) { rpGo('list'); return; }   // 別台裝置把它刪掉了
+  const H = rpHave(x.ph), hero = $('rpHero'), th = $('rpThumbs');
+  hero.hidden = !H.length;
+  if (H.length) { hero.dataset.p = H[0]; hero.firstElementChild.src = rpUrl[H[0]]; hero.firstElementChild.alt = x.n; } else hero.firstElementChild.removeAttribute('src');
+  th.hidden = H.length < 2; th.innerHTML = '';
+  H.slice(1).forEach((p, i) => { const b = rpBtn('rp-ph', 'zoom', { p }); b.setAttribute('aria-label', '把照片 ' + (i + 2) + ' 放大'); b.appendChild(rpImg(p)); th.appendChild(b); });
+  $('rpTitle').textContent = x.n; $('rpMeta').textContent = rpMeta(x);
+  const fill = (box, wrap, L, k, parts) => {
+    wrap.hidden = !L.length; box.innerHTML = '';
+    L.forEach((l, i) => { const b = rpBtn('rp-line', 'tick', { k: k + i }); b.setAttribute('aria-pressed', !!rpUi.tick[k + i]); b.append(...parts(l, i)); box.appendChild(b); });
+  };
+  fill($('rpIngs'), $('rpIngBox'), x.ing || [], 'i', l => { const [a, b] = rpPart(l); return [rpEl('span', 'rp-a', a), rpEl('span', 'rp-b', b)]; });
+  fill($('rpSts'), $('rpStBox'), x.st || [], 's', (l, i) => [rpEl('span', 'rp-no', i + 1), rpEl('span', 'rp-a', l)]);
+}
+function rpFormOpen(id) {
+  const x = id ? rpGet(id) : null;
+  rpUi.f = { id: x ? id : null, from: rpUi.scr === 'view' ? 'view' : 'list', k: x ? x.k : RP_CATS[0], ph: x ? (x.ph || []).slice() : [], msg: '', del: false, busy: false };
+  $('rpName').value = x ? x.n : ''; $('rpMin').value = x && x.m ? x.m : '';
+  $('rpIng').value = x ? (x.ing || []).join('\n') : ''; $('rpSt').value = x ? (x.st || []).join('\n') : '';
+  rpGo('form');
+}
+function rpSay(o) { if (rpUi.f) { Object.assign(rpUi.f, o); rpRender(); } }
+$('rpFile').addEventListener('change', async e => {
+  const L = [...(e.target.files || [])], f = rpUi.f; e.target.value = '';
+  if (!f || f.busy || !L.length) return;
+  rpSay({ busy: true, msg: '正在放照片⋯' });
+  const room = RP_PH - rpHave(f.ph).length, add = []; let bad = 0;
+  for (const file of L.slice(0, room)) {
+    try { const b = await rpShrink(file), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); if (rpUi.f !== f) break; rpNew[id] = b; rpUrl[id] = URL.createObjectURL(b); add.push(id); } catch (_) { bad++; }
+  }
+  if (rpUi.f !== f) { rpDrop(add); return; }   // 照片還在放就按了取消
+  f.ph.push(...add);
+  rpSay({ busy: false, msg: bad ? '有 ' + bad + ' 張照片打不開，請換 JPG 或 PNG 的照片。' : L.length > room ? '一道食譜最多放 ' + RP_PH + ' 張照片。' : '' });
+});
+// 離開表單：沒有存起來的照片丟掉
+function rpLeave() { rpDrop(Object.keys(rpNew)); rpUi.f = null; }
+async function rpSave() {
+  const f = rpUi.f; if (!f || f.busy) return;
+  const n = rdCut($('rpName').value.trim(), RP_NMAX);
+  if (!n) { rpSay({ msg: '請填食譜的名字。' }); try { $('rpName').focus(); } catch (e) {} return; }
+  if (!f.id && rpAll().length >= RP_MAX) { rpSay({ msg: '最多存 ' + RP_MAX + ' 道，先刪掉一道不用的。' }); return; }
+  const m = parseInt($('rpMin').value, 10), old = f.id ? rpGet(f.id) : null;
+  const v = { n, k: f.k, m: m > 0 && m < 1000 ? m : 0, ing: rpLines($('rpIng').value, RP_ING, 80, false), st: rpLines($('rpSt').value, RP_ST, 500, true), ph: f.ph.slice() };
+  const gone = ((old && old.ph) || []).filter(p => !v.ph.includes(p)), fresh = v.ph.filter(p => rpNew[p]);
+  if (fresh.length || gone.length) {
+    rpSay({ busy: true, msg: '儲存中⋯' });
+    try { await rpDb('readwrite', s => { fresh.forEach(p => s.put(rpNew[p], p)); gone.forEach(p => s.delete(p)); }); }
+    catch (e) { rpSay({ busy: false, msg: '照片存不起來，可能是這台裝置的空間不夠。拿掉照片就可以先存文字。' }); return; }
+    fresh.forEach(p => { delete rpNew[p]; }); rpDrop(gone);
+  }
+  // 存照片的時候可能剛好同步過，所以重新拿一次清單；這道在別台被刪掉了，就當成新的加回來
+  const id = f.id || 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  state.recipes = rpGet(id) ? rpAll().map(x => (x.id === id ? { ...x, ...v } : x)) : [{ id, ...v, c: old ? old.c : Date.now() }, ...rpAll()];
+  save(); rpLeave(); Object.assign(rpUi, { id, tick: {} }); rpGo('view');
+}
+function rpDelete() {
+  const f = rpUi.f, x = f && !f.busy && f.id ? rpGet(f.id) : null; if (!x) return;
+  const ph = x.ph || [];
+  if (ph.length) rpDb('readwrite', s => { ph.forEach(p => s.delete(p)); }).catch(() => {});
+  rpLeave(); rpDrop(ph);
+  state.recipes = rpAll().filter(y => y.id !== x.id); save(); rpUi.id = null; rpGo('list');
+}
+function rpAction(a, b) {
+  const f = rpUi.f, d = b.dataset;
+  if (a === 'open') rpOpen();
+  else if (a === 'close') show(null);
+  else if (a === 'back') { rpUi.id = null; rpGo('list'); }
+  else if (a === 'add') rpFormOpen(null);
+  else if (a === 'edit-one') rpFormOpen(d.id);
+  else if (a === 'edit') rpFormOpen(rpUi.id);
+  else if (a === 'view') { Object.assign(rpUi, { id: d.id, tick: {} }); rpGo('view'); }
+  else if (a === 'cat') { rpUi.cat = d.v; rpRender(); }
+  else if (a === 'tick') { const on = rpUi.tick[d.k] = !rpUi.tick[d.k]; b.setAttribute('aria-pressed', on); }
+  else if (a === 'zoom') { const z = $('rpZoom'); z.firstElementChild.src = rpUrl[d.p]; z.firstElementChild.alt = $('rpTitle').textContent; z.hidden = false; }
+  else if (a === 'zoom-off') $('rpZoom').hidden = true;
+  else if (!f) return;
+  else if (a === 'cancel') { const to = f.from; rpLeave(); rpGo(to); }
+  else if (a === 'save') rpSave();
+  else if (f.busy) return;   // 正在放照片或儲存：下面這些先不動
+  else if (a === 'pick') $('rpFile').click();
+  else if (a === 'ph-del') rpSay({ ph: f.ph.filter(p => p !== d.p), msg: '' });
+  else if (a === 'kind') rpSay({ k: d.v });
+  else if (a === 'del') rpSay({ del: true });
+  else if (a === 'del-no') rpSay({ del: false });
+  else if (a === 'del-yes') rpDelete();
+}
+$('rpQ').addEventListener('input', () => { rpUi.q = $('rpQ').value; rpRender(); });
 // 切回這個畫面：離開 10 分鐘以上，首頁的提醒換一句；過了半夜，「今天抽到」會收起來。離開的時候記下時間
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { remindBack(); remindRender(); drawRender(); } else remindLeave(); });
 window.addEventListener('pagehide', remindLeave);
@@ -4006,6 +4214,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('draw-')) drawAction(a.slice(5), b);
   else if (a.startsWith('vd-')) vdAction(a.slice(3), b);
   else if (a.startsWith('rd-')) rdAction(a.slice(3), b);
+  else if (a.startsWith('rp-')) rpAction(a.slice(3), b);
   else if (a.startsWith('deck-')) deckAction(a.slice(5), b);
   else if (a === 'reset') { const c = { ...state.custom }; delete c[EX[cur].id === '478' ? '478-' + fKey() : EX[cur].id]; state.custom = c; if (EX[cur].id === 'belly') { state.bellyFrom = 12; state.bellyRamp = 3; } save(); renderSetup(); }
   else if (a === 'bs-hold') bsHoldTgl();
@@ -5353,7 +5562,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads', 'recipes'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -5392,13 +5601,15 @@ function setFlat(st) {
     // 影片：一支一項（videos.代號），和句子一樣，兩台裝置各自加的合起來都在；刪掉的也有時間，不會被另一台加回來
     // 朗讀的文字：一份一項（reads.代號），和影片一樣
     else if (k === 'reads') (Array.isArray(v) ? v : []).forEach(x => { if (x && RD_KEY.test(x.id) && typeof x.t === 'string' && x.t.trim()) put(k + '.' + x.id, { n: String(x.n || ''), t: x.t, c: +x.c || 0 }); });
+    // 食譜：一道一項（recipes.代號），和影片一樣。照片只在放照片的那台裝置，這裡只有照片的代號
+    else if (k === 'recipes') (Array.isArray(v) ? v : []).forEach(x => { const y = rpClean(x && x.id, x); if (y) { const { id, ...r } = y; put(k + '.' + id, r); } });
     else if (k === 'videos') (Array.isArray(v) ? v : []).forEach(x => { if (x && VD_KEY.test(x.id) && VD_ID.test(x.y)) put(k + '.' + x.id, { y: x.y, n: String(x.n || ''), m: +x.m || 0, c: +x.c || 0 }); });
     else put(k, v);
   });
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {} };
+  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {}, recipes: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -5412,7 +5623,7 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || k === 'recipes' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
@@ -5432,6 +5643,9 @@ function applySet(f) {
   // 朗讀的文字：把一份一項的排回清單，照加入的先後
   const rt = obj(o.reads);
   state.reads = Object.keys(rt).filter(id => RD_KEY.test(id) && rt[id] && typeof rt[id].t === 'string' && rt[id].t.trim()).map(id => ({ id, n: rdCut(String(rt[id].n || ''), RD_NMAX) || '未命名', t: String(rt[id].t).slice(0, RD_LEN), c: +rt[id].c || 0 })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+  // 食譜：把一道一項的排回清單，新的在最前面
+  const rc = obj(o.recipes);
+  state.recipes = Object.keys(rc).map(id => rpClean(id, rc[id])).filter(Boolean).sort((x, y) => y.c - x.c || (x.id < y.id ? -1 : 1));
   if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
 }
@@ -5562,6 +5776,7 @@ function refreshSynced() {
   remindRender();
   drawRender();
   if (!screens.remind.hidden && remindUi.mode === 'list') remindRenderPage();   // 正在打字的時候不動它
+  if (!screens.recipe.hidden && rpUi.scr !== 'form') rpRender();   // 食譜：清單和食譜頁重畫，正在寫的時候不動它
   if (!screens.video.hidden && vdUi.scr === 'list') vdRender();   // 影片：清單才重畫，正在加入、播放的時候不動它
 }
 function syncNow() {

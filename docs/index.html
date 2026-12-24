@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=104">
+<link rel="stylesheet" href="styles.css?v=105">
 </head>
 <body>
 <main class="home">
@@ -365,6 +365,48 @@
 </section>
 
 
+
+<!-- 食譜：食譜卡（材料、步驟分開，點一下劃掉），可以放照片。不算練習、不記錄（首頁「朗讀」下面那一列進來） -->
+<section class="screen recipe-page" id="recipePage" hidden>
+  <div class="vd-inner">
+    <div class="vd-scr" id="rpList">
+      <button class="back" data-action="rp-close">← 返回</button>
+      <h2 class="ex-name remind-title">食譜</h2>
+      <p class="remind-sub remind-empty" id="rpEmpty">還沒有食譜。按下面的按鈕，把喜歡的菜存起來，也可以放照片。</p>
+      <div class="remind-field" id="rpFind"><input id="rpQ" type="search" aria-label="找食譜或材料" placeholder="找食譜或材料，例如雞蛋" autocomplete="off"></div>
+      <div class="rp-chips" id="rpCats" role="group" aria-label="分類"></div>
+      <p class="remind-sub remind-empty" id="rpNone" aria-live="polite" hidden>沒有找到。換個材料或分類看看。</p>
+      <div class="vd-items" id="rpItems"></div>
+      <button class="btn btn-primary" data-action="rp-add">＋ 新增食譜</button>
+    </div>
+    <div class="vd-scr" id="rpForm" hidden>
+      <button class="back" data-action="rp-cancel">← 取消</button>
+      <h2 class="ex-name remind-title" id="rpFormTitle">新增食譜</h2>
+      <label class="remind-field"><span>名字</span><input id="rpName" type="text" maxlength="60" autocomplete="off" placeholder="番茄炒蛋"></label>
+      <div class="remind-field"><span>照片（可以不放）</span><div class="rp-photos" id="rpPhotos"></div><input id="rpFile" type="file" accept="image/*" multiple aria-label="選照片" hidden></div>
+      <p class="vd-msg">最多 4 張，第一張會放在清單上。照片只放在這台裝置，不會同步，也不會傳到網站。</p>
+      <div class="remind-field"><span>分類</span><div class="rp-chips" id="rpKinds" role="group" aria-label="分類"></div></div>
+      <label class="remind-field"><span>要煮幾分鐘（可以不填）</span><input id="rpMin" type="number" inputmode="numeric" min="1" max="999" placeholder="15"></label>
+      <label class="remind-field"><span>材料（一行一項）</span><textarea id="rpIng" rows="5" placeholder="番茄 2 顆"></textarea></label>
+      <label class="remind-field"><span>步驟（一行一步）</span><textarea id="rpSt" rows="6" placeholder="番茄切塊，雞蛋打散。"></textarea></label>
+      <p class="rp-msg" id="rpMsg" aria-live="polite"></p>
+      <button class="btn btn-primary" id="rpSave" data-action="rp-save">儲存</button>
+      <button class="remind-link" id="rpDel" data-action="rp-del" hidden>刪除這道食譜</button>
+      <div class="remind-ask" id="rpAsk" role="alert" hidden><span>確定刪除？照片也會一起刪掉。</span><button class="remind-pill go" data-action="rp-del-yes">刪除</button><button class="remind-pill" data-action="rp-del-no">不要</button></div>
+    </div>
+    <div class="vd-scr" id="rpView" hidden>
+      <button class="back" data-action="rp-back">← 返回</button>
+      <button class="rp-hero" id="rpHero" data-action="rp-zoom" aria-label="把照片放大"><img alt=""></button>
+      <div class="rp-photos" id="rpThumbs"></div>
+      <h2 class="ex-name remind-title rp-title" id="rpTitle"></h2>
+      <p class="rp-meta" id="rpMeta"></p>
+      <div class="rp-lines" id="rpIngBox"><h3>材料</h3><div id="rpIngs"></div></div>
+      <div class="rp-lines" id="rpStBox"><h3>步驟</h3><div id="rpSts"></div></div>
+      <button class="remind-link" data-action="rp-edit">修改這道食譜</button>
+    </div>
+  </div>
+  <button class="rp-zoom" id="rpZoom" data-action="rp-zoom-off" aria-label="關閉照片" hidden><img alt=""></button>
+</section>
 
 <!-- 編輯這副牌（原本叫「我的句子」）：牌卡名稱、牌背的顏色、要不要顯示在首頁，和這副牌的句子（清單、新增、修改、刪除、一次貼很多句）。從「抽牌」的畫面進來 -->
 <section class="screen remind-page" id="remindPage" hidden>
@@ -1094,6 +1136,6 @@
   </div>
 </section>
 
-<script src="app.js?v=130"></script>
+<script src="app.js?v=131"></script>
 </body>
 </html>
