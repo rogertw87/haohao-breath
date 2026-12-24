@@ -459,12 +459,12 @@ const cycleOf = ex => { const s = secsOf(ex); return seqOf(ex).reduce((a, [bi]) 
 // ---------- 諧振式呼吸：慢慢變慢 ----------
 // 從比較快的速度開始，每一口氣比上一口長一點點，慢到目標（原本的每分鐘次數）就停在那裡
 const bsNum = b => (Math.round(b * 10) / 10).toFixed(1).replace(/\.0$/, '');   // 每分鐘幾次：8.1、6
-// 從每分鐘幾次開始（至少比目標多 1 次，最多 20 次）、花幾分鐘慢下來（1 到 60 分鐘；10 分鐘以內一次調 1 分鐘，超過 10 分鐘一次調 5 分鐘）
+// 從每分鐘幾次開始（至少比目標多 1 次，最多 20 次）、花幾分鐘慢下來（1 到 300 分鐘；10 分鐘以內一次調 1 分鐘，10 到 60 分鐘一次調 5 分鐘，超過 60 分鐘一次調 10 分鐘）
 const bsFromOf = ex => Math.min(20, Math.max(bpmOf(ex) + 1, Math.round(+state.bellyFrom || 12)));
-const bsRampOf = () => Math.min(60, Math.max(1, Math.round(+state.bellyRamp || 3)));
+const bsRampOf = () => Math.min(300, Math.max(1, Math.round(+state.bellyRamp || 3)));
 function bsAdj(ex, k, d) {
   if (k === 'bellyFrom') state.bellyFrom = Math.min(20, Math.max(bpmOf(ex) + 1, bsFromOf(ex) + d));
-  else { const v = bsRampOf(), n = d > 0 ? (v < 10 ? v + 1 : Math.floor(v / 5) * 5 + 5) : (v <= 10 ? v - 1 : Math.ceil(v / 5) * 5 - 5); state.bellyRamp = Math.min(60, Math.max(1, n)); }
+  else { const v = bsRampOf(), n = d > 0 ? (v < 10 ? v + 1 : v < 60 ? Math.floor(v / 5) * 5 + 5 : Math.floor(v / 10) * 10 + 10) : (v <= 10 ? v - 1 : v <= 60 ? Math.ceil(v / 5) * 5 - 5 : Math.ceil(v / 10) * 10 - 10); state.bellyRamp = Math.min(300, Math.max(1, n)); }
   save(); renderSetup();
 }
 function bsSum(ex, open) {
@@ -506,7 +506,7 @@ function bsDraw() {
   if (!n) pts.push([0, b.p0]);
   let st = pts[pts.length - 1][0], p = pts[pts.length - 1][1], reach = top ? st : null;
   const lim = b.total || Math.max(b.R * 1.5, t + 30);
-  for (let k = 0; k < 4000 && st < lim && reach == null; k++) { st += p; p = bsNextP(b, p); pts.push([st, p]); if (p >= b.p1 - 1e-6) reach = st; }
+  for (let k = 0; k < 12000 && st < lim && reach == null; k++) { st += p; p = bsNextP(b, p); pts.push([st, p]); if (p >= b.p1 - 1e-6) reach = st; }
   const X1 = b.total || Math.max(b.R * 1.5, t + 30, reach != null ? reach + 30 : 0);
   const X = v => (4 + 262 * v / X1).toFixed(1), Y = q => (6 + 40 * (Math.min(b.p1, Math.max(b.p0, q)) - b.p0) / ((b.p1 - b.p0) || 1)).toFixed(1);
   const last = pts[pts.length - 1];
