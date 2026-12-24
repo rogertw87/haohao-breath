@@ -3760,7 +3760,7 @@ $('vdName').addEventListener('input', () => { const n = $('vdName'); if (Array.f
 // Android 的 pause() 等於 cancel()，沒辦法從句子中間接著唸：所以本來就一句一句唸，暫停是停掉、記住第幾句，再按播放從那一句的開頭重唸。
 // 一次唸太長的文字，Chrome 有時唸到一半就停住，所以長句再從逗號切開。離開畫面（關螢幕、切到別的 App）多半會停，所以唸的時候讓螢幕保持亮著
 const RD_MAX = 30, RD_NMAX = 20, RD_LEN = 20000, RD_KEY = /^r[a-z0-9]+$/;
-const BADGE_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11.3 4 14.8 12.5M20.7 4 17.2 12.5M16 12.7a7.3 7.3 0 1 0 0 14.6a7.3 7.3 0 1 0 0-14.6"></path></svg>';
+const BADGE_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.5 4h5.3L16 8.6 18.2 4h5.3L19 12.6M8.5 4 13 12.6M16 12.2a7.8 7.8 0 1 0 0 15.6a7.8 7.8 0 1 0 0-15.6ZM16 16.2L17.06 18.74L19.8 18.96L17.71 20.76L18.35 23.44L16 22L13.65 23.44L14.29 20.76L12.2 18.96L14.94 18.74Z"></path></svg>';
 const SET_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h10.5M22.5 10H27M5 22h4.5M16.5 22H27M19 6.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M13 18.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7"></path></svg>';
 const READER_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12.5h4.5L16 8v16l-5.5-4.5H6z"></path><path d="M20 12.5c1.4 1 2.2 2.2 2.2 3.5s-.8 2.5-2.2 3.5M23 9.5c2.4 1.7 3.8 4 3.8 6.5s-1.4 4.8-3.8 6.5"></path></svg>';
 const RD_SAY_ICON = READER_ICON;
