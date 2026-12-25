@@ -721,7 +721,7 @@ function musicGo() {
 }
 
 // ---------- 我的錄音（使用者自己上傳，只存在這台裝置的瀏覽器裡，不會上傳到網站） ----------
-const MINE_MAX = 10, MINE_MB = 200;   // 最多幾個、每個最多幾 MB。檔案存在這台裝置的瀏覽器裡，太大可能存不進去，所以還是留一個上限
+const MINE_MAX = 30;   // 最多幾個。檔案大小不設限；裝置留給網站的空間不夠時存不進去，addMine 會跳出提示
 let mine = [];        // [{ id, name }]
 const myUrls = {};    // id → 播放用的網址
 const stripExt = n => String(n || '').replace(/\.[^.]+$/, '') || '錄音';
@@ -733,7 +733,7 @@ function idb(mode, fn) {
     r.onsuccess = () => {
       const tx = r.result.transaction('f', mode), q = fn(tx.objectStore('f'));
       tx.oncomplete = () => ok(q && q.result);
-      tx.onerror = () => no(tx.error);
+      tx.onerror = tx.onabort = () => no(tx.error);   // 空間不夠時，有些瀏覽器只會觸發 abort
     };
   });
 }
@@ -760,7 +760,6 @@ function loadMine() {
   });
 }
 function addMine(f) {
-  if (f.size > MINE_MB * 1024 * 1024) { alert('檔案太大，請選 ' + MINE_MB + 'MB 以下的錄音。'); return; }
   const id = Date.now().toString(36);
   idb('readwrite', st => st.put({ blob: f, name: f.name }, id)).then(() => {
     myUrls[id] = URL.createObjectURL(f);
