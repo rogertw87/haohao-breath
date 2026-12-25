@@ -3,12 +3,12 @@
 // 2. 背景聲音和朗誦的錄音存在另一個地方（hh-sound），在「離線使用」裡下載，或有網路時播過一次就自動留著；換新版也不會被清掉
 // 3. 網頁本身先試網路（拿到新版），網路太慢或沒網路就用存著的
 // 改了不帶版本號的檔案（圖片、提示音、說明頁）時，把 VER 加一，手機才會換成新的
-const VER = 'v35';
+const VER = 'v36';
 const APP = 'hh-app-' + VER, SND = 'hh-sound', FONT = 'hh-font';
 const CORE = [
   './', 'index.html', 'help.html', 'privacy.html', 'thanks.html', 'manifest.webmanifest', 'favicon.ico',
   'icons/favicon.png', 'icons/favicon-32.png', 'icons/favicon-48.png', 'icons/favicon-96.png', 'icons/favicon-144.png', 'icons/favicon-192.png', 'icons/favicon-512.png', 'icons/wind.png',
-  'assets/dizang.jpg', 'assets/sea-sunset.jpg', 'assets/themes2/fireflies.jpg', 'assets/themes2/sakura.jpg', 'assets/themes2/sakura-run.jpg', 'assets/warm/ember-v1.jpg', 'assets/warm/ember-v1-plain.jpg', 'assets/paint/maruchi-bonfire.jpg', 'assets/video/fire3-poster.jpg', 'assets/falls/falls-poster.jpg', 'assets/stream/stream-poster.jpg', 'assets/ocean/ocean-p-poster.jpg', 'assets/ocean/ocean-l-poster.jpg', 'assets/space/earth-p-poster.jpg', 'assets/space/earth-l-poster.jpg', 'assets/space/aurora-p-poster.jpg', 'assets/space/aurora-l-poster.jpg', 'assets/space/city-p-poster.jpg', 'assets/space/city-l-poster.jpg', 'assets/space/milky-p-poster.jpg', 'assets/space/milky-l-poster.jpg', 'assets/space/sun-p-poster.jpg', 'assets/space/sun-l-poster.jpg', 'assets/candle/candle-poster.jpg',
+  'assets/dizang.jpg', 'assets/sea-sunset.jpg', 'assets/themes2/fireflies.jpg', 'assets/themes2/sakura.jpg', 'assets/themes2/sakura-run.jpg', 'assets/warm/ember-v1.jpg', 'assets/warm/ember-v1-plain.jpg', 'assets/paint/maruchi-bonfire.jpg', 'assets/video/fire3-poster.jpg', 'assets/falls/falls-poster.jpg', 'assets/stream/stream-poster.jpg', 'assets/ocean/ocean-p-poster.jpg', 'assets/ocean/ocean-l-poster.jpg', 'assets/space/earth-p-poster.jpg', 'assets/space/earth-l-poster.jpg', 'assets/space/aurora-p-poster.jpg', 'assets/space/aurora-l-poster.jpg', 'assets/space/city-p-poster.jpg', 'assets/space/city-l-poster.jpg', 'assets/space/milky-p-poster.jpg', 'assets/space/milky-l-poster.jpg', 'assets/space/sun-p-poster.jpg', 'assets/space/sun-l-poster.jpg', 'assets/forest/mist-p-poster.jpg', 'assets/forest/mist-l-poster.jpg', 'assets/forest/canopy-p-poster.jpg', 'assets/forest/canopy-l-poster.jpg', 'assets/forest/rain-p-poster.jpg', 'assets/forest/rain-l-poster.jpg', 'assets/candle/candle-poster.jpg',
   'audio/breath-in.mp3', 'audio/breath-out.mp3',
   'audio/cue-in.wav', 'audio/cue-out.wav', 'audio/cue-hold.wav',
   'audio/cues/in.wav', 'audio/cues/out.wav', 'audio/cues/hold-in.wav', 'audio/cues/hold-out.wav',
