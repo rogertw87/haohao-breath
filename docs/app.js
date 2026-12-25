@@ -2409,7 +2409,7 @@ const LS_MAX = 3, LS_MINS = [10, 20, 30, 45, 60, 0], LS_FADES = [1, 10], LS_DIM_
 // 「接著播」：一段播完接下一段。最多 6 段；每段設播幾次（預設 1 次，最多 30 次）或幾分鐘；安靜只能設幾分鐘
 // 換段：慢慢交疊（前後各 2.5 秒）、直接接上、中間安靜（淡出 2 秒、安靜 10 秒、淡入 2 秒）
 const LQ_MAX = 6, LQ_XF = [['x', '慢慢交疊'], ['cut', '直接接上'], ['gap', '中間安靜']], LQ_HALF = 2.5, LQ_GAP = 10, LQ_GFADE = 2, LQ_NMAX = 30;
-const LQ_DARK = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];   // 深色的主題：「一起播／接著播」選中的那一邊改用重點色
+const LQ_DARK = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun', 'fmist', 'ftree', 'frain'];   // 深色的主題：「一起播／接著播」選中的那一邊改用重點色
 const lqOnceOk = k => typeof k === 'string' && k !== 'silence' && k !== 'none';   // 有音檔的聲音都可以設「播幾次」；安靜不行
 let ls = null, lsIv = 0, lsWarn = false, lsWarnT = 0;
 // 接著播：加一段／改一段的視窗 { i, k, m, n, d }、清單上展開的那一段、正在拖的那一段、每個聲音播一遍幾秒（-1 是讀不到）
@@ -4381,11 +4381,11 @@ $('installItem').hidden = isStandalone();
 
 // ---------- 主題（首頁「設定」裡：淺色、深色、夜空、營火1、營火2（油畫）、營火3（影片）、燭光（影片）、螢火蟲、櫻花、脈輪1、脈輪2、中脈、仙女棒；顏色在 styles.css） ----------
 // 白骨1～3 不再是主題（選單拿掉了），只當作白骨觀練習裡的三種動畫；下面和 styles.css 裡 bone1～3 的背景、顏色目前用不到
-const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];
-const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun'];
+const THEMES = ['light', 'dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'sakura', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun', 'fmist', 'ftree', 'frain'];
+const DARK_THEMES = ['dark', 'night', 'fire', 'oil', 'vfire', 'candle', 'fireflies', 'chakra', 'chakra7', 'gold', 'senko', 'falls', 'stream', 'sea', 'space', 'aurora', 'city', 'milky', 'sun', 'fmist', 'ftree', 'frain'];
 // 海洋和外太空的五個主題有直式、橫式兩支影片：畫面寬大於等於高就用橫式，轉方向時自動換（syncWide）
 const WIDE_MQ = window.matchMedia ? window.matchMedia('(min-aspect-ratio: 1/1)') : null;
-const WIDE_VID = { sea: 'assets/ocean/ocean', space: 'assets/space/earth', aurora: 'assets/space/aurora', city: 'assets/space/city', milky: 'assets/space/milky', sun: 'assets/space/sun' };
+const WIDE_VID = { sea: 'assets/ocean/ocean', space: 'assets/space/earth', aurora: 'assets/space/aurora', city: 'assets/space/city', milky: 'assets/space/milky', sun: 'assets/space/sun', fmist: 'assets/forest/mist', ftree: 'assets/forest/canopy', frain: 'assets/forest/rain' };
 function wideFile(k) { return WIDE_VID[k] + (WIDE_MQ && WIDE_MQ.matches ? '-l' : '-p'); }
 const SKY = { vfire: "url('assets/video/fire3-poster.jpg')", falls: "url('assets/falls/falls-poster.jpg')", stream: "url('assets/stream/stream-poster.jpg')", fireflies: "url('assets/themes2/fireflies.jpg')", sakura: "url('assets/themes2/sakura-run.jpg')",  // 各畫面的背景圖
   chakra: 'linear-gradient(180deg,#191340 0%,#120e2e 48%,#0b0a1c 100%)', chakra7: 'linear-gradient(180deg,#110d28 0%,#0b0920 50%,#060512 100%)', gold: 'linear-gradient(180deg,#1f1327 0%,#150d1b 50%,#0c0910 100%)',
@@ -4441,7 +4441,7 @@ document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('
 const LAND_MQ = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 560px)') : null;
 function landscape() { return !!(LAND_MQ && LAND_MQ.matches); }
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', falls: 'fscrim', stream: 'fscrim', sea: 'wscrim', space: 'wscrim', aurora: 'wscrim', city: 'sscrim', milky: 'wscrim', sun: 'sscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
+const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', falls: 'fscrim', stream: 'fscrim', sea: 'wscrim', space: 'wscrim', aurora: 'wscrim', city: 'sscrim', milky: 'wscrim', sun: 'sscrim', fmist: 'gscrim', ftree: 'gscrim', frain: 'wscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
 const fx = { c: null, raf: 0, last: null, kind: null, st: null, w: 0, h: 0, drawn: null };
 let brPhase = null;  // 練習時目前這一段（吸氣、閉氣或吐氣）什麼時候開始、有多長
 // 練習時吸飽的程度 0～1：吸氣慢慢變 1、吐氣慢慢變 0、閉氣時維持；不在練習（或冰人呼吸）就是 null
@@ -5430,6 +5430,8 @@ const FXS = {
   g.save();g.globalAlpha=L.home||L.vis?.6:.85;oilScrim(g,W,H,L);g.restore();}},
  // 夜景、太陽：亮的地方多，先整片壓暗一點，再畫和海洋一樣的暗影
  sscrim:{lay:true,init(){},move(){},draw(st,g,W,H){g.fillStyle='rgba(8,4,2,.24)';g.fillRect(0,0,W,H);FXS.wscrim.draw(st,g,W,H);}},
+ // 晨光、樹蔭：影片比較亮，先整片壓暗一點（偏綠），再畫和海洋一樣的暗影
+ gscrim:{lay:true,init(){},move(){},draw(st,g,W,H){g.fillStyle='rgba(4,14,9,.26)';g.fillRect(0,0,W,H);FXS.wscrim.draw(st,g,W,H);}},
  bone1:bnFx('moon'),bone2:bnFx('ink'),bone3:bnFx('candle')
 };
 // 脈輪、中脈：量出呼吸圖形和「吸氣／數字」在畫面上的位置（看不見的不算），中脈的光才知道要放哪、避開哪裡

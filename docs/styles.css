@@ -1548,6 +1548,103 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 :root[data-theme="city"] .home::before, :root[data-theme="city"] .home > .sparks, :root[data-theme="city"] .home > .vidbg,
 :root[data-theme="milky"] .home::before, :root[data-theme="milky"] .home > .sparks, :root[data-theme="milky"] .home > .vidbg,
 :root[data-theme="sun"] .home::before, :root[data-theme="sun"] .home > .sparks, :root[data-theme="sun"] .home > .vidbg { max-width: none; }
+/* 森林的三個主題（晨光、樹蔭、細雨）：影片有直式、橫式兩支，首頁鋪滿整個畫面，寫法和海洋、外太空一樣 */
+:root[data-theme="fmist"] { /* 晨光：Pexels 的免費影片（Bart Hoogteijling，編號 34906789）；原片有一個人走路，用同一個鏡頭沒有人的畫面蓋掉；頭尾交疊成 10.5 秒的循環 */
+  --page: #080f0c;
+  --screen: #080f0c;
+  --ink: #f0f6ee;
+  --ink-2: #d9ecd2;
+  --accent: #c3e0bb;
+  --accent-2: #d6edcf;
+  --line-2: #7f9f7c;
+  --line: #2f4433;
+  --soft-2: #111b15;
+  --chip: #19271e;
+  --soft: #080f0c;
+  --line-3: #19271e;
+  --muted-2: #bccabb;
+  --muted: #d7e2d5;
+  --track: #4a7a4e;
+  --guide: #7f9f7c;
+  --figure: #19271e;
+  --fade: rgba(8,15,12,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0e1712;
+  --sel: #c3e0bb;
+  --selfg: #0b1710;
+  --dot: #f6ffe8;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(205,230,200,.25), 0 0 18px 5px rgba(170,210,160,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="ftree"] { /* 樹蔭：Pexels 的免費影片（Rustem Muratov，編號 27303168），躺在樹下往上看；來回播放成 11 秒的循環，沒有接縫 */
+  --page: #070f07;
+  --screen: #070f07;
+  --ink: #f2f7ea;
+  --ink-2: #e0f0c2;
+  --accent: #cfe89a;
+  --accent-2: #dff3b4;
+  --line-2: #88a65c;
+  --line: #334620;
+  --soft-2: #111b0d;
+  --chip: #1a2814;
+  --soft: #070f07;
+  --line-3: #1a2814;
+  --muted-2: #c0ccb2;
+  --muted: #dae4cf;
+  --track: #55802a;
+  --guide: #88a65c;
+  --figure: #1a2814;
+  --fade: rgba(7,15,7,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0d160a;
+  --sel: #cfe89a;
+  --selfg: #10190a;
+  --dot: #f6ffe8;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(215,240,165,.25), 0 0 18px 5px rgba(180,220,110,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="frain"] { /* 細雨：Pexels 的免費影片（binary Ego，編號 14213653），雨落在樹叢前面，每秒 24 格 */
+  --page: #060c08;
+  --screen: #060c08;
+  --ink: #eef6ee;
+  --ink-2: #cdeec9;
+  --accent: #abe3a3;
+  --accent-2: #c5f1bf;
+  --line-2: #69a166;
+  --line: #264029;
+  --soft-2: #0e1810;
+  --chip: #152418;
+  --soft: #060c08;
+  --line-3: #152418;
+  --muted-2: #b3c8b4;
+  --muted: #d0e0d1;
+  --track: #33793a;
+  --guide: #69a166;
+  --figure: #152418;
+  --fade: rgba(6,12,8,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0b140d;
+  --sel: #abe3a3;
+  --selfg: #08160a;
+  --dot: #f6ffe8;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(180,235,175,.25), 0 0 18px 5px rgba(120,205,120,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="fmist"] .home::before,
+:root[data-theme="ftree"] .home::before,
+:root[data-theme="frain"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
+:root[data-theme="fmist"] body, :root[data-theme="fmist"] .row,
+:root[data-theme="ftree"] body, :root[data-theme="ftree"] .row,
+:root[data-theme="frain"] body, :root[data-theme="frain"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }
+:root[data-theme="fmist"] .home,
+:root[data-theme="ftree"] .home,
+:root[data-theme="frain"] .home { background: none; }
+:root[data-theme="fmist"] .home::before, :root[data-theme="fmist"] .home > .sparks, :root[data-theme="fmist"] .home > .vidbg,
+:root[data-theme="ftree"] .home::before, :root[data-theme="ftree"] .home > .sparks, :root[data-theme="ftree"] .home > .vidbg,
+:root[data-theme="frain"] .home::before, :root[data-theme="frain"] .home > .sparks, :root[data-theme="frain"] .home > .vidbg { max-width: none; }
 /* 聆聽：中間的耳機和光圈換成大拇趾（畫在背景的畫布上）；變暗時放一個淡淡的大拇趾 */
 :root[data-theme^="bone"] .ls-orb { height: 230px; }
 :root[data-theme^="bone"] .ls-orb > * { display: none; }
