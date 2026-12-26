@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=106">
+<link rel="stylesheet" href="styles.css?v=107">
 </head>
 <body>
 <main class="home">
@@ -277,7 +277,52 @@
   </div>
 </section>
 
-<!-- 影片：收藏 YouTube 影片，點一下就在網站裡播。看影片不算練習、不記錄（首頁「聆聽」和「抽牌」中間那一列進來） -->
+<!-- 觀想：全螢幕的動畫，可以選背景音樂。不算練習、不記錄（首頁「聆聽」和「影片」中間那一列進來） -->
+<section class="screen viz-page" id="vizPage" hidden>
+  <div class="vd-inner"><div class="vd-scr">
+    <button class="back" data-action="vz-close">← 返回</button>
+    <h2 class="ex-name remind-title">觀想</h2>
+    <p class="remind-sub">跟著畫面，把心慢慢放開。看觀想不算練習，也不記錄。</p>
+    <button class="vz-card" data-action="vz-pick">
+      <span class="vz-pic"><span class="vz-disc" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg></span></span>
+      <span class="vz-tx"><span class="vz-n">從家園飄向太陽系</span><span class="vz-d">從家門前輕輕飄起，看見台灣和地球，最後看見整個太陽系。</span><span class="vz-m">1 分 15 秒・可以選背景音樂</span></span>
+    </button>
+    <p class="vd-terms">畫面用到的影像來源，寫在<a href="thanks.html">感謝</a>頁。</p>
+  </div></div>
+</section>
+<section class="screen vz-full" id="vizFull" data-scr="cover" hidden>
+  <div class="vz-bg" aria-hidden="true"></div>
+  <div class="vz-host" id="vzHost" role="img" aria-label="從家園飄向太陽系的動畫"></div>
+  <button class="vz-tap" id="vzTap" data-action="vz-tap" aria-label="顯示按鈕"></button>
+  <div class="vz-top" id="vzTop"><button class="vz-btn" id="vzLeave" data-action="vz-back">← 返回</button></div>
+  <div class="vz-bot" id="vzCover">
+    <span class="vz-h">從家園飄向太陽系</span>
+    <span class="vz-s">1 分 15 秒・戴上耳機、把燈關暗會更好</span>
+    <button class="vz-btn" data-action="vz-music"><svg class="vz-ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M19 16a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0"></path></svg><span class="vz-mu">背景音樂：<span id="vzMuName">無</span></span></button>
+    <button class="vz-btn vz-main" data-action="vz-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg>開始</button>
+    <span class="vz-small">第一次看要下載約 11 MB</span>
+  </div>
+  <div class="vz-mid" id="vzLoad" hidden><span id="vzPctT">準備中 0%</span><span class="vz-bar" aria-hidden="true"><span id="vzPctB"></span></span><span class="vz-s">先慢慢吸一口氣，再慢慢吐掉</span></div>
+  <div class="vz-mid" id="vzErr" role="alert" hidden><span class="vz-e">動畫播不出來。請確認網路，或關掉其他分頁後再試一次。</span><button class="vz-btn vz-main" data-action="vz-start">再試一次</button></div>
+  <div class="vz-play" id="vzPlay" hidden><div class="vz-ctl" id="vzCtl" hidden><button class="vz-btn" id="vzPause" data-action="vz-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"></path></svg>暫停</button><button class="vz-btn" id="vzGo" data-action="vz-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg>繼續</button><button class="vz-btn" data-action="vz-again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.8L6.6 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"></path></svg>重播</button><button class="vz-btn" data-action="vz-music"><svg class="vz-ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M19 16a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0"></path></svg>音樂</button></div></div>
+  <div class="vz-bot" id="vzEnd" hidden>
+    <span class="vz-h">靜靜坐一會兒</span>
+    <span class="vz-s">不急著離開，畫面會留在這裡</span>
+    <button class="vz-btn vz-main" data-action="vz-back">回到觀想</button>
+    <button class="vz-btn" data-action="vz-again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.8L6.6 6 12 10.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"></path></svg>再看一次</button>
+  </div>
+  <div class="vz-sheet-bg" id="vzSheet" hidden>
+    <div class="vz-sheet" id="vzSheetBox" role="dialog" aria-modal="true" aria-labelledby="vzSheetT">
+      <span class="vz-sheet-t" id="vzSheetT">背景音樂</span>
+      <p class="remind-sub">選一種陪你看，按「開始」後播放；選「無」就安靜地看。</p>
+      <div class="vz-music" id="vzMusic"></div>
+      <label class="vz-vol" id="vzVolRow"><span>音量</span><input type="range" id="vzVol" min="0" max="1" step="0.01"></label>
+      <button class="btn btn-primary" data-action="vz-music-close">好了</button>
+    </div>
+  </div>
+</section>
+
+<!-- 影片：收藏 YouTube 影片，點一下就在網站裡播。看影片不算練習、不記錄（首頁「觀想」和「抽牌」中間那一列進來） -->
 <section class="screen video-page" id="videoPage" hidden>
   <div class="vd-inner">
     <div class="vd-scr" id="vdList">
@@ -1139,6 +1184,6 @@
   </div>
 </section>
 
-<script src="app.js?v=133"></script>
+<script src="app.js?v=134"></script>
 </body>
 </html>
