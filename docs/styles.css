@@ -1148,6 +1148,43 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .lq-seg.on span { color: var(--ink); font-weight: 500; }
 .lq-next { margin-bottom: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: calc(14px * var(--fs, 1)); line-height: 1.5; transition: border-color .3s; }
 .lq-next.near { border-color: var(--accent); }
+/* 接著播：這一首播到哪裡。中間的圓圈縮小，讓整個畫面還是放得進一個螢幕 */
+.lq-mode .ls-orb { width: 96px; height: 96px; }
+.lq-mode .ls-stage { gap: 8px; min-height: calc(104px + 104px * var(--fs, 1)); }
+/* 比較矮的手機：不放圓圈，「暫停」才不用往下捲 */
+@media (orientation: portrait) and (max-height: 700px) {
+  .lq-mode .ls-orb { display: none; }
+  .lq-mode .ls-stage { min-height: calc(12px + 104px * var(--fs, 1)); }
+}
+.lq-seek { margin-bottom: 12px; padding: 8px 14px 10px; }
+.lq-seek-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lq-seek-pos { font: 400 calc(18px * var(--fs, 1)) var(--mono); color: var(--accent); }
+.lq-seek-dur { font: 400 calc(14px * var(--fs, 1)) var(--mono); color: var(--muted); }
+.lq-seek-tip, .lq-seek-row span { font-size: calc(12px * var(--fs, 1)); color: var(--muted); text-align: center; }
+.lq-seek input { display: block; width: 100%; height: 44px; margin: 0; touch-action: pan-y; }
+.lq-seek-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lq-seek-row button { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); color: var(--ink-2); font-size: calc(14px * var(--fs, 1)); white-space: nowrap; cursor: pointer; }
+/* 我的清單 */
+.lq-s-none { margin-top: 0; }
+.lq-saved { padding: 0; margin-bottom: 24px; overflow: hidden; }
+.lq-s-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; border-bottom: 1px solid var(--line-3); }
+.lq-s-row:last-child { border-bottom: none; }
+.lq-s-row.on { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.lq-s-pick { flex: 1; min-width: 0; min-height: 60px; padding: 6px 4px 6px 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; border: none; background: none; color: var(--ink); text-align: left; line-height: 1.45; cursor: pointer; }
+.lq-s-name { max-width: 100%; font-size: calc(15px * var(--fs, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lq-s-row.on .lq-s-name { font-weight: 700; }
+.lq-s-sub { font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+.lq-s-edit { flex: none; min-width: 48px; min-height: 44px; padding: 0 6px; border: none; background: none; color: var(--ink-2); font-size: calc(14px * var(--fs, 1)); white-space: nowrap; cursor: pointer; }
+.lq-s-btns { display: flex; gap: 8px; margin: -12px 0 0; }
+.lq-s-btn { min-height: 48px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--ink-2); font-size: calc(15px * var(--fs, 1)); white-space: nowrap; cursor: pointer; }
+#lqSNew { margin-top: -12px; }
+#lqSUpd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lq-ov-title { min-width: 0; overflow-wrap: anywhere; }
+.lq-ov-field { display: flex; flex-direction: column; gap: 6px; font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: var(--ink-2); }
+.lq-ov-field input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-weight: 400; font-size: max(16px, calc(16px * var(--fs, 1))); }
+.lq-ov-note { margin: 8px 4px 0; min-height: 20px; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+.lq-ov-btns { display: flex; gap: 10px; margin-top: 14px; }
+.lq-ov-btns .btn { flex: 1; min-width: 0; margin: 0; }
 .lq-actions { margin-top: 10px; }
 .lq-actions .lq-next-btn { background: var(--card); }
 @keyframes lqUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1984,6 +2021,9 @@ button.rp-ph { cursor: pointer; }
   /* 聆聽：左邊耳機和聲音的名字，右邊音量和按鈕 */
   #lsRun > .run-inner { height: 100%; min-height: 0; padding-bottom: 18px; }
   #lsRun .ls-stage { grid-column: 1; grid-row: 3 / 10; align-self: center; min-height: 0; scale: var(--ls, 1); }
+  #lsRun.lq-mode .ls-stage { grid-row: 3 / 8; gap: 4px; }
+  #lsRun.lq-mode .ls-orb { width: 80px; height: 80px; }
+  #lsRun #lqSeek { grid-column: 1; grid-row: 8 / 10; align-self: end; margin: 0; }
   #lsRun #lqRunBox { grid-column: 2; grid-row: 4; margin-top: 14px; }
   #lsRun .ls-vols { grid-column: 2; grid-row: 5; margin-top: 14px; }
   #lsRun .ls-actions { grid-column: 2; grid-row: 8; }

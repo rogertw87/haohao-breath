@@ -70,7 +70,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [], relisten: {}, vzM: 'none' });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lqS: [], lqSId: '', lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [], relisten: {}, vzM: 'none' });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -86,8 +86,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, vzM } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, vzM })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lqS, lqSId, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, vzM } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lqS, lqSId, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, vzM })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -2425,7 +2425,10 @@ const lqOnceOk = k => typeof k === 'string' && k !== 'silence' && k !== 'none'; 
 let ls = null, lsIv = 0, lsWarn = false, lsWarnT = 0;
 // 接著播：加一段／改一段的視窗 { i, k, m, n, d }、清單上展開的那一段、正在拖的那一段、每個聲音播一遍幾秒（-1 是讀不到）
 let lsSheet = null, lsSeqOpen = null, lsSeqDrag = null, lqDrag = null, lsVolHold = false;
-const lqd = {};
+const lqd = {}, lqf = {};   // lqf：每個音檔幾秒（好幾個檔案接成的，跳段要用）
+// 正在拖進度條 { i 第幾段, v 幾秒 }、「我的清單」的視窗 { t: name 取名字／改名字、del 刪除、swap 換一份、full 存滿了, id }
+let lqSk = null, lqOv = null;
+const LQ_SMAX = 20;   // 存起來的清單最多幾份
 const lsKnown = k => typeof k === 'string' && (k.startsWith('mine:') ? !!myUrls[k.slice(5)] : k !== 'none' && MUSIC.some(([x]) => x === k));
 const lsSel = () => (Array.isArray(state.lsSel) ? state.lsSel : []).filter(lsKnown).slice(0, LS_MAX);
 const lsVolOf = k => { const v = (state.lsVol || {})[k]; return typeof v === 'number' ? v : .7; };
@@ -2545,10 +2548,11 @@ function lsRenderSetup() {
   $('lsStartBtn').textContent = isSeq ? (qTotal > 0 ? '開始聆聽 · ' + qMin + ' 分鐘' : '開始聆聽') : min ? '開始聆聽 · ' + min + ' 分鐘' : '開始聆聽';
   $('lsStartBtn').classList.toggle('ls-off', isSeq ? !(qTotal > 0) : !sel.length);
   lqRenderSheet();
+  lqOvRender();
 }
 function lsOpen() {
   lsWarn = false;
-  lsSheet = null; lsSeqOpen = null; lsSeqDrag = null; lqDrag = null;
+  lsSheet = null; lsSeqOpen = null; lsSeqDrag = null; lqDrag = null; lqOv = null;
   Object.keys(lqd).forEach(k => { if (lqd[k] === -1) delete lqd[k]; });   // 上次讀不到長度的，這次打開再讀一次
   lsRenderSetup();
   show('lsSetup');
@@ -2583,6 +2587,7 @@ function lsTrack(k, l, o) {
     a.loop = !o.once;
     if (o.once) {
       let n = 1;
+      t.pass = () => n - 1;
       a.onended = () => { if (ls !== l || n >= o.once) return; n++; a.currentTime = 0; if (live()) a.play().catch(() => {}); };
       // 結尾不播的音檔（MEND）：播到結尾前幾秒就算播完一遍；還要再播就從頭，播完了就停在那裡
       if (MEND[k]) t.ivs.push(setInterval(() => {
@@ -2605,6 +2610,9 @@ function lsTrack(k, l, o) {
       }, 40));
     }
     t.cur = a; if (!o.hold) a.play().catch(() => {});
+    // 跳段：正在出聲的那個播放器跳過去就好，循環的接點照舊
+    t.pos = () => (t.cur && t.cur.currentTime) || 0;
+    t.seek = x => { const c = t.cur; c._fin = 0; c.currentTime = x; if (live() && !t.hold && c.paused) c.play().catch(() => {}); };
   } else {
     let i = 0, pass = 1;
     const a = mk(list[0]);
@@ -2617,7 +2625,24 @@ function lsTrack(k, l, o) {
       t.sw = false;
       if (live()) a.play().catch(() => {});
     };
-    a.onended = next; a.onerror = () => { if (list.length > 1) next(); };
+    // 跳段：好幾個檔案接成的當成一整首，跳到別的檔案就換檔案；還沒載好之前先記著要去哪裡
+    let want = null;
+    t.pass = () => pass - 1;
+    t.pos = () => (want != null ? want : list.slice(0, i).reduce((s, u) => s + (lqf[u] || 0), 0) + (a.currentTime || 0));
+    t.seek = x => {
+      const at = x;
+      let j = 0;
+      while (j < list.length - 1 && x >= (lqf[list[j]] || 0)) { x -= lqf[list[j]] || 0; j++; }
+      if (list[j] === list[i] && want == null) a.currentTime = x;
+      else {
+        want = at; t.sw = true;
+        a.onloadedmetadata = () => { a.onloadedmetadata = null; want = null; t.sw = false; a.currentTime = x; };
+        a.src = list[j];
+      }
+      i = j;
+      if (live() && !t.hold && a.paused) a.play().catch(() => {});
+    };
+    a.onended = next; a.onerror = () => { want = null; t.sw = false; a.onloadedmetadata = null; if (list.length > 1) next(); };
     t.cur = a; if (!o.hold) a.play().catch(() => {});
   }
   const flt = (type, fr) => { const n = a0.createBiquadFilter(); n.type = type; n.frequency.value = fr; return n; };
@@ -2757,7 +2782,7 @@ function lqDur(k) {
     if (!u) { done(); return; }
     const a = new Audio();
     a.preload = 'metadata';
-    a.onloadedmetadata = () => { dur[u] = isFinite(a.duration) ? a.duration : 0; a.onerror = null; a.removeAttribute('src'); done(); };
+    a.onloadedmetadata = () => { dur[u] = lqf[u] = isFinite(a.duration) ? a.duration : 0; a.onerror = null; a.removeAttribute('src'); done(); };
     a.onerror = () => { a.onloadedmetadata = null; done(); };
     a.src = u;
   });
@@ -2900,6 +2925,7 @@ function lqRenderList() {
 function lqRenderSetup(LQ, qTotal, qMin) {
   const xf = lqXf(), full = LQ.length >= LQ_MAX;
   $('lqTotal').textContent = qTotal > 0 ? '共 ' + qMin + ' 分鐘' : LQ.length ? '還算不出來' : '還沒有加';
+  lqSRender();
   lqRenderList();
   $('lqAdd').classList.toggle('ls-off', full);
   const how = '按住 ≡ 可以上下拖；點一下名字，可以往上、往下、改長度或刪除。';
@@ -2974,6 +3000,8 @@ function lqStart() {
     d.lastChild.textContent = lqName(g.k);
     bar.appendChild(d);
   });
+  p.seg.forEach(g => { if (g.k !== 'silence') lqDur(g.k); });   // 進度條要知道一首多長
+  lqSk = null;
   lsRunMode(true);
   lqTick();
   lsDimShow(false);
@@ -3016,7 +3044,7 @@ function lsKill(t) {
   t.dead = true;
   try { t.g.gain.cancelScheduledValues(t0); t.g.gain.setValueAtTime(t.g.gain.value, t0); t.g.gain.linearRampToValueAtTime(0, t0 + .3); } catch (e) {}
   t.ivs.forEach(clearInterval);
-  t.els.forEach(a => { a.onended = null; a.onerror = null; });
+  t.els.forEach(a => { a.onended = null; a.onerror = null; a.onloadedmetadata = null; });
   setTimeout(() => {
     t.els.forEach(a => { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} });
     t.nodes.forEach(n => { try { n.stop(); } catch (e) {} });
@@ -3034,6 +3062,154 @@ function lqNext() {
   l.poke = performance.now();
   lsTick();
 }
+// ---------- 跳到想聽的地方 ----------
+// 現在這一段放的那首有多長（秒）；安靜、讀不到長度、還沒開始出聲的是 0，不放進度條
+function lqSkLen() {
+  const l = ls, g = l && l.seq && l.seq[l.cur], t = g && g.t, d = g ? lqKnown(g.k) : 0;
+  if (!t || t.hold || !d) return 0;
+  if (g.once) return g.len / g.once;
+  return Math.max(0, d + (MEND[g.k] || 0) - (LOOPCUT[g.k] ? LOOPCUT[g.k][1] : 0));
+}
+// 照次數播：這一段剩多久跟著變；照分鐘播：只有聲音跳，時間不變
+function lqSeek(x) {
+  const l = ls, d = lqSkLen();
+  if (!d) return;
+  const S = l.seq, g = S[l.cur];
+  x = Math.max(0, Math.min(d - 1, x));
+  if (g.once) {
+    l.t0 -= (g.s + Math.min(g.once - 1, g.t.pass()) * d + x - lsEl()) * 1000;
+    // 正在換段的時候往回跳：下一段先停住，等輪到它再從頭播（播放器留著用，iPhone 才播得出來）
+    const el = lsEl(), h = l.xf === 'x' ? LQ_HALF : 0;
+    S.forEach((n, i) => {
+      if (i <= l.cur || n.st !== 2 || el >= n.s - h) return;
+      n.st = 1;
+      const t = n.t;
+      if (!t) return;
+      t.hold = true; lsApply(t, .05);
+      if (t.cur && !t.cur.paused) { t.cur._sp = 1; t.cur.pause(); }
+      t.seek(0);
+    });
+  }
+  g.t.seek(x);
+  l.poke = performance.now();
+  lsTick();
+}
+function lqHop(d) { if (lqSkLen()) lqSeek(ls.seq[ls.cur].t.pos() + d); }
+// 拖的時候只換數字，放開（change）才跳
+$('lqSkIn').addEventListener('input', e => { if (ls && ls.seq) { lqSk = { i: ls.cur, v: +e.target.value }; lqSkRender(); } });
+$('lqSkIn').addEventListener('change', e => {
+  const k = lqSk;
+  lqSk = null;
+  if (ls && ls.seq && (!k || k.i === ls.cur)) lqSeek(+e.target.value);
+});
+function lqSkRender() {
+  const l = ls, d = lqSkLen();
+  $('lqSeek').hidden = !(d > 1);
+  if (!(d > 1)) return;
+  const g = l.seq[l.cur], drag = !!lqSk && lqSk.i === l.cur, v = Math.max(0, Math.min(d, drag ? lqSk.v : g.t.pos())), inp = $('lqSkIn');
+  inp.max = Math.max(1, Math.floor(d - 1));
+  if (!drag) inp.value = Math.floor(v);
+  inp.setAttribute('aria-valuetext', fmtUp(v));
+  $('lqSkPos').textContent = fmtUp(v); $('lqSkDur').textContent = fmtUp(d);
+  $('lqSkTip').textContent = drag ? '放開就從這裡播' : '';
+  $('lqSkPass').textContent = !g.once ? '循環播放' : g.once > 1 ? '第 ' + Math.min(g.once, g.t.pass() + 1) + ' 次 / 共 ' + g.once + ' 次' : '播 1 次';
+}
+// ---------- 我的清單：把排好的「接著播」存起來 ----------
+// state.lqS：[{ id, n 名字, L 每一段, xf 換段的方式, c 存的時間 }]，照存的先後排；state.lqSId：現在排的是從哪一份來的
+const LQ_SKEY = /^q[a-z0-9]+$/;
+function lqSAll(v) {
+  return (Array.isArray(v) ? v : []).filter(x => x && LQ_SKEY.test(x.id) && Array.isArray(x.L)).map(x => ({
+    id: x.id, n: [...String(x.n || '')].slice(0, 20).join('') || '未命名', xf: LQ_XF.some(([k]) => k === x.xf) ? x.xf : 'x', c: +x.c || 0,
+    L: x.L.filter(y => y && typeof y.k === 'string').slice(0, LQ_MAX).map(y => (y.m === 'once' ? { k: y.k, m: 'once', n: Math.max(1, Math.min(LQ_NMAX, +y.n || 1)), d: +y.d || 0 } : { k: y.k, m: Math.max(1, Math.min(180, +y.m || 15)) }))
+  })).sort((x, y) => x.c - y.c || (x.id < y.id ? -1 : 1));
+}
+const lqSSig = (L, xf) => JSON.stringify([L.map(x => [x.k, x.m, x.m === 'once' ? x.n || 1 : 0]), xf]);
+// 現在排的是哪一份、和存的一不一樣
+function lqSNow() {
+  const x = lqSAll(state.lqS).find(y => y.id === state.lqSId) || null;
+  return { x, same: !!x && lqSSig(x.L, x.xf) === lqSSig(lqList(), lqXf()) };
+}
+function lqSPut(x) {
+  state.lsSeq = x.L.map(y => (y.m === 'once' ? { ...y, d: y.d || lqKnown(y.k) } : { ...y }));
+  state.lsXf = x.xf; state.lqSId = x.id; lsSeqOpen = null; lqOv = null;
+  save(); lsRenderSetup();
+}
+// 現在排的還沒存就換別份：先問
+function lqSPick(id) {
+  const c = lqSNow(), x = lqSAll(state.lqS).find(y => y.id === id);
+  if (!x || (c.same && c.x.id === id)) return;
+  if (!lqList().length || c.same) lqSPut(x); else lqOvOpen({ t: 'swap', id });
+}
+function lqSUpd() {
+  const c = lqSNow();
+  if (!c.x) return;
+  state.lqS = lqSAll(state.lqS).map(y => (y.id === c.x.id ? { ...y, L: lqList(), xf: lqXf() } : y));
+  save(); lsRenderSetup();
+}
+function lqSText(x, dirty) {
+  const D = x.L.map(z => lqSec(z.m === 'once' ? { ...z, d: z.d || lqKnown(z.k) } : z)), sec = D.reduce((a, b) => a + b, 0) + (x.xf === 'gap' ? LQ_GAP * (D.length - 1) : 0);
+  return D.length + ' 段' + (D.every(v => v > 0) ? '・' + Math.max(1, Math.round(sec / 60)) + ' 分鐘' : '') + (dirty ? '・改過了' : '');
+}
+function lqSRender() {
+  const A = lqSAll(state.lqS), c = lqSNow(), has = lqList().length > 0, box = $('lqSaved');
+  $('lqSNone').hidden = !!A.length; box.hidden = !A.length;
+  box.innerHTML = '';
+  A.forEach(x => {
+    const on = !!c.x && c.x.id === x.id, row = document.createElement('div');
+    row.className = 'lq-s-row' + (on ? ' on' : '');
+    row.innerHTML = '<button class="lq-s-pick"><span class="lq-s-name"></span><span class="lq-s-sub"></span></button><button class="lq-s-edit">修改</button>';
+    row.querySelector('.lq-s-name').textContent = x.n;
+    row.querySelector('.lq-s-sub').textContent = lqSText(x, on && !c.same);
+    row.firstChild.setAttribute('aria-pressed', on);
+    row.firstChild.addEventListener('click', () => lqSPick(x.id));
+    row.lastChild.setAttribute('aria-label', '修改「' + x.n + '」');
+    row.lastChild.addEventListener('click', () => lqOvOpen({ t: 'name', id: x.id }));
+    box.appendChild(row);
+  });
+  $('lqSNew').hidden = !has || !!c.x;
+  $('lqSDirty').hidden = !has || !c.x || c.same;
+  $('lqSUpd').textContent = c.x ? '更新「' + c.x.n + '」' : '';
+}
+// 「我的清單」的視窗：打開時填好名字，畫面重畫時不動到正在打的字
+function lqOvOpen(o) {
+  lqOv = o;
+  const x = lqSAll(state.lqS).find(y => y.id === o.id);
+  $('lqOvIn').value = o.t === 'name' && x ? x.n : '';
+  $('lqOvNote').textContent = o.t === 'swap' && x ? '換成「' + x.n + '」以後，現在排的內容就不見了。' : o.t === 'del' ? '只刪掉這份清單，聲音不會不見。' : o.t === 'full' ? '這是最多了。先刪掉一份，再存新的。' : '';
+  lqOvRender();
+}
+function lqOvRender() {
+  const o = lqOv, x = o && o.id ? lqSAll(state.lqS).find(y => y.id === o.id) : null;
+  if (o && o.id && !x) { lqOv = null; lqOvRender(); return; }   // 那一份剛好被別台裝置刪掉了
+  $('lqOvBg').hidden = !o;
+  screens.lsSetup.classList.toggle('lq-lock', !!o || !!lsSheet);
+  if (!o) return;
+  $('lqOvTitle').textContent = o.t === 'name' ? (o.id ? '修改清單' : '存成新的清單') : o.t === 'del' ? '刪除「' + x.n + '」？' : o.t === 'swap' ? '現在排的還沒存' : '已經存了 ' + LQ_SMAX + ' 份';
+  $('lqOvField').hidden = o.t !== 'name';
+  $('lqOv2').hidden = !(o.t === 'swap' || (o.t === 'name' && o.id));
+  $('lqOv2').textContent = o.t === 'swap' ? '先不換' : '刪除這份';
+  $('lqOv1').hidden = o.t === 'full';
+  $('lqOv1').textContent = o.t === 'name' ? (o.id ? '改好了' : '存起來') : o.t === 'del' ? '刪除' : '不存，換過去';
+}
+function lqOvOk() {
+  const o = lqOv, A = lqSAll(state.lqS);
+  if (!o) return;
+  if (o.t === 'swap') { lqSPut(A.find(y => y.id === o.id)); return; }
+  if (o.t === 'del') { state.lqS = A.filter(y => y.id !== o.id); if (state.lqSId === o.id) state.lqSId = ''; }
+  else {
+    const n = $('lqOvIn').value.trim();
+    if (!n) { $('lqOvNote').textContent = '先取一個名字。'; return; }
+    if (o.id) state.lqS = A.map(y => (y.id === o.id ? { ...y, n } : y));
+    else {
+      const c = Date.now(), id = 'q' + c.toString(36) + Math.random().toString(36).slice(2, 6);
+      state.lqS = [...A, { id, n, L: lqList(), xf: lqXf(), c }]; state.lqSId = id;
+    }
+  }
+  lqOv = null;
+  save(); lsRenderSetup();
+}
+$('lqOvIn').addEventListener('input', () => { $('lqOvNote').textContent = ''; });
+$('lqOvIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); lqOvOk(); } });
 const cl01 = v => Math.max(0, Math.min(1, v));
 // 接著播的播放畫面：第幾段、分段的進度條、接下來是什麼、現在聽得到的那一段的音量
 function lqUpdate(l, el) {
@@ -3049,6 +3225,7 @@ function lqUpdate(l, el) {
     : (near ? '正在換到：' : '接下來：') + lqName(S[c + 1].k) + (near ? '' : ' · ' + (S[c + 1].once ? '約 ' : '') + Math.max(1, Math.round(S[c + 1].len / 60)) + ' 分鐘');
   $('lqNextBox').classList.toggle('near', near);
   $('lqNextBtn').classList.toggle('ls-off', last);
+  lqSkRender();
   // 音量列只列現在聽得到的（換段的那幾秒是兩段）；手指正在拉音量的時候先不換
   const act = l.tr.filter(t => !t.hold), sig = act.map(t => t.k).join('|');
   if (sig !== l.sig && !lsVolHold) {
@@ -3061,6 +3238,8 @@ function lqUpdate(l, el) {
 function lsRunMode(seq) {
   $('lqIdx').hidden = !seq; $('lqRunBox').hidden = !seq; $('lqActions').hidden = !seq; $('lsStopBtn').hidden = seq;
   $('lsNames').classList.toggle('lq-big', seq);
+  screens.lsRun.classList.toggle('lq-mode', seq);
+  if (!seq) $('lqSeek').hidden = true;
   $('lsRunVols').hidden = false;
 }
 // 停掉所有音軌：0.5 秒淡出後才真的停
@@ -3073,7 +3252,7 @@ function lsStopAll() {
   l.tr.forEach(t => {
     try { t.g.gain.cancelScheduledValues(t0); t.g.gain.setValueAtTime(t.g.gain.value, t0); t.g.gain.linearRampToValueAtTime(0, t0 + .5); } catch (e) {}
     t.ivs.forEach(clearInterval);
-    t.els.forEach(a => { a.onended = null; a.onerror = null; });
+    t.els.forEach(a => { a.onended = null; a.onerror = null; a.onloadedmetadata = null; });
   });
   setTimeout(() => {
     l.tr.forEach(t => {
@@ -3104,6 +3283,13 @@ function lsAction(a) {
   else if (a === 'wake') { if (ls) ls.poke = performance.now(); lsDimShow(false); }
   else if (a === 'add') lqSheetOpen(-1);
   else if (a === 'next') lqNext();
+  else if (a === 'back15') lqHop(-15);
+  else if (a === 'fwd15') lqHop(15);
+  else if (a === 'list-add') lqOvOpen({ t: lqSAll(state.lqS).length >= LQ_SMAX ? 'full' : 'name', id: '' });
+  else if (a === 'list-upd') lqSUpd();
+  else if (a === 'list-close') { lqOv = null; lqOvRender(); }
+  else if (a === 'list-ok') lqOvOk();
+  else if (a === 'list-2') { if (lqOv && lqOv.t === 'name') lqOvOpen({ t: 'del', id: lqOv.id }); else { lqOv = null; lqOvRender(); } }
   else if (a === 'sheet-close') lqSheetClose();
   else if (a === 'sheet-ok') lqSheetOk();
   else if (a === 'n-dn') lqSheetStepN(-1);
@@ -5810,7 +5996,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads', 'recipes', 'relisten'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lqS', 'lqSId', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads', 'recipes', 'relisten'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -5851,6 +6037,8 @@ function setFlat(st) {
     else if (k === 'reads') (Array.isArray(v) ? v : []).forEach(x => { if (x && RD_KEY.test(x.id) && typeof x.t === 'string' && x.t.trim()) put(k + '.' + x.id, { n: String(x.n || ''), t: x.t, c: +x.c || 0 }); });
     // 食譜：一道一項（recipes.代號），和影片一樣。照片只在放照片的那台裝置，這裡只有照片的代號
     else if (k === 'recipes') (Array.isArray(v) ? v : []).forEach(x => { const y = rpClean(x && x.id, x); if (y) { const { id, ...r } = y; put(k + '.' + id, r); } });
+    // 存起來的「接著播」清單：一份一項（lqS.代號），和影片一樣
+    else if (k === 'lqS') lqSAll(v).forEach(x => { const { id, ...y } = x; put(k + '.' + id, y); });
     // 共修重聽：一天一項（relisten.2026-12），兩台裝置各自打的勾合起來都在；取消的也有時間，不會被另一台加回來
     else if (k === 'relisten') { const c = rlClean(v); Object.keys(c).forEach(j => put(k + '.' + j, c[j])); }
     else if (k === 'videos') (Array.isArray(v) ? v : []).forEach(x => { if (x && VD_KEY.test(x.id) && VD_ID.test(x.y)) put(k + '.' + x.id, { y: x.y, n: String(x.n || ''), m: +x.m || 0, c: +x.c || 0 }); });
@@ -5859,7 +6047,7 @@ function setFlat(st) {
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {}, recipes: {}, relisten: {} };
+  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {}, recipes: {}, relisten: {}, lqS: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -5873,7 +6061,7 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || k === 'recipes' || k === 'relisten' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || k === 'recipes' || k === 'relisten' || k === 'lqS' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
@@ -5896,6 +6084,8 @@ function applySet(f) {
   // 食譜：把一道一項的排回清單，新的在最前面
   const rc = obj(o.recipes);
   state.recipes = Object.keys(rc).map(id => rpClean(id, rc[id])).filter(Boolean).sort((x, y) => y.c - x.c || (x.id < y.id ? -1 : 1));
+  const lq = obj(o.lqS);
+  state.lqS = lqSAll(Object.keys(lq).map(id => ({ ...obj(lq[id]), id })));
   state.relisten = rlClean(o.relisten);
   if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
