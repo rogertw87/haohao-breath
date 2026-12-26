@@ -1752,6 +1752,54 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .rc-rep { font-size: calc(13px * var(--fs, 1)); color: var(--muted); }
 
 
+/* ---------- 觀想 ---------- */
+/* 清單的外框和「影片」共用（.vd-inner、.vd-scr）。全螢幕的畫面固定是深底白字，不跟著主題換；選音樂的視窗跟著主題 */
+.viz-page { z-index: 4; }
+.viz-page .back { padding: 8px 4px; }
+.vz-card { display: block; flex: none; width: 100%; padding: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--card); color: var(--ink); font: inherit; text-align: left; text-shadow: none; cursor: pointer; }
+.vz-pic { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; background: #05070c url('assets/visualize/card.jpg') center / cover; }
+.vz-disc { width: 58px; height: 58px; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 50%; background: rgba(10, 18, 30, .5); display: flex; align-items: center; justify-content: center; }
+.vz-disc svg { width: 24px; height: 24px; fill: #fff; }
+.vz-tx { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
+.vz-n { font-size: calc(19px * var(--fs, 1)); font-weight: 500; line-height: 1.45; }
+.vz-d { font-size: calc(14px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+.vz-m { font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--muted); }
+.vz-full { z-index: 8; overflow: hidden; background: #05070c; color: #fff; text-shadow: none; }
+.vz-bg, .vz-host, .vz-tap { position: absolute; inset: 0; }
+.vz-bg { background: linear-gradient(rgba(5, 9, 16, .42), rgba(5, 9, 16, .05) 30%, rgba(5, 9, 16, .5) 56%, rgba(5, 9, 16, .86)), url('assets/visualize/start.jpg') center / cover; }
+@media (orientation: landscape) { .vz-bg { background-image: linear-gradient(rgba(5, 9, 16, .42), rgba(5, 9, 16, .05) 30%, rgba(5, 9, 16, .5) 56%, rgba(5, 9, 16, .86)), url('assets/visualize/start-l.jpg'); } }
+.vz-full:is([data-scr="load"], [data-scr="error"]) .vz-bg::after { content: ''; position: absolute; inset: 0; background: rgba(5, 9, 16, .5); }
+.vz-full:is([data-scr="play"], [data-scr="end"]) .vz-bg { visibility: hidden; }
+.vz-host { visibility: hidden; }
+.vz-full:is([data-scr="play"], [data-scr="end"]) .vz-host { visibility: visible; }
+.vz-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vz-tap { display: none; width: 100%; height: 100%; padding: 0; border: none; background: none; cursor: pointer; }
+.vz-full[data-scr="play"] .vz-tap { display: block; }
+.vz-top { position: absolute; left: 16px; top: max(20px, env(safe-area-inset-top)); }
+.vz-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; max-width: 100%; padding: 0 20px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .28); border-radius: 99px; background: rgba(16, 24, 36, .62); color: #fff; font: inherit; font-size: calc(16px * var(--fs, 1)); font-weight: 500; letter-spacing: .04em; white-space: nowrap; text-shadow: none; cursor: pointer; }
+.vz-btn svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.vz-btn svg.vz-ln { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vz-main { min-height: 58px; margin: 6px 0 2px; padding: 0 36px; border: none; background: #fff; color: #15303a; font-size: calc(20px * var(--fs, 1)); }
+.vz-mu { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vz-bot { position: absolute; left: 22px; right: 22px; bottom: max(36px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.vz-h { font-size: calc(27px * var(--fsl, 1)); font-weight: 500; line-height: 1.4; }
+.vz-s { font-size: calc(15px * var(--fs, 1)); line-height: 1.7; }
+.vz-small { font-size: calc(13px * var(--fs, 1)); line-height: 1.6; }
+.vz-mid { position: absolute; left: 24px; right: 24px; top: 40%; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; font-size: calc(17px * var(--fs, 1)); }
+.vz-e { max-width: 320px; line-height: 1.7; }
+.vz-bar { width: 190px; height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, .25); }
+.vz-bar span { display: block; width: 0; height: 100%; border-radius: 4px; background: #ffd9a0; }
+.vz-ctl { position: absolute; left: 12px; right: 12px; bottom: max(34px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.vz-sheet-bg { position: absolute; inset: 0; background: rgba(5, 9, 16, .45); display: flex; align-items: flex-end; justify-content: center; }
+.vz-sheet { width: 100%; max-width: 480px; max-height: 78vh; max-height: 78dvh; overflow-y: auto; box-sizing: border-box; padding: 24px 20px 28px; border-radius: 24px 24px 0 0; background: var(--page); color: var(--ink); display: flex; flex-direction: column; gap: 12px; }
+.vz-sheet .btn { flex: none; }
+.vz-sheet .remind-sub { margin: 0; }
+.vz-sheet-t { font-size: calc(20px * var(--fsl, 1)); font-weight: 500; }
+.vz-music { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vz-vol { display: flex; align-items: center; gap: 14px; min-height: 44px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
+.vz-vol span { flex: none; }
+.vz-vol input { flex: 1; min-width: 0; height: 28px; margin: 0; }
+
 /* ---------- 影片：收藏 YouTube 影片，在網站裡播 ---------- */
 /* 有背景圖的主題，在內容欄後面墊一層主題的底色，字才清楚（和抽牌一樣） */
 .video-page { z-index: 4; }

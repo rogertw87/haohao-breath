@@ -3,7 +3,7 @@
 // 2. 背景聲音和朗誦的錄音存在另一個地方（hh-sound），在「離線使用」裡下載，或有網路時播過一次就自動留著；換新版也不會被清掉
 // 3. 網頁本身先試網路（拿到新版），網路太慢或沒網路就用存著的
 // 改了不帶版本號的檔案（圖片、提示音、說明頁）時，把 VER 加一，手機才會換成新的
-const VER = 'v36';
+const VER = 'v37';
 const APP = 'hh-app-' + VER, SND = 'hh-sound', FONT = 'hh-font';
 const CORE = [
   './', 'index.html', 'help.html', 'privacy.html', 'thanks.html', 'manifest.webmanifest', 'favicon.ico',
@@ -46,6 +46,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     if (u.pathname.endsWith('/sw.js')) return;
     if (isSound(u)) e.respondWith(sound(r));
+    else if (/\/assets\/visualize\/[^/]+\.bin$/.test(u.pathname)) e.respondWith(big(e, r, u));
     else if (r.mode === 'navigate') e.respondWith(page(r, u));
     else e.respondWith(asset(r, u));
   } else if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') e.respondWith(font(r, u));
@@ -82,6 +83,18 @@ async function asset(r, u) {
     const any = await c.match(r.url, { ignoreSearch: true });
     return any || Response.error();
   }
+}
+
+// 觀想的大檔案：看過一次就和背景聲音存在一起，換新版網站也不用重新下載；一邊傳給網頁顯示進度，一邊存
+async function big(e, r, u) {
+  const c = await caches.open(SND), hit = await c.match(r.url);
+  if (hit) return hit;
+  const res = await fetch(r.url);
+  if (res.ok && res.status === 200) {
+    const copy = res.clone();
+    e.waitUntil(c.put(r.url, copy).then(async () => { for (const k of await c.keys()) { const o = new URL(k.url); if (o.pathname === u.pathname && o.search !== u.search) await c.delete(k); } }).catch(() => {}));
+  }
+  return res;
 }
 
 // 背景聲音：存著的就從手機裡播；沒存的，有網路時先整個下載、存好再播（只用一次流量，下次不用再下載）

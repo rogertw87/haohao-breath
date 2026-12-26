@@ -42,7 +42,7 @@ const ICONS = {
 };
 // 鯨豚式呼吸：波浪球＋兩圈漣漪，和練習畫面的聲波紋同一個語彙
 // 朗誦：梵文的「嗡」（ॐ），用 GNU FreeFont 的 FreeSans Bold 字形，實心（其他練習的圖示是細線）
-const ICON_SVGS = { recite: '<path d="M21.08 3.5 23.63 6.05 21.08 8.6 18.53 6.05ZM20.99 8.99Q22.17 8.99 23.16 8.31Q24.15 7.63 24.15 6.14H26.97Q26.97 8.63 25.19 10.04Q23.42 11.45 21.02 11.45Q18.59 11.45 16.82 10.01Q15.04 8.57 15.01 6.14H17.77Q17.77 7.6 18.84 8.29Q19.9 8.99 20.99 8.99ZM10.52 9.84Q12.59 9.84 13.97 11.34Q15.35 12.84 15.35 15.03Q15.35 17 14.29 18.21Q14.68 18.4 15.03 18.56Q15.38 18.73 15.5 18.79Q15.62 18.85 15.8 18.9Q15.98 18.94 16.23 18.94Q16.8 18.94 17.7 18.18Q18.59 17.43 19.43 16.53Q20.26 15.64 21.45 14.88Q22.63 14.12 23.66 14.12Q26 14.12 27.39 16.03Q28.79 17.94 28.79 20.88Q28.79 23.77 27.42 25.72Q26.06 27.68 23.75 27.68Q21.63 27.68 20.02 25.68L21.54 23.31Q22.36 24.53 23.75 24.53Q24.39 24.53 24.92 23.66Q25.45 22.8 25.45 21.52Q25.45 17.3 23.6 17.3Q23.36 17.3 22.78 17.99Q22.2 18.67 21.49 19.52Q20.78 20.37 19.52 21.17Q18.26 21.98 16.83 22.16Q16.96 22.61 16.96 23.16Q16.96 24.68 16.47 25.77Q15.98 26.86 15.15 27.42Q14.32 27.98 13.45 28.24Q12.59 28.5 11.65 28.5Q10.22 28.5 8.82 27.68Q7.43 26.86 6.46 25.69Q5.49 24.53 4.73 23.27Q3.97 22.01 3.59 21.11Q3.21 20.22 3.21 19.94L5.46 18.79Q5.97 19.7 6.26 20.16Q6.55 20.61 7.34 21.76Q8.13 22.92 8.73 23.55Q9.34 24.19 10.17 24.75Q11.01 25.31 11.74 25.31Q13.59 25.31 13.59 23.28Q13.59 21.83 12.71 21.23Q11.83 20.64 10.22 20.64Q9.58 20.64 9.07 21.01L7.28 17.52H8.28Q9.52 17.52 10.75 16.77Q11.98 16.03 11.98 15Q11.98 13 10.46 13Q9.31 13 8.31 13.75Q7.31 14.51 6.82 15.48L4.49 13.79Q4.79 13.21 5.17 12.68Q5.55 12.15 6.28 11.43Q7 10.72 8.11 10.28Q9.22 9.84 10.52 9.84Z" style="stroke:none;fill:currentColor"></path>', res: '<path d="M20.8 16.0L21.0 16.4L21.2 16.8L21.1 17.2L20.8 17.6L20.4 17.8L20.0 18.1L19.7 18.3L19.5 18.6L19.4 18.9L19.4 19.4L19.3 19.9L19.1 20.2L18.7 20.5L18.3 20.5L17.8 20.4L17.4 20.3L17.0 20.3L16.7 20.3L16.4 20.5L16.0 20.8L15.6 21.0L15.2 21.2L14.8 21.1L14.4 20.8L14.2 20.4L13.9 20.0L13.7 19.7L13.4 19.5L13.1 19.4L12.6 19.4L12.1 19.3L11.8 19.1L11.5 18.7L11.5 18.3L11.6 17.8L11.7 17.4L11.7 17.0L11.7 16.7L11.5 16.4L11.2 16.0L11.0 15.6L10.8 15.2L10.9 14.8L11.2 14.4L11.6 14.2L12.0 13.9L12.3 13.7L12.5 13.4L12.6 13.1L12.6 12.6L12.7 12.1L12.9 11.8L13.3 11.5L13.7 11.5L14.2 11.6L14.6 11.7L15.0 11.7L15.3 11.7L15.6 11.5L16.0 11.2L16.4 11.0L16.8 10.8L17.2 10.9L17.6 11.2L17.8 11.6L18.1 12.0L18.3 12.3L18.6 12.5L18.9 12.6L19.4 12.6L19.9 12.7L20.2 12.9L20.5 13.3L20.5 13.7L20.4 14.2L20.3 14.6L20.3 15.0L20.3 15.3L20.5 15.6L20.8 16.0Z" stroke="none" fill="currentColor"></path><path d="M25.9 16.0L26.0 16.8L26.0 17.6L25.8 18.3L25.4 19.1L24.9 19.7L24.5 20.3L24.1 21.0L23.7 21.6L23.4 22.3L23.0 23.0L22.5 23.7L22.0 24.2L21.2 24.6L20.5 24.8L19.7 24.9L18.9 25.1L18.2 25.2L17.5 25.4L16.8 25.7L16.0 25.9L15.2 26.0L14.4 26.0L13.7 25.8L12.9 25.4L12.3 24.9L11.7 24.5L11.0 24.1L10.4 23.7L9.7 23.4L9.0 23.0L8.3 22.5L7.8 22.0L7.4 21.2L7.2 20.5L7.1 19.7L6.9 18.9L6.8 18.2L6.6 17.5L6.3 16.8L6.1 16.0L6.0 15.2L6.0 14.4L6.2 13.7L6.6 12.9L7.1 12.3L7.5 11.7L7.9 11.0L8.3 10.4L8.6 9.7L9.0 9.0L9.5 8.3L10.0 7.8L10.8 7.4L11.5 7.2L12.3 7.1L13.1 6.9L13.8 6.8L14.5 6.6L15.2 6.3L16.0 6.1L16.8 6.0L17.6 6.0L18.3 6.2L19.1 6.6L19.7 7.1L20.3 7.5L21.0 7.9L21.6 8.3L22.3 8.6L23.0 9.0L23.7 9.5L24.2 10.0L24.6 10.8L24.8 11.5L24.9 12.3L25.1 13.1L25.2 13.8L25.4 14.5L25.7 15.2L25.9 16.0Z" fill="none" stroke-width="1.9" stroke-linejoin="round" opacity=".55"></path><path d="M30.4 16.0L30.4 17.1L30.3 18.3L29.9 19.3L29.5 20.4L28.9 21.4L28.4 22.3L27.9 23.3L27.4 24.3L26.8 25.2L26.2 26.2L25.4 27.0L24.5 27.7L23.5 28.2L22.4 28.6L21.4 28.9L20.3 29.3L19.3 29.6L18.2 29.9L17.1 30.2L16.0 30.4L14.9 30.4L13.7 30.3L12.7 29.9L11.6 29.5L10.6 28.9L9.7 28.4L8.7 27.9L7.7 27.4L6.8 26.8L5.8 26.2L5.0 25.4L4.3 24.5L3.8 23.5L3.4 22.4L3.1 21.4L2.7 20.3L2.4 19.3L2.1 18.2L1.8 17.1L1.6 16.0L1.6 14.9L1.7 13.7L2.1 12.7L2.5 11.6L3.1 10.6L3.6 9.7L4.1 8.7L4.6 7.7L5.2 6.8L5.8 5.8L6.6 5.0L7.5 4.3L8.5 3.8L9.6 3.4L10.6 3.1L11.7 2.7L12.7 2.4L13.8 2.1L14.9 1.8L16.0 1.6L17.1 1.6L18.3 1.7L19.3 2.1L20.4 2.5L21.4 3.1L22.3 3.6L23.3 4.1L24.3 4.6L25.2 5.2L26.2 5.8L27.0 6.6L27.7 7.5L28.2 8.5L28.6 9.6L28.9 10.6L29.3 11.7L29.6 12.7L29.9 13.8L30.2 14.9L30.4 16.0Z" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="2.4 2" opacity=".42"></path>' };
+const ICON_SVGS = { recite: '<path d="M20.9 4.04 23.07 6.21 20.9 8.38 18.74 6.21ZM20.81 9.08Q22.07 9.08 23.1 8.42Q24.12 7.76 24.15 6.18H26.29Q26.29 8.46 24.66 9.82Q23.04 11.19 20.84 11.19Q18.62 11.19 17 9.8Q15.37 8.41 15.34 6.18H17.42Q17.42 7.03 17.84 7.66Q18.27 8.29 18.88 8.57Q19.5 8.84 19.98 8.96Q20.46 9.08 20.81 9.08ZM10.72 10.31Q12.44 10.31 13.61 11.62Q14.79 12.94 14.79 14.84Q14.79 16.89 13.23 18Q13.88 18.21 14.38 18.44Q14.87 18.68 15.09 18.79Q15.31 18.91 15.59 19Q15.87 19.09 16.22 19.09Q16.98 19.09 17.96 18.36Q18.94 17.62 19.75 16.76Q20.55 15.9 21.56 15.17Q22.57 14.43 23.39 14.43Q25.35 14.43 26.55 16.06Q27.75 17.68 27.75 20.37Q27.75 22.98 26.58 24.66Q25.41 26.34 23.48 26.34Q21.78 26.34 20.55 24.91L21.46 22.83Q22.39 24.24 23.48 24.24Q24.44 24.24 25.07 23.3Q25.7 22.36 25.7 20.99Q25.7 16.6 23.33 16.54Q22.89 16.54 22.37 17.01Q21.84 17.48 21.25 18.15Q20.67 18.82 19.97 19.48Q19.26 20.14 18.22 20.61Q17.19 21.08 16.01 21.08Q16.34 21.9 16.34 22.57Q16.34 23.89 15.93 24.82Q15.52 25.76 14.83 26.24Q14.14 26.73 13.4 26.93Q12.65 27.14 11.8 27.14Q10.63 27.14 9.42 26.39Q8.2 25.64 7.32 24.59Q6.44 23.54 5.71 22.44Q4.98 21.34 4.62 20.61Q4.25 19.88 4.25 19.82L5.92 18.85Q9.58 25.06 11.89 25.06Q13.09 25.06 13.67 24.37Q14.26 23.68 14.26 22.69Q14.26 21.19 13.38 20.37Q12.42 19.56 10.34 19.56L9.61 19.79L8.55 17.71Q9.96 17.71 11.33 16.95Q12.71 16.19 12.71 14.81Q12.71 13.64 12.14 13.04Q11.57 12.44 10.66 12.44Q10.16 12.44 9.69 12.58Q9.23 12.71 8.8 13Q8.38 13.29 8.14 13.48Q7.91 13.67 7.5 14.02L7.12 14.4L5.48 13.23Q5.48 13.12 6.09 12.44Q6.71 11.77 8.01 11.04Q9.31 10.31 10.72 10.31Z" style="stroke:none;fill:currentColor"></path>', res: '<path d="M20.8 16.0L21.0 16.4L21.2 16.8L21.1 17.2L20.8 17.6L20.4 17.8L20.0 18.1L19.7 18.3L19.5 18.6L19.4 18.9L19.4 19.4L19.3 19.9L19.1 20.2L18.7 20.5L18.3 20.5L17.8 20.4L17.4 20.3L17.0 20.3L16.7 20.3L16.4 20.5L16.0 20.8L15.6 21.0L15.2 21.2L14.8 21.1L14.4 20.8L14.2 20.4L13.9 20.0L13.7 19.7L13.4 19.5L13.1 19.4L12.6 19.4L12.1 19.3L11.8 19.1L11.5 18.7L11.5 18.3L11.6 17.8L11.7 17.4L11.7 17.0L11.7 16.7L11.5 16.4L11.2 16.0L11.0 15.6L10.8 15.2L10.9 14.8L11.2 14.4L11.6 14.2L12.0 13.9L12.3 13.7L12.5 13.4L12.6 13.1L12.6 12.6L12.7 12.1L12.9 11.8L13.3 11.5L13.7 11.5L14.2 11.6L14.6 11.7L15.0 11.7L15.3 11.7L15.6 11.5L16.0 11.2L16.4 11.0L16.8 10.8L17.2 10.9L17.6 11.2L17.8 11.6L18.1 12.0L18.3 12.3L18.6 12.5L18.9 12.6L19.4 12.6L19.9 12.7L20.2 12.9L20.5 13.3L20.5 13.7L20.4 14.2L20.3 14.6L20.3 15.0L20.3 15.3L20.5 15.6L20.8 16.0Z" stroke="none" fill="currentColor"></path><path d="M25.9 16.0L26.0 16.8L26.0 17.6L25.8 18.3L25.4 19.1L24.9 19.7L24.5 20.3L24.1 21.0L23.7 21.6L23.4 22.3L23.0 23.0L22.5 23.7L22.0 24.2L21.2 24.6L20.5 24.8L19.7 24.9L18.9 25.1L18.2 25.2L17.5 25.4L16.8 25.7L16.0 25.9L15.2 26.0L14.4 26.0L13.7 25.8L12.9 25.4L12.3 24.9L11.7 24.5L11.0 24.1L10.4 23.7L9.7 23.4L9.0 23.0L8.3 22.5L7.8 22.0L7.4 21.2L7.2 20.5L7.1 19.7L6.9 18.9L6.8 18.2L6.6 17.5L6.3 16.8L6.1 16.0L6.0 15.2L6.0 14.4L6.2 13.7L6.6 12.9L7.1 12.3L7.5 11.7L7.9 11.0L8.3 10.4L8.6 9.7L9.0 9.0L9.5 8.3L10.0 7.8L10.8 7.4L11.5 7.2L12.3 7.1L13.1 6.9L13.8 6.8L14.5 6.6L15.2 6.3L16.0 6.1L16.8 6.0L17.6 6.0L18.3 6.2L19.1 6.6L19.7 7.1L20.3 7.5L21.0 7.9L21.6 8.3L22.3 8.6L23.0 9.0L23.7 9.5L24.2 10.0L24.6 10.8L24.8 11.5L24.9 12.3L25.1 13.1L25.2 13.8L25.4 14.5L25.7 15.2L25.9 16.0Z" fill="none" stroke-width="1.9" stroke-linejoin="round" opacity=".55"></path><path d="M30.4 16.0L30.4 17.1L30.3 18.3L29.9 19.3L29.5 20.4L28.9 21.4L28.4 22.3L27.9 23.3L27.4 24.3L26.8 25.2L26.2 26.2L25.4 27.0L24.5 27.7L23.5 28.2L22.4 28.6L21.4 28.9L20.3 29.3L19.3 29.6L18.2 29.9L17.1 30.2L16.0 30.4L14.9 30.4L13.7 30.3L12.7 29.9L11.6 29.5L10.6 28.9L9.7 28.4L8.7 27.9L7.7 27.4L6.8 26.8L5.8 26.2L5.0 25.4L4.3 24.5L3.8 23.5L3.4 22.4L3.1 21.4L2.7 20.3L2.4 19.3L2.1 18.2L1.8 17.1L1.6 16.0L1.6 14.9L1.7 13.7L2.1 12.7L2.5 11.6L3.1 10.6L3.6 9.7L4.1 8.7L4.6 7.7L5.2 6.8L5.8 5.8L6.6 5.0L7.5 4.3L8.5 3.8L9.6 3.4L10.6 3.1L11.7 2.7L12.7 2.4L13.8 2.1L14.9 1.8L16.0 1.6L17.1 1.6L18.3 1.7L19.3 2.1L20.4 2.5L21.4 3.1L22.3 3.6L23.3 4.1L24.3 4.6L25.2 5.2L26.2 5.8L27.0 6.6L27.7 7.5L28.2 8.5L28.6 9.6L28.9 10.6L29.3 11.7L29.6 12.7L29.9 13.8L30.2 14.9L30.4 16.0Z" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="2.4 2" opacity=".42"></path>' };
 
 const MUSIC = [['none', '無'], ['handpan', '手碟'], ['drums', '非洲鼓'], ['rain', '雨聲'], ['evening', '傍晚'], ['chant', '藥師真言'], ['campfire', '營火'], ['rainforest', '雷雨'], ['cat', '貓咪呼嚕'], ['shurangama', '楞嚴咒心'], ['dabei', '大悲咒'], ['singing', '歌聲'], ['bowl', '水晶缽'], ['andrew', '百字明咒'], ['piano', '鋼琴'], ['singbowl', '頌缽'], ['windchime', '風鈴'], ['suikin', '水琴窟'], ['waterdrop', '水滴'], ['cavedrip', '山洞滴水'], ['welldrip', '深井滴水'], ['hydrodrip', '水下滴水']];
 // 每首可以列多個檔案，例如 ['audio/rain.m4a', 'audio/rain.mp3']：先播第一個，載入失敗就換下一個
@@ -70,7 +70,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [] });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [], vzM: 'none' });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -86,8 +86,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, vzM } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, vzM })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -764,6 +764,8 @@ function addMine(f) {
   idb('readwrite', st => st.put({ blob: f, name: f.name }, id)).then(() => {
     myUrls[id] = URL.createObjectURL(f);
     mine.push({ id, name: stripExt(f.name) });
+    // 在「觀想」上傳的，就選為觀想的背景音樂
+    if (!screens.vizFull.hidden) { vzSetM('mine:' + id); return; }
     // 在冰人呼吸設定頁上傳的，就選為冰人呼吸的背景音樂；其他練習（包括重生呼吸）共用一般的背景音樂
     if (cur != null && EX[cur].id === 'wimhof') { whSet('music', 'mine:' + id); return; }
     // 在聆聽設定頁上傳的，直接加進選的聲音（最多 3 種）
@@ -981,7 +983,7 @@ function stopCue() {
 }
 
 // ---------- 畫面 ----------
-const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage'), recipe: $('recipePage'), set: $('setPage') };
+const screens = { badges: $('badges'), setup: $('setup'), run: $('run'), done: $('done'), whSetup: $('whSetup'), whRun: $('whRun'), whHold: $('whHold'), whDone: $('whDone'), rbSetup: $('rbSetup'), rbRun: $('rbRun'), rbDone: $('rbDone'), lsSetup: $('lsSetup'), lsRun: $('lsRun'), lsDone: $('lsDone'), bpSetup: $('bpSetup'), bpRun: $('bpRun'), bpDone: $('bpDone'), rcSetup: $('rcSetup'), rcRun: $('rcRun'), rcDone: $('rcDone'), remind: $('remindPage'), draw: $('drawPage'), video: $('videoPage'), reader: $('readerPage'), recipe: $('recipePage'), set: $('setPage'), viz: $('vizPage'), vizFull: $('vizFull') };
 function show(mode) {
   for (const k in screens) screens[k].hidden = k !== mode;
   // 離開朗讀、抽牌：正在唸的停掉（rdUi、rdOne 在下面「朗讀」那一段；一開始還沒有東西在唸）
@@ -1020,6 +1022,11 @@ function renderHome() {
     } else row.addEventListener('click', () => openEx(i));
     list.appendChild(row);
   });
+  // 「觀想」：全螢幕的動畫，可以選背景音樂（不算練習）
+  const zr = document.createElement('button');
+  zr.className = 'row row-viz'; zr.dataset.action = 'vz-open';
+  zr.innerHTML = '<span class="row-main"><span class="row-icon">' + VIZ_ICON + '</span><span class="row-name">觀想</span></span>';
+  list.appendChild(zr);
   // 「影片」：收藏 YouTube 影片，在網站裡播（不算練習）
   const vr = document.createElement('button');
   vr.className = 'row row-video'; vr.dataset.action = 'vd-open';
@@ -3574,6 +3581,90 @@ function drawAction(a, b) {
     }
   }
 }
+// ---------- 觀想：全螢幕的動畫（第一支「從家園飄向太陽系」），可以選背景音樂。不算練習、不記錄 ----------
+// 播放程式在 assets/visualize/home-to-solar.js（three.js 加動畫），圖在 home-to-solar.bin，按「開始」才下載；改了檔案，下面的 VZ_VER 要加一
+// state.vzM：背景音樂，和 state.music 一樣的代號，只放在這台裝置。動畫自己沒有聲音
+// scr：'cover' 開始前、'load' 準備中、'play' 播放、'end' 看完、'error' 播不出來。pz 暫停中、ui 按鈕看得到、mu 選音樂的視窗打開
+const VIZ_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13.5c3 4.7 6.8 6.8 11 6.8s8-2.1 11-6.8M16 20.3V25M9.5 18.6 7.3 22.5M22.5 18.6 24.7 22.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+const VZ_VER = 2, VZ_URL = 'assets/visualize/home-to-solar';
+const vz = { scr: 'cover', pz: false, ui: false, mu: false, pct: 0, run: null, p: null, t: 0, fs: false };
+const vzM = () => { const k = state.vzM || 'none'; return lsKnown(k) ? k : 'none'; };
+const vzName = k => (k === 'none' ? '無' : lsName(k));
+function vzRender() {
+  const s = vz.scr, el = screens.vizFull;
+  el.dataset.scr = s;
+  $('vzCover').hidden = s !== 'cover'; $('vzLoad').hidden = s !== 'load'; $('vzErr').hidden = s !== 'error'; $('vzPlay').hidden = s !== 'play'; $('vzEnd').hidden = s !== 'end';
+  $('vzTop').hidden = s === 'end' || (s === 'play' && !vz.ui); $('vzLeave').textContent = s === 'play' ? '← 離開' : '← 返回';
+  $('vzCtl').hidden = !vz.ui; $('vzPause').hidden = vz.pz; $('vzGo').hidden = !vz.pz;
+  $('vzTap').setAttribute('aria-label', vz.ui ? '收起按鈕' : '顯示按鈕');
+  $('vzMuName').textContent = vzName(vzM());
+  $('vzSheet').hidden = !vz.mu;
+}
+function vzPct(n) { vz.pct = n; $('vzPctT').textContent = '準備中 ' + n + '%'; $('vzPctB').style.width = n + '%'; }
+function vzSheetRender() { musicGrid($('vzMusic'), vzM(), vzSetM); $('vzVolRow').hidden = vzM() === 'none'; $('vzVol').value = state.vol; }
+function vzGo(scr) { Object.assign(vz, { scr, pz: false, ui: false }); if (scr === 'end' || scr === 'error') vz.mu = false; vzRender(); }
+// 播放程式只載入一次
+let vzLibP = null;
+function vzLib() {
+  if (window.HaoSolar) return Promise.resolve();
+  return vzLibP || (vzLibP = new Promise((ok, no) => { const e = document.createElement('script'); e.src = VZ_URL + '.js?v=' + VZ_VER; e.onload = () => (window.HaoSolar ? ok() : no(new Error('沒有載入'))); e.onerror = no; document.head.appendChild(e); }).catch(e => { vzLibP = null; throw e; }));
+}
+function vzStart() {
+  vzKill(); stopPreview(); duck = 1;
+  const run = vz.run = {}, me = () => vz.run === run && !screens.vizFull.hidden, m = vzM();
+  if (m !== 'none') playMusic(m);   // 手機規定要在按下去的當下開始播
+  try {
+    const d = document.documentElement;
+    if (!document.fullscreenElement && d.requestFullscreen) { const q = d.requestFullscreen({ navigationUI: 'hide' }); if (q && q.then) q.then(() => { vz.fs = true; if (!me()) vzExitFs(); }, () => {}); }
+  } catch (e) {}
+  vz.mu = false; vzPct(0); vzGo('load');
+  vzLib().then(() => {
+    if (!me()) return;
+    const c = document.createElement('canvas'); $('vzHost').replaceChildren(c);
+    const p = vz.p = window.HaoSolar({ canvas: c, pack: VZ_URL + '.bin?v=' + VZ_VER,
+      onProgress: x => { const n = Math.round(x * 100); if (me() && n !== vz.pct) vzPct(n); },
+      onState: x => {
+        if (!me()) return;
+        clearTimeout(vz.t);
+        if (x === 'play') { musicGo(); vzGo('play'); }
+        else if (x === 'pause') { musicHold(); vz.pz = true; vz.ui = true; vzRender(); }
+        else if (x === 'end') vzGo('end');
+        else if (x === 'error') vzFail();
+      } });
+    return p.ready.then(() => {
+      if (!me()) return;
+      if (document.hidden) { vzGo('play'); musicHold(); vz.pz = true; vz.ui = true; vzRender(); } else p.play();
+    });
+  }).catch(e => { if (me()) { console.error(e); vzFail(); } });
+}
+function vzFail() { vzKill(); vzGo('error'); }
+// 停掉動畫和音樂，把顯示卡的記憶體還回去（畫布拿掉，下次用新的一張）
+function vzKill() { clearTimeout(vz.t); vz.run = null; if (vz.p) { try { vz.p.dispose(); } catch (e) {} vz.p = null; } $('vzHost').replaceChildren(); stopMusic(); }
+function vzExitFs() { if (!vz.fs) return; vz.fs = false; try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
+// 按鈕過 3 秒自己收起來（暫停中不收）
+function vzWake() { clearTimeout(vz.t); vz.t = setTimeout(() => { if (!vz.pz) { vz.ui = false; vzRender(); } }, 3000); }
+function vzSetM(k) {
+  const was = vzM();
+  state.vzM = k; save(); vzRender(); vzSheetRender();
+  if (!vz.run || was === k) return;
+  if (k === 'none') stopMusic(); else { playMusic(k); if (vz.pz) musicHold(); }
+}
+function vzAction(a) {
+  if (a === 'open') { setMenu(false); show('viz'); screens.viz.scrollTop = 0; }
+  else if (a === 'close') show(null);
+  else if (a === 'pick') { vz.mu = false; show('vizFull'); vzGo('cover'); }
+  else if (a === 'back') { vzKill(); vzExitFs(); vz.mu = false; show('viz'); syncResume(); }
+  else if (a === 'start') vzStart();
+  else if (a === 'tap') { if (vz.ui && !vz.pz) { clearTimeout(vz.t); vz.ui = false; } else { vz.ui = true; vzWake(); } vzRender(); }
+  else if (a === 'pause') { if (vz.p) vz.p.pause(); }
+  else if (a === 'go') { if (vz.p) vz.p.play(); }
+  else if (a === 'again') { if (vz.p) { musicGo(); vz.p.replay(); } }
+  else if (a === 'music') { clearTimeout(vz.t); vz.mu = true; vzRender(); vzSheetRender(); $('vzSheetBox').scrollTop = 0; }
+  else if (a === 'music-close') { vz.mu = false; vzRender(); vzWake(); }
+}
+$('vzSheet').addEventListener('click', e => { if (e.target === $('vzSheet')) vzAction('music-close'); });
+$('vzVol').addEventListener('input', e => { state.vol = +e.target.value; save(); if (audio && !musicHeld) audio.volume = musicVol(); });
+
 // ---------- 影片：收藏 YouTube 影片，在網站裡播。看影片不算練習、不記錄；不分類、不推薦 ----------
 // state.videos：[{id, y:YouTube 影片代號, n:名字, m:分鐘（還不知道是 0）, c:加入的時間}]，照加入的先後，跟著雲端同步（一支一項 videos.代號）
 // 播放器用 YouTube 的「隱私加強模式」（youtube-nocookie.com）。只有打開「影片」、看到小圖、加入或播放的時候才連到 YouTube（隱私權政策有寫）
@@ -4212,6 +4303,7 @@ document.addEventListener('click', e => {
   else if (a.startsWith('remind-')) remindAction(a.slice(7), b);
   else if (a.startsWith('draw-')) drawAction(a.slice(5), b);
   else if (a.startsWith('vd-')) vdAction(a.slice(3), b);
+  else if (a.startsWith('vz-')) vzAction(a.slice(3));
   else if (a.startsWith('rd-')) rdAction(a.slice(3), b);
   else if (a.startsWith('rp-')) rpAction(a.slice(3), b);
   else if (a.startsWith('deck-')) deckAction(a.slice(5), b);
@@ -5439,10 +5531,10 @@ function fxLay(host, c) {
   const all = sel => [...host.querySelectorAll(sel)].map(R).filter(Boolean);
   return { home: host.classList.contains('home'), vis: all('[data-fxvis]')[0] || null, clear: all('[data-fxclear]') };
 }
-// 要畫在哪個畫面：目前打開的練習畫面，沒有的話就是首頁（冰人呼吸的閉氣畫面不畫）
+// 要畫在哪個畫面：目前打開的練習畫面，沒有的話就是首頁（冰人呼吸的閉氣畫面、觀想的全螢幕動畫不畫）
 function fxHost() {
   const open = Object.values(screens).find(s => !s.hidden);
-  return open ? (open.classList.contains('wh-hold') ? null : open) : document.querySelector('.home');
+  return open ? (open.classList.contains('wh-hold') || open.classList.contains('vz-full') ? null : open) : document.querySelector('.home');
 }
 function drawFx(now) {
   fx.raf = requestAnimationFrame(drawFx);
@@ -5782,12 +5874,12 @@ function refreshSynced() {
 }
 function syncNow() {
   if (!syncOn || !sync || !tokenOk()) { paintSync(); return Promise.resolve(); }
-  if (syncBusy || practicing() || ls) { syncAgain = true; return Promise.resolve(); }   // 練習中不動資料，練完再同步
+  if (syncBusy || practicing() || ls || vz.run) { syncAgain = true; return Promise.resolve(); }   // 練習中不動資料，練完再同步
   syncBusy = true; syncErr = ''; paintSync();
   const t0 = Date.now();
   let id = null;
   return findFile().then(fid => { id = fid; return readRemote(fid); }).then(remote => {
-    if (practicing() || ls) throw { code: 'later' };
+    if (practicing() || ls || vz.run) throw { code: 'later' };
     if (remote && remote.app !== 'haohao-breath') remote = null;
     const sy = state.sy, me = sy.dev, others = {};
     Object.keys((remote && remote.dev) || {}).forEach(k => { if (k !== me) others[k] = remote.dev[k]; });
@@ -5820,7 +5912,7 @@ function syncNow() {
   }).then(() => {
     syncBusy = false;
     paintSync();
-    if (syncAgain && !practicing() && !ls) { syncAgain = false; syncNow(); }
+    if (syncAgain && !practicing() && !ls && !vz.run) { syncAgain = false; syncNow(); }
   });
 }
 function syncResume() { if (syncAgain && !syncBusy) { syncAgain = false; syncNow(); } }
