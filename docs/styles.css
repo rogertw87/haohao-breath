@@ -1846,9 +1846,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 /* ---------- 朗讀：貼上文字，用手機內建的語音一句一句唸 ---------- */
 /* 外框、清單、表單和「影片」共用樣式（.vd-inner、.vd-scr、.vd-item…） */
 .reader-page { z-index: 4; }
-.row-reader .row-icon svg, .row-recipe .row-icon svg, .row-badges .row-icon svg, .row-set .row-icon svg { width: 30px; height: 30px; }
-.row-reader .row-icon path, .row-recipe .row-icon path, .rp-th path, .row-badges .row-icon path, .row-set .row-icon path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.row-reader .row-icon svg, .row-relisten .row-icon svg, .row-recipe .row-icon svg, .row-badges .row-icon svg, .row-set .row-icon svg { width: 30px; height: 30px; }
+.row-reader .row-icon path, .row-relisten .row-icon path, .row-recipe .row-icon path, .rp-th path, .row-badges .row-icon path, .row-set .row-icon path { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="chakra"] .row-reader, :root[data-theme="chakra7"] .row-reader, :root[data-theme="gold"] .row-reader, :root[data-theme="senko"] .row-reader { padding-right: 78px; }
+:root[data-theme="chakra"] .row-relisten, :root[data-theme="chakra7"] .row-relisten, :root[data-theme="gold"] .row-relisten, :root[data-theme="senko"] .row-relisten,
 :root[data-theme="chakra"] .row-recipe, :root[data-theme="chakra7"] .row-recipe, :root[data-theme="gold"] .row-recipe, :root[data-theme="senko"] .row-recipe,
 :root[data-theme="chakra"] .row-badges, :root[data-theme="chakra7"] .row-badges, :root[data-theme="gold"] .row-badges, :root[data-theme="senko"] .row-badges,
 :root[data-theme="chakra"] .row-set, :root[data-theme="chakra7"] .row-set, :root[data-theme="gold"] .row-set, :root[data-theme="senko"] .row-set { padding-right: 78px; }
@@ -2086,3 +2087,27 @@ button.rp-ph { cursor: pointer; }
   #vdPlay .btn { grid-column: 2; grid-row: 4; }
 }
 }
+
+/* ---------- 共修重聽：七屆的重聽打勾表 ---------- */
+/* 外框和「影片」共用樣式（.vd-inner、.vd-scr、.vd-bar） */
+.relisten-page { z-index: 4; }
+.relisten-page .back { padding: 8px 4px; }
+.rl-body { display: flex; flex-direction: column; gap: 14px; }
+.rl-list { border-top: 1px solid var(--line); }
+.rl-year { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 18px 6px; box-sizing: border-box; border: none; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rl-yt { display: flex; gap: 12px; font-size: calc(23px * var(--fsl, 1)); font-weight: 300; line-height: 1.45; }
+.rl-yn { flex: 1; min-width: 0; }
+.rl-prog { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.rl-prog .vd-bar { display: block; height: 4px; }
+.rl-n { font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
+.rl-day { display: flex; align-items: center; gap: 3px; padding: 10px 0 10px 6px; border-bottom: 1px solid var(--line); }
+.rl-day.next { background: var(--chip); }
+.rl-dn { flex: none; width: calc(60px * var(--fs, 1)); font-size: calc(15px * var(--fs, 1)); white-space: nowrap; }
+.rl-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.rl-chip { min-width: 42px; min-height: 44px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); text-align: center; text-shadow: none; cursor: pointer; }
+.rl-chip.s { font-size: calc(14px * var(--fs, 1)); }
+.rl-chip.on { background: var(--ink); color: var(--screen); border-color: var(--ink); }
+.rl-star { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: none; background: none; cursor: pointer; }
+.rl-star svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
+.rl-star.on svg { fill: var(--accent); stroke: var(--accent); }
+.rl-year:focus-visible, .rl-chip:focus-visible, .rl-star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
