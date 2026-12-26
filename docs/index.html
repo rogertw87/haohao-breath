@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=107">
+<link rel="stylesheet" href="styles.css?v=108">
 </head>
 <body>
 <main class="home">
@@ -322,7 +322,7 @@
   </div>
 </section>
 
-<!-- 影片：收藏 YouTube 影片，點一下就在網站裡播。看影片不算練習、不記錄（首頁「觀想」和「抽牌」中間那一列進來） -->
+<!-- 影片：收藏 YouTube 影片，點一下就在網站裡播。看影片不算練習、不記錄（首頁「觀想」下面那一列進來） -->
 <section class="screen video-page" id="videoPage" hidden>
   <div class="vd-inner">
     <div class="vd-scr" id="vdList">
@@ -410,6 +410,18 @@
 </section>
 
 
+
+<!-- 共修重聽：七屆全球共修的重聽打勾表。不算練習、沒有勳章（首頁「影片」下面那一列進來） -->
+<section class="screen relisten-page" id="relistenPage" hidden>
+  <div class="vd-inner">
+    <div class="vd-scr">
+      <button class="back" data-action="rl-back">← 返回</button>
+      <h2 class="ex-name remind-title" id="rlTitle">共修重聽</h2>
+      <div class="rl-body" id="rlBody"></div>
+      <p class="vd-terms">完整課程請到<a href="https://store.totality-of-life.com/" target="_blank" rel="noopener">全部生命官方平台</a>收聽。這是個人製作的非官方工具，與共修主辦單位無關。</p>
+    </div>
+  </div>
+</section>
 
 <!-- 食譜：食譜卡（材料、步驟分開，點一下劃掉），可以放照片。不算練習、不記錄（首頁「朗讀」下面那一列進來） -->
 <section class="screen recipe-page" id="recipePage" hidden>
@@ -1184,6 +1196,6 @@
   </div>
 </section>
 
-<script src="app.js?v=134"></script>
+<script src="app.js?v=135"></script>
 </body>
 </html>
