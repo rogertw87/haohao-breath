@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=109">
+<link rel="stylesheet" href="styles.css?v=110">
 </head>
 <body>
 <main class="home">
@@ -1086,10 +1086,16 @@
       <p class="hint ls-note" id="lsMixNote"></p>
     </div>
     <div class="ls-col" id="lsSeqBox" hidden>
+      <!-- 存起來的清單 -->
+      <span class="section-title music-title">我的清單</span>
+      <p class="hint ls-note lq-s-none" id="lqSNone">還沒有存過清單。先排好下面的播放順序，就可以存起來。</p>
+      <div class="panel lq-saved" id="lqSaved" hidden></div>
       <div class="section-head"><span class="section-title">播放順序</span><span class="ls-sel-note" id="lqTotal"></span></div>
       <div class="panel lq-list" id="lqList" hidden></div>
       <button class="lq-add" id="lqAdd" data-action="ls-add">＋ 加一段</button>
       <p class="hint ls-note" id="lqNote"></p>
+      <button class="lq-s-btn" id="lqSNew" data-action="ls-list-add" hidden>把這份清單存起來</button>
+      <div class="lq-s-btns" id="lqSDirty" hidden><button class="lq-s-btn" id="lqSUpd" data-action="ls-list-upd"></button><button class="lq-s-btn" data-action="ls-list-add">另存一份</button></div>
     </div>
     <div class="mine ls-mine" id="lsMineBox" hidden>
       <span class="mine-title">我的錄音</span>
@@ -1117,6 +1123,17 @@
 
     <div class="start-bar">
       <button class="btn btn-primary" id="lsStartBtn" data-action="ls-start">開始聆聽</button>
+    </div>
+  </div>
+  <!-- 我的清單：取名字、改名字、刪除、換一份之前先問 -->
+  <div class="lq-sheet-bg" id="lqOvBg" hidden>
+    <div class="lq-sheet-dim" data-action="ls-list-close"></div>
+    <div class="lq-sheet" role="dialog" aria-modal="true" aria-labelledby="lqOvTitle">
+      <div class="lq-sheet-bar"></div>
+      <div class="lq-sheet-head"><span class="lq-sheet-title lq-ov-title" id="lqOvTitle"></span><button class="lq-sheet-x" data-action="ls-list-close">取消</button></div>
+      <label class="lq-ov-field" id="lqOvField"><span>清單的名字</span><input id="lqOvIn" type="text" maxlength="20" autocomplete="off" placeholder="例如：睡前"></label>
+      <p class="lq-ov-note" id="lqOvNote" role="status"></p>
+      <div class="lq-ov-btns"><button class="btn btn-secondary" id="lqOv2" data-action="ls-list-2"></button><button class="btn btn-primary" id="lqOv1" data-action="ls-list-ok"></button></div>
     </div>
   </div>
   <!-- 接著播：加一段／改一段的視窗（從下面滑上來） -->
@@ -1156,6 +1173,12 @@
     <div class="stage ls-stage">
       <div class="ls-orb" data-fxvis><div class="ls-glow"></div><svg viewBox="0 0 32 32"><path d="M6.5 19v-3.5a9.5 9.5 0 0 1 19 0V19M6.5 19h3.5v7H8a1.5 1.5 0 0 1-1.5-1.5V19ZM25.5 19H22v7h2a1.5 1.5 0 0 0 1.5-1.5V19Z"></path></svg></div>
       <div class="ls-text"><span class="lq-idx" id="lqIdx" hidden></span><span class="ls-names" id="lsNames"></span><span class="ls-status" id="lsStatus"></span></div>
+    </div>
+    <!-- 接著播：這一首播到哪裡，拖動就跳過去 -->
+    <div class="panel lq-seek" id="lqSeek" hidden>
+      <div class="lq-seek-top"><span class="lq-seek-pos" id="lqSkPos"></span><span class="lq-seek-tip" id="lqSkTip"></span><span class="lq-seek-dur" id="lqSkDur"></span></div>
+      <input type="range" id="lqSkIn" min="0" max="1" step="1" value="0" aria-label="播到哪裡">
+      <div class="lq-seek-row"><button data-action="ls-back15" aria-label="往回 15 秒">− 15 秒</button><span id="lqSkPass"></span><button data-action="ls-fwd15" aria-label="往後 15 秒">＋ 15 秒</button></div>
     </div>
     <!-- 接著播：分段的進度條、接下來是哪一段 -->
     <div id="lqRunBox" hidden>
@@ -1197,6 +1220,6 @@
   </div>
 </section>
 
-<script src="app.js?v=136"></script>
+<script src="app.js?v=137"></script>
 </body>
 </html>
