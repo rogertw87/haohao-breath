@@ -664,6 +664,15 @@
   </div>
 </div>
 
+<!-- 寫到一半按了手機的「返回」（從螢幕邊邊滑）：先問一下 -->
+<div class="sheet-bg" id="leaveAsk" hidden>
+  <div class="sheet install" role="alertdialog" aria-modal="true" aria-labelledby="leaveAskT">
+    <div class="install-head"><div><span class="install-name" id="leaveAskT">還沒有儲存</span><span class="install-sub">現在離開，剛剛寫的就不會留下來。</span></div></div>
+    <button class="install-go" id="leaveStay">繼續寫</button>
+    <button class="install-ok" id="leaveGo">不儲存，離開</button>
+  </div>
+</div>
+
 <!-- 雲端同步 -->
 <div class="sheet-bg" id="syncSheet" data-action="sync-close" hidden>
   <div class="sheet install" role="dialog" aria-modal="true" aria-labelledby="syncHead">
@@ -1226,6 +1235,6 @@
   </div>
 </section>
 
-<script src="app.js?v=138"></script>
+<script src="app.js?v=139"></script>
 </body>
 </html>
