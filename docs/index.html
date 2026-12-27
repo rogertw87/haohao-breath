@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=110">
+<link rel="stylesheet" href="styles.css?v=111">
 </head>
 <body>
 <main class="home">
@@ -419,6 +419,12 @@
       <h2 class="ex-name remind-title" id="rlTitle">共修重聽</h2>
       <div class="remind-field" id="rlFind" hidden><input id="rlQ" type="search" aria-label="找題目" placeholder="找題目，七屆一起找" autocomplete="off" enterkeyhint="search"></div>
       <div class="rl-body" id="rlBody"></div>
+      <div class="rl-body" id="rlPad" hidden>
+        <div class="rl-pad-h"><span class="rl-n" id="rlPadAt"></span><span id="rlPadT"></span></div>
+        <div class="remind-field"><textarea id="rlText" aria-label="心得" placeholder="聽完想記下來的話" maxlength="2000"></textarea></div>
+        <p class="rl-say">寫了就會自動存起來。把字清空，這則心得就會拿掉。</p>
+        <button class="rl-done" data-action="rl-back">寫好了</button>
+      </div>
       <p class="vd-terms">題目出自全部生命官方課程頁。完整課程請到<a href="https://store.totality-of-life.com/" target="_blank" rel="noopener">全部生命官方平台</a>收聽。這是個人製作的非官方工具，與共修主辦單位無關。</p>
     </div>
   </div>
@@ -1220,6 +1226,6 @@
   </div>
 </section>
 
-<script src="app.js?v=137"></script>
+<script src="app.js?v=138"></script>
 </body>
 </html>
