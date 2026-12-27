@@ -70,7 +70,7 @@ const fmtS = v => (Number.isInteger(v) ? v : v.toFixed(1)) + ' 秒';
 const $ = id => document.getElementById(id);
 
 // ---------- 狀態（設定會存在 localStorage） ----------
-const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lqS: [], lqSId: '', lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [], relisten: {}, vzM: 'none' });
+const DEFAULTS = () => ({ theme: 'light', custom: {}, minutes: 3, music: 'none', vol: 0.5, wh: {}, whAck: false, whHist: [], log: null, nMode: '3', rMode: '4', bdg: null, cueSet: 'bell', bellyCue: 'beat', bellyNoEnd: false, bellySlow: false, bellyFrom: 12, bellyRamp: 3, sy: null, fMode: '4780', rbAck: false, rbSnd: 'breath', lsSel: ['rain'], lsVol: {}, lsMin: 30, lsFade: 1, lsDim: true, lsMode: 'mix', lsSeq: [], lqS: [], lqSId: '', lsXf: 'x', bnOpen: false, bnMin: 10, bnAck: false, bnSkin: '', rcWhat: '3', rcDbN: 7, fsz: 0, remind: [], remindMode: 'all', remindOff: false, remindPick: {}, decks: [], draw: {}, remindHide: null, videos: [], reads: [], rdS: {}, recipes: [], relisten: {}, relistenS: {}, relistenN: {}, vzM: 'none' });
 const state = Object.assign(
   DEFAULTS(),
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })()
@@ -86,8 +86,8 @@ let g = null, gPause0 = null, gPh = null;   // 一般練習的時間表、暫停
 
 function save() {
   syncMark();   // 雲端同步：記下改了什麼（見下方「雲端同步」）
-  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lqS, lqSId, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, vzM } = state;
-  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lqS, lqSId, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, vzM })); } catch (e) {}
+  const { custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lqS, lqSId, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, relistenS, relistenN, vzM } = state;
+  try { localStorage.setItem(KEY, JSON.stringify({ custom, minutes, music, vol, theme, wh, whAck, whHist, log, nMode, rMode, bdg, cueSet, bellyCue, bellyNoEnd, bellySlow, bellyFrom, bellyRamp, sy, fMode, rbAck, rbSnd, lsSel, lsVol, lsMin, lsFade, lsDim, lsMode, lsSeq, lqS, lqSId, lsXf, bnOpen, bnMin, bnAck, bnSkin, rcWhat, rcDbN, litHide, todayHide, litCer, fsz, remind, remindMode, remindOff, remindPick, draw, remindHide, decks, videos, reads, rdS, recipes, relisten, relistenS, relistenN, vzM })); } catch (e) {}
 }
 
 // ---------- 今日紀錄（存在這台裝置，登入雲端同步時會和其他裝置合併；日期換了就重新計算） ----------
@@ -4451,7 +4451,9 @@ function rpAction(a, b) {
 $('rpQ').addEventListener('input', () => { rpUi.q = $('rpQ').value; rpRender(); });
 // ---------- 共修重聽：七屆全球共修的重聽打勾表。不算練習次數、沒有勳章 ----------
 // 個人製作的非官方工具。題目出自全部生命官方課程頁，團隊已同意列在這裡；頁面下面的出處和「非官方工具」說明要留著
-// state.relisten：{ '2026-12': 'emn*' }，鍵是「屆-第幾天」，值是聽完的段落代號，有 * 是想再聽；跟著雲端同步（一天一項 relisten.2026-12）
+// state.relisten：{ '2026-12': 'emn*' }，鍵是「屆-第幾天」，值是聽完的段落代號，跟著雲端同步（一天一項 relisten.2026-12）
+// state.relistenS：{ '2026-12': 'em' }，每一段各自的想再聽。relisten 裡的 * 是以前一整天的想再聽：看成那一天每一段都標了，那一天的星星有改才換成新的寫法（還沒更新的裝置也看得到原本標的）
+// state.relistenN：{ '2026-12e': '心得' }，一段一則、一則一項同步
 // RL_P：一天的樣子，每一段是代號＋名稱（m 早、n 午、e 晚，其他是下午、問答、補充…，和共修重聽網站的代號一樣）
 // RL_Y：[屆, 主題, 每一天是 RL_P 的第幾種（字元碼減 48）]
 const RL_P = [
@@ -4471,10 +4473,13 @@ const RL_Y = [
   ['2020', '唯識的每日靜心', 'LMLMLLNOLMLLMOLLMPQLMLMMLRLMLMLLMMQSL'],
 ].map(([id, t, e]) => ({ id, t, d: [...e].map(c => RL_P[c.charCodeAt(0) - 48]) }));
 const RELISTEN_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 10.8A11.3 11.3 0 1 0 27.3 16M26.6 5v5.9h-5.9M11.6 14v4M16 11.4v9.2M20.4 14v4"></path></svg>';
+const RL_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.2L16 4.8a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.7 18.5ZM14 6.8l3.2 3.2"></path></svg>';
+const RL_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"></path></svg>', RL_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg>';
+const RL_NMAX = 2000;   // 一則心得最多幾個字
 const RL_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"></path></svg>';
 // 題目：assets/relisten/titles.json，{ 屆: { '第幾天＋段落代號': 題目 } }，_s 是找題目用的「繁簡」字對；改了內容要把 RL_TV 加一（sw.js 的 CORE 也要改）
 const RL_TV = 1;
-var rlUi = { y: null, hide: false, only: false, top: 0, q: '', open: {}, all: false };
+var rlUi = { y: null, hide: false, only: false, notes: false, note: null, top: 0, q: '', open: {}, all: false };
 var rlT = null, rlM = {}, rlIx = null, rlLd = false, rlBad = false;
 const rlObj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const rlOf = (y, d) => { const v = rlObj(state.relisten)[y + '-' + d]; return typeof v === 'string' ? v : ''; };
@@ -4488,6 +4493,28 @@ function rlClean(o) {
     if (v) out[k] = v;
   });
   return out;
+}
+function rlCleanS(o) { const c = rlClean(o); Object.keys(c).forEach(k => { c[k] = c[k].replace('*', ''); if (!c[k]) delete c[k]; }); return c; }
+function rlCleanN(o) {
+  const out = {};
+  Object.keys(rlObj(o)).forEach(k => { const v = o[k]; if (typeof v === 'string' && v.trim() && rlClean({ [k.slice(0, -1)]: k.slice(-1) })[k.slice(0, -1)] && !k.endsWith('*')) out[k] = v.slice(0, RL_NMAX); });
+  return out;
+}
+// 這一天標了想再聽的段落代號
+function rlStars(y, d) { const a = RL_Y.find(x => x.id === y).d[d - 1].map(x => x[0]), v = rlObj(state.relistenS)[y + '-' + d]; return rlOf(y, d).includes('*') ? a.join('') : a.filter(c => typeof v === 'string' && v.includes(c)).join(''); }
+function rlNote(y, d, c) { const v = rlObj(state.relistenN)[y + '-' + d + c]; return typeof v === 'string' ? v : ''; }
+function rlMore(y) { let s = 0, n = 0; y.d.forEach((a, i) => { s += rlStars(y.id, i + 1).length; a.forEach(x => { if (rlNote(y.id, i + 1, x[0])) n++; }); }); return { s, n }; }
+function rlStarFlip(y, d, c) {
+  const S = { ...rlObj(state.relistenS) }, k = y + '-' + d, was = rlStars(y, d), v = was.includes(c) ? was.replace(c, '') : [...was, c].sort().join('');
+  if (v) S[k] = v; else delete S[k];
+  if (rlOf(y, d).includes('*')) { const o = { ...rlObj(state.relisten) }, h = o[k].replace('*', ''); if (h) o[k] = h; else delete o[k]; state.relisten = o; }
+  state.relistenS = S; save(); rlRender();
+}
+// 心得：寫了就存；清空就是拿掉
+function rlWrite(t) {
+  const N = { ...rlObj(state.relistenN) }, [y, d, c] = rlUi.note, k = y + '-' + d + c;
+  if (t.trim()) N[k] = t.slice(0, RL_NMAX); else delete N[k];
+  state.relistenN = N; save();
 }
 function rlCount(y) { let n = 0, t = 0; y.d.forEach((a, i) => { const v = rlOf(y.id, i + 1); a.forEach(x => { t++; if (v.includes(x[0])) n++; }); }); return [n, t]; }
 // 接著要聽的那一天：第一個還有段落沒聽的；都聽完了是 0
@@ -4533,68 +4560,101 @@ function rlHits(F, box) {
     H.forEach(r => {
       const b = rlBtn('rl-hit', 'year', { y: y.id, d: r.d }), t = rpEl('span', 'rl-ht');
       [...r.t.matchAll(/[^]/g)].forEach(({ 0: ch, index: i }) => { const hit = r.on.has(i), l = t.lastChild; if (l && (l.nodeName === 'MARK') === hit) l.textContent += ch; else t.appendChild(hit ? rpEl('mark', '', ch) : document.createTextNode(ch)); });
-      b.append(t, rpEl('span', 'rl-n', '第 ' + r.d + ' 天・' + r.l + (rlOf(y.id, r.d).includes(r.c) ? '・聽完了' : ''))); g.appendChild(b);
+      b.append(t, rpEl('span', 'rl-n', '第 ' + r.d + ' 天・' + r.l + (rlOf(y.id, r.d).includes(r.c) ? '・聽完了' : '') + (rlStars(y.id, r.d).includes(r.c) ? '・想再聽' : '') + (rlNote(y.id, r.d, r.c) ? '・有心得' : ''))); g.appendChild(b);
     });
     box.appendChild(g);
   });
 }
 function rlBar(y) {
-  const [n, t] = rlCount(y), b = rpEl('span', 'rl-prog'), l = rpEl('span', 'vd-bar'), f = rpEl('span');
-  f.style.width = n / t * 100 + '%'; l.appendChild(f); b.append(rpEl('span', 'rl-n', '聽了 ' + n + ' / ' + t + ' 段'), l); return b;
+  const [n, t] = rlCount(y), m = rlMore(y), b = rpEl('span', 'rl-prog'), l = rpEl('span', 'vd-bar'), f = rpEl('span');
+  f.style.width = n / t * 100 + '%'; l.appendChild(f); b.append(rpEl('span', 'rl-n', '聽了 ' + n + ' / ' + t + ' 段' + (m.s ? '・想再聽 ' + m.s : '') + (m.n ? '・心得 ' + m.n : '')), l); return b;
 }
 function rlBtn(cls, act, data, text) { const b = rpEl('button', cls, text); b.dataset.action = 'rl-' + act; Object.assign(b.dataset, data); return b; }
+// 一屆的畫面：收起來的一天是一排段落（點了打勾），打開的一天每段一行，右邊有想再聽的星星、寫心得的筆
+function rlYear(y, box) {
+  const pills = rpEl('div', 'rp-chips'), L = rpEl('div', 'rl-list'), next = rlNext(y), Q = (rlT && rlT[y.id]) || {}, only = rlUi.only || rlUi.notes, more = rlMore(y);
+  if (!only) pills.appendChild(rlBtn('remind-pill' + (rlUi.all ? ' on' : ''), 'all', {}, rlUi.all ? '全部收起' : '全部打開'));
+  [['hide', '隱藏聽完的'], ['only', '只看想再聽'], ['notes', '只看心得']].forEach(([k, l]) => { const b = rlBtn('remind-pill' + (rlUi[k] ? ' on' : ''), k, {}, l); b.setAttribute('aria-pressed', rlUi[k]); pills.appendChild(b); });
+  y.d.forEach((all, i) => {
+    const d = i + 1, v = rlOf(y.id, d), stars = rlStars(y.id, d), lab = '第 ' + d + ' 天';
+    const a = only ? all.filter(([c]) => (rlUi.only ? stars.includes(c) : rlNote(y.id, d, c))) : all;   // 只看想再聽、只看心得：只留下那幾段
+    if (!a.length || (rlUi.hide && a.every(([c]) => v.includes(c)))) return;
+    const op = only || rlUi.all !== !!rlUi.open[d], r = rpEl('div', 'rl-day' + (d === next ? ' next' : '')), top = rpEl('div', 'rl-top'), c = rpEl('div', op ? 'rl-ts' : 'rl-chips'); r.dataset.day = d;
+    const n = only ? rpEl('span', 'rl-dn rl-do', lab) : rlBtn('rl-dn ' + (op ? 'rl-do' : 'rl-dl'), 'day', { d }, lab);
+    if (!only) { n.setAttribute('aria-expanded', op); n.setAttribute('aria-label', lab); if (op) n.insertAdjacentHTML('beforeend', RL_UP); }
+    if (op && d === next) n.appendChild(rpEl('span', 'rl-n', '接著聽這裡'));
+    a.forEach(([code, name]) => c.appendChild((op ? rlSeg : rlChip)({ y: y.id, d, code, name, lab: lab + ' ' + name, on: v.includes(code), star: stars.includes(code), note: rlNote(y.id, d, code), t: Q[d + code] || '', full: only })));
+    if (op) { top.appendChild(n); r.append(top, c); }
+    else { const m = rlBtn('rl-ic', 'day', { d }); m.innerHTML = RL_DOWN; m.tabIndex = -1; m.setAttribute('aria-label', '打開' + lab + '，寫心得或標想再聽'); top.append(n, c, m); r.appendChild(top); }
+    L.appendChild(r);
+  });
+  if (!L.firstChild) L.appendChild(rpEl('p', 'remind-sub remind-empty', rlUi.only ? (more.s ? '想再聽的都聽完了。' : '還沒有標想再聽的段落。打開一天，點那一段右邊的星星就會標起來。') : rlUi.notes ? (more.n ? '寫過心得的都聽完了。' : '還沒有寫心得。打開一天，點那一段右邊的筆就可以寫。') : '這一屆都聽完了。'));
+  box.append(rlBar(y), pills);
+  if (!more.s && !more.n) box.appendChild(rpEl('p', 'rl-say', '每一段右邊的星星是想再聽，筆是寫心得。'));
+  if (rlBad) box.appendChild(rpEl('p', 'rl-say', '題目現在讀不到，其他照樣能用。有網路時再打開一次就會出現。'));
+  box.appendChild(L);
+}
+function rlChip(x) {
+  const b = rlBtn('rl-chip' + (x.on ? ' on' : '') + (x.name.length > 1 ? ' s' : ''), 'tick', { d: x.d, c: x.code }, x.name);
+  if (x.star) b.insertAdjacentHTML('beforeend', '<span class="rl-tag star">' + RL_STAR + '</span>');
+  if (x.note) b.insertAdjacentHTML('beforeend', '<span class="rl-tag pen">' + RL_PEN + '</span>');
+  b.setAttribute('aria-pressed', x.on); b.setAttribute('aria-label', x.lab + (x.on ? '，聽完了' : '，還沒聽') + (x.star ? '，想再聽' : '') + (x.note ? '，有心得' : ''));
+  return b;
+}
+function rlSeg(x) {
+  const g = rpEl('div', 'rl-seg'), row = rpEl('div', 'rl-row'), k = { d: x.d, c: x.code }, b = rlBtn('rl-tick', 'tick', k), w = rpEl('span', 'rl-tt', x.t);
+  if (x.on) w.appendChild(rpEl('span', 'rl-ok', '聽完了'));
+  b.append(rpEl('span', 'rl-chip' + (x.on ? ' on' : '') + (x.name.length > 1 ? ' s' : ''), x.name), w);
+  b.setAttribute('aria-pressed', x.on); b.setAttribute('aria-label', x.lab + (x.t ? '，' + x.t : '') + (x.on ? '，聽完了' : '，還沒聽'));
+  const s = rlBtn('rl-ic star' + (x.star ? ' on' : ''), 'star', k), p = rlBtn('rl-ic pen' + (x.note ? ' on' : ''), 'note', k);
+  s.innerHTML = RL_STAR; s.setAttribute('aria-pressed', x.star); s.setAttribute('aria-label', x.lab + '想再聽');
+  p.innerHTML = RL_PEN; p.setAttribute('aria-label', x.lab + (x.note ? '改心得' : '寫心得'));
+  row.append(b, s, p); g.appendChild(row);
+  if (x.note) { const n = rlBtn('rl-note', 'note', k); n.appendChild(rpEl('span', x.full ? 'full' : '', x.note)); n.setAttribute('aria-label', x.lab + '的心得，點了可以改'); g.appendChild(n); }
+  return g;
+}
 function rlRender() {
   if (screens.relisten.hidden) return;
   const y = RL_Y.find(x => x.id === rlUi.y), box = $('rlBody'), act = document.activeElement;
   const at = act && box.contains(act) ? { ...act.dataset } : null;   // 重畫以後，鍵盤的位置留在同一顆按鈕
-  $('rlTitle').textContent = y ? y.id + ' ' + y.t : '共修重聽';
+  $('rlTitle').textContent = rlUi.note ? '心得' : y ? y.id + ' ' + y.t : '共修重聽';
+  $('rlFind').hidden = !!y || !rlT; $('rlPad').hidden = !rlUi.note; box.hidden = !!rlUi.note;
+  if (rlUi.note) {   // 正在寫心得：不動打字的格子
+    const [, d, c] = rlUi.note;
+    $('rlPadAt').textContent = y.id + ' ' + y.t + '・第 ' + d + ' 天・' + y.d[d - 1].find(x => x[0] === c)[1];
+    $('rlPadT').textContent = ((rlT && rlT[y.id]) || {})[d + c] || '';
+    return;
+  }
   box.innerHTML = '';
-  $('rlFind').hidden = !!y || !rlT;
   const F = !y && rlT && rlUi.q.trim() ? rlFind(rlUi.q) : null;
   if (F) rlHits(F, box);
   else if (!y) {
     const L = rpEl('div', 'rl-list');
     RL_Y.forEach(x => { const b = rlBtn('rl-year', 'year', { y: x.id }), t = rpEl('span', 'rl-yt'); t.append(rpEl('span', '', x.id), rpEl('span', 'rl-yn', x.t)); b.append(t, rlBar(x)); L.appendChild(b); });
     box.appendChild(L);
-  } else {
-    const pills = rpEl('div', 'rp-chips'), L = rpEl('div', 'rl-list'), next = rlNext(y), Q = rlT && rlT[y.id];
-    if (Q) pills.appendChild(rlBtn('remind-pill' + (rlUi.all ? ' on' : ''), 'all', {}, rlUi.all ? '收起題目' : '打開全部題目'));
-    [['hide', '隱藏聽完的'], ['only', '只看想再聽']].forEach(([k, l]) => { const b = rlBtn('remind-pill' + (rlUi[k] ? ' on' : ''), k, {}, l); b.setAttribute('aria-pressed', rlUi[k]); pills.appendChild(b); });
-    y.d.forEach((a, i) => {
-      const d = i + 1, v = rlOf(y.id, d), star = v.includes('*'), lab = '第 ' + d + ' 天';
-      if ((rlUi.hide && a.every(x => v.includes(x[0]))) || (rlUi.only && !star)) return;
-      const r = rpEl('div', 'rl-day' + (d === next ? ' next' : '')), top = rpEl('div', 'rl-top'), op = !!Q && rlUi.all !== !!rlUi.open[d], c = rpEl('div', op ? 'rl-ts' : 'rl-chips'); r.dataset.day = d;
-      a.forEach(([code, name]) => { const on = v.includes(code), cls = 'rl-chip' + (on ? ' on' : '') + (name.length > 1 ? ' s' : ''), t = op ? Q[d + code] || '' : '', b = rlBtn(op ? 'rl-tick' : cls, 'tick', { d, c: code }, op ? '' : name);
-        if (op) { const w = rpEl('span', 'rl-tt', t); if (on) w.appendChild(rpEl('span', 'rl-ok', '聽完了')); b.append(rpEl('span', cls, name), w); }
-        b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', lab + ' ' + name + (t ? '，' + t : '') + (on ? '，聽完了' : '，還沒聽')); c.appendChild(b);
-      });
-      const s = rlBtn('rl-star' + (star ? ' on' : ''), 'tick', { d, c: '*' }); s.innerHTML = RL_STAR; s.setAttribute('aria-pressed', star); s.setAttribute('aria-label', lab + '想再聽');
-      const n = Q ? rlBtn(op ? 'rl-dn rl-do' : 'rl-dn rl-dl', 'day', { d }, lab) : rpEl('span', 'rl-dn', lab);
-      if (Q) { n.setAttribute('aria-expanded', op); n.setAttribute('aria-label', lab + '的題目'); }
-      if (op && d === next) n.appendChild(rpEl('span', 'rl-n', '接著聽這裡'));
-      if (op) { top.append(n, s); r.append(top, c); } else { top.append(n, c, s); r.appendChild(top); }
-      L.appendChild(r);
-    });
-    if (!L.firstChild) L.appendChild(rpEl('p', 'remind-sub remind-empty', rlUi.only ? '還沒有標想再聽的日子。點每一天右邊的星星就會標起來。' : '這一屆都聽完了。'));
-    box.append(rlBar(y), pills); if (rlBad) box.appendChild(rpEl('p', 'rl-say', '題目現在讀不到，打勾照樣能用。有網路時再打開一次就會出現。')); box.appendChild(L);
-  }
+  } else rlYear(y, box);
   if (at && at.action) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.action === at.action && x.dataset.d === at.d && x.dataset.c === at.c); if (b) b.focus({ preventScroll: true }); }
 }
 function rlAction(a, b) {
   const p = screens.relisten;
-  if (a === 'open') { setMenu(false); rlUi = { y: null, hide: false, only: false, top: 0, q: '', open: {}, all: false }; $('rlQ').value = ''; rlLoad(); show('relisten'); rlRender(); p.scrollTop = 0; }
+  if (a === 'open') { setMenu(false); rlUi = { y: null, hide: false, only: false, notes: false, note: null, top: 0, q: '', open: {}, all: false }; $('rlQ').value = ''; rlLoad(); show('relisten'); rlRender(); p.scrollTop = 0; }
+  else if (a === 'back' && rlUi.note) { rlUi.note = null; rlRender(); p.scrollTop = rlUi.at; }
   else if (a === 'back') { if (!rlUi.y) { show(null); return; } rlUi.y = null; rlRender(); p.scrollTop = rlUi.top; }
   else if (a === 'year') {
     const y = b.dataset.y, d = +b.dataset.d || rlNext(RL_Y.find(x => x.id === y)) || 1;   // 從找到的題目進來是那一天，不然是接著要聽的那一天
-    Object.assign(rlUi, { y, hide: false, only: false, all: false, open: { [d]: 1 }, top: p.scrollTop }); rlRender();
+    Object.assign(rlUi, { y, hide: false, only: false, notes: false, all: false, open: { [d]: 1 }, top: p.scrollTop }); rlRender();
     const n = p.querySelector('.rl-day[data-day="' + d + '"]');
     p.scrollTop = n && n.dataset.day > 1 ? Math.max(0, n.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - p.clientHeight * .3) : 0;
   }
   else if (a === 'day') { const d = b.dataset.d; rlUi.open = { ...rlUi.open, [d]: !rlUi.open[d] }; rlRender(); }
   else if (a === 'all') { rlUi.all = !rlUi.all; rlUi.open = {}; rlRender(); }
-  else if (a === 'hide' || a === 'only') { rlUi[a] = !rlUi[a]; rlRender(); }
+  else if (a === 'hide') { rlUi.hide = !rlUi.hide; rlRender(); }
+  else if (a === 'only' || a === 'notes') { const on = !rlUi[a]; rlUi.only = rlUi.notes = false; rlUi[a] = on; rlRender(); }
+  else if (a === 'star') rlStarFlip(rlUi.y, +b.dataset.d, b.dataset.c);
+  else if (a === 'note') { rlUi.at = p.scrollTop; rlUi.note = [rlUi.y, +b.dataset.d, b.dataset.c]; $('rlText').value = rlNote(...rlUi.note); rlRender(); p.scrollTop = 0; }
   else if (a === 'tick') rlFlip(rlUi.y, +b.dataset.d, b.dataset.c);
 }
+$('rlText').addEventListener('input', () => { if (rlUi.note) rlWrite($('rlText').value); });
 $('rlQ').addEventListener('input', () => { rlUi.q = $('rlQ').value; rlRender(); });
 $('rlQ').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
 
@@ -5996,7 +6056,7 @@ var LS_SYNC = 'haohao-breath-sync';   // 這台裝置的登入狀態 { email, to
 var DRIVE = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 var syncOn = !!GOOGLE_CLIENT_ID;
 // 會同步的設定（音量每台裝置不一樣，不同步）
-var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lqS', 'lqSId', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads', 'recipes', 'relisten'];
+var SET_KEYS = ['custom', 'minutes', 'music', 'theme', 'wh', 'whAck', 'nMode', 'rMode', 'cueSet', 'bellyCue', 'bellyNoEnd', 'bellySlow', 'bellyFrom', 'bellyRamp', 'fMode', 'rbAck', 'rbSnd', 'lsSel', 'lsMin', 'lsFade', 'lsDim', 'lsMode', 'lsSeq', 'lqS', 'lqSId', 'lsXf', 'bnOpen', 'bnMin', 'bnAck', 'bnSkin', 'rcWhat', 'rcDbN', 'remind', 'remindMode', 'remindOff', 'decks', 'videos', 'reads', 'recipes', 'relisten', 'relistenS', 'relistenN'];
 // state.sy（跟著設定一起存）：dev 這台裝置的代號、others 其他裝置的紀錄、stamps 每項設定最後修改的時間、dirty 最後一次有變更的時間
 var sync = null, lastSnap = null, applying = false;
 var syncTimer = 0, syncBusy = false, syncAgain = false, syncErr = '', tokenClient = null, gisP = null;
@@ -6040,14 +6100,15 @@ function setFlat(st) {
     // 存起來的「接著播」清單：一份一項（lqS.代號），和影片一樣
     else if (k === 'lqS') lqSAll(v).forEach(x => { const { id, ...y } = x; put(k + '.' + id, y); });
     // 共修重聽：一天一項（relisten.2026-12），兩台裝置各自打的勾合起來都在；取消的也有時間，不會被另一台加回來
-    else if (k === 'relisten') { const c = rlClean(v); Object.keys(c).forEach(j => put(k + '.' + j, c[j])); }
+    // 每段的想再聽一天一項（relistenS.2026-12），心得一則一項（relistenN.2026-12e）；還沒更新的裝置不認得，會照原樣留在雲端
+    else if (k === 'relisten' || k === 'relistenS' || k === 'relistenN') { const c = (k === 'relisten' ? rlClean : k === 'relistenS' ? rlCleanS : rlCleanN)(v); Object.keys(c).forEach(j => put(k + '.' + j, c[j])); }
     else if (k === 'videos') (Array.isArray(v) ? v : []).forEach(x => { if (x && VD_KEY.test(x.id) && VD_ID.test(x.y)) put(k + '.' + x.id, { y: x.y, n: String(x.n || ''), m: +x.m || 0, c: +x.c || 0 }); });
     else put(k, v);
   });
   return f;
 }
 function applySet(f) {
-  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {}, recipes: {}, relisten: {}, lqS: {} };
+  const o = { custom: {}, wh: {}, remind: {}, remindDeck: {}, decks: {}, videos: {}, reads: {}, recipes: {}, relisten: {}, relistenS: {}, relistenN: {}, lqS: {} };
   Object.keys(f).forEach(k => {
     const i = k.indexOf('.');
     if (i > 0) { const a = k.slice(0, i); if (o[a]) o[a][k.slice(i + 1)] = f[k]; } else o[k] = f[k];
@@ -6061,7 +6122,7 @@ function applySet(f) {
   if (w.music === undefined) delete w.music;
   state.wh = w;
   SET_KEYS.forEach(k => {
-    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || k === 'recipes' || k === 'relisten' || k === 'lqS' || !(k in o)) return;
+    if (k === 'custom' || k === 'wh' || k === 'remind' || k === 'decks' || k === 'videos' || k === 'reads' || k === 'recipes' || k === 'relisten' || k === 'relistenS' || k === 'relistenN' || k === 'lqS' || !(k in o)) return;
     // 聆聽：別台裝置選的聲音，加上這台自己上傳、正在選的錄音（最多 3 種）
     if (k === 'lsSel') { const own = (Array.isArray(state.lsSel) ? state.lsSel : []).filter(x => typeof x === 'string' && x.startsWith('mine:')); state.lsSel = [...(Array.isArray(o[k]) ? o[k] : []), ...own].slice(0, 3); return; }
     state[k] = k === 'music' ? pick(o[k], state.music) : o[k];
@@ -6086,7 +6147,7 @@ function applySet(f) {
   state.recipes = Object.keys(rc).map(id => rpClean(id, rc[id])).filter(Boolean).sort((x, y) => y.c - x.c || (x.id < y.id ? -1 : 1));
   const lq = obj(o.lqS);
   state.lqS = lqSAll(Object.keys(lq).map(id => ({ ...obj(lq[id]), id })));
-  state.relisten = rlClean(o.relisten);
+  state.relisten = rlClean(o.relisten); state.relistenS = rlCleanS(o.relistenS); state.relistenN = rlCleanN(o.relistenN);
   if (state.remindMode !== 'one') state.remindMode = 'all';
   bnMigrate();   // 別台裝置（舊版）選的是白骨主題：一樣改成深色／淺色
 }

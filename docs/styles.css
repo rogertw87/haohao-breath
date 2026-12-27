@@ -2146,22 +2146,38 @@ button.rp-ph { cursor: pointer; }
 .rl-dn { flex: none; width: calc(60px * var(--fs, 1)); font-size: calc(15px * var(--fs, 1)); white-space: nowrap; }
 button.rl-dn { min-height: 44px; padding: 0; border: none; background: none; color: var(--ink); font: inherit; font-size: calc(15px * var(--fs, 1)); text-align: left; cursor: pointer; }
 button.rl-dl { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-button.rl-do { flex: 1; width: auto; display: flex; align-items: center; gap: 10px; font-size: calc(18px * var(--fs, 1)); font-weight: 500; }
+.rl-dn.rl-do { flex: 1; width: auto; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: calc(18px * var(--fs, 1)); font-weight: 500; }
 .rl-do .rl-n { font-weight: 400; }
-.rl-tick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 6px 6px 0; border: none; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rl-seg { padding: 6px 0; }
+.rl-row { display: flex; align-items: center; }
+.rl-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: none; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .rl-tick .rl-chip { flex: none; display: flex; align-items: center; justify-content: center; }
 .rl-tt { flex: 1; min-width: 0; font-size: calc(17px * var(--fs, 1)); line-height: 1.5; overflow-wrap: anywhere; }
-.rl-ok { margin-left: 12px; font-size: calc(13px * var(--fs, 1)); color: var(--muted); white-space: nowrap; }
+.rl-ok { display: block; font-size: calc(13px * var(--fs, 1)); color: var(--muted); white-space: nowrap; }
 .rl-say { margin: 0 4px; font-size: calc(14px * var(--fs, 1)); line-height: 1.7; color: var(--muted); }
 .rl-hy { margin: 0; padding: 10px 4px 8px; font-size: calc(15px * var(--fs, 1)); font-weight: 500; color: var(--ink-2); }
 .rl-hit { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 4px; border: none; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .rl-ht { font-size: calc(17px * var(--fs, 1)); line-height: 1.55; overflow-wrap: anywhere; }
 .rl-ht mark { background: none; color: var(--accent); font-weight: 700; }
 .rl-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
-.rl-chip { min-width: 42px; min-height: 44px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); text-align: center; text-shadow: none; cursor: pointer; }
+.rl-chip { position: relative; min-width: 42px; min-height: 44px; padding: 0 4px; box-sizing: border-box; border: 1px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: calc(16px * var(--fs, 1)); text-align: center; text-shadow: none; cursor: pointer; }
 .rl-chip.s { font-size: calc(14px * var(--fs, 1)); }
 .rl-chip.on { background: var(--ink); color: var(--screen); border-color: var(--ink); }
-.rl-star { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: none; background: none; cursor: pointer; }
-.rl-star svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
-.rl-star.on svg { fill: var(--accent); stroke: var(--accent); }
-:is(.rl-year, .rl-chip, .rl-dn, .rl-tick, .rl-hit):focus-visible, .rl-star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rl-ic { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: none; background: none; cursor: pointer; }
+.rl-ic svg, .rl-do svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rl-do svg { width: 18px; height: 18px; stroke-width: 2; }
+.rl-ic.on svg { stroke: var(--accent); }
+.rl-ic.star.on svg { fill: var(--accent); }
+/* 收起來時，段落角落的小記號：右上是想再聽，右下是有心得 */
+.rl-tag { position: absolute; right: -5px; width: 17px; height: 17px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--screen); }
+.rl-tag.star { top: -6px; }
+.rl-tag.pen { bottom: -6px; }
+.rl-tag svg { width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rl-tag.star svg { fill: var(--accent); }
+.rl-note { display: block; width: calc(100% - 60px); min-height: 44px; margin: 6px 6px 4px 54px; padding: 8px 0 8px 12px; border: none; border-left: 2px solid var(--accent); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rl-note span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font-size: calc(15px * var(--fs, 1)); line-height: 1.7; }
+.rl-note span.full { display: block; }
+.rl-pad-h { display: flex; flex-direction: column; gap: 4px; margin: 0 4px; font-size: calc(18px * var(--fs, 1)); line-height: 1.5; }
+#rlText { min-height: 42vh; padding: 16px; font-size: calc(17px * var(--fs, 1)); line-height: 1.8; resize: vertical; }
+.rl-done { min-height: 52px; border: none; border-radius: 26px; background: var(--ink); color: var(--screen); font: inherit; font-size: calc(17px * var(--fs, 1)); text-shadow: none; cursor: pointer; }
+:is(.rl-year, .rl-chip, .rl-dn, .rl-tick, .rl-hit, .rl-ic, .rl-note, .rl-done):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
