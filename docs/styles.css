@@ -1682,6 +1682,134 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 :root[data-theme="fmist"] .home::before, :root[data-theme="fmist"] .home > .sparks, :root[data-theme="fmist"] .home > .vidbg,
 :root[data-theme="ftree"] .home::before, :root[data-theme="ftree"] .home > .sparks, :root[data-theme="ftree"] .home > .vidbg,
 :root[data-theme="frain"] .home::before, :root[data-theme="frain"] .home > .sparks, :root[data-theme="frain"] .home > .vidbg { max-width: none; }
+:root[data-theme="bsun"] { /* 海底的四個主題都是 Pexels 的免費影片，有直式、橫式兩支。海光：James Cheney，編號 2632737，陽光灑進海裡，來回播放成 13 秒的循環 */
+  --page: #04141a;
+  --screen: #04141a;
+  --ink: #ecf8f8;
+  --ink-2: #c8f0ec;
+  --accent: #9be3dc;
+  --accent-2: #bff3ec;
+  --line-2: #63a5a3;
+  --line: #1f474c;
+  --soft-2: #0b222a;
+  --chip: #112e37;
+  --soft: #04141a;
+  --line-3: #112e37;
+  --muted-2: #aecbcd;
+  --muted: #cfe3e4;
+  --track: #1f7a7a;
+  --guide: #63a5a3;
+  --figure: #112e37;
+  --fade: rgba(4,20,26,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0a1e26;
+  --sel: #9be3dc;
+  --selfg: #04191a;
+  --dot: #f0fbff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(150,225,215,.25), 0 0 18px 5px rgba(150,225,215,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="bjelly"] { /* 水母：dimitris k，編號 28679998，來回播放成 13 秒的循環 */
+  --page: #060f1c;
+  --screen: #060f1c;
+  --ink: #f3f5fa;
+  --ink-2: #ffe2cc;
+  --accent: #ffc9a3;
+  --accent-2: #ffdfc6;
+  --line-2: #a98f86;
+  --line: #2c3c54;
+  --soft-2: #0e1d30;
+  --chip: #15283f;
+  --soft: #060f1c;
+  --line-3: #15283f;
+  --muted-2: #b9c6d6;
+  --muted: #d8e0ea;
+  --track: #8a5636;
+  --guide: #a98f86;
+  --figure: #15283f;
+  --fade: rgba(6,15,28,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #0c1a2b;
+  --sel: #ffc9a3;
+  --selfg: #1d0f05;
+  --dot: #f0fbff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(255,200,160,.25), 0 0 18px 5px rgba(255,200,160,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="bturtle"] { /* 海龜：JUN HO LEE，編號 31577339，放慢，頭尾交疊成 10.5 秒的循環；直式的畫面跟著海龜移動 */
+  --page: #03131c;
+  --screen: #03131c;
+  --ink: #ecf8f6;
+  --ink-2: #cdf3e2;
+  --accent: #a5e8c9;
+  --accent-2: #c8f6df;
+  --line-2: #5fa593;
+  --line: #1c4650;
+  --soft-2: #0a212d;
+  --chip: #102d3b;
+  --soft: #03131c;
+  --line-3: #102d3b;
+  --muted-2: #aecbd0;
+  --muted: #cfe3e6;
+  --track: #23795f;
+  --guide: #5fa593;
+  --figure: #102d3b;
+  --fade: rgba(3,19,28,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #091d28;
+  --sel: #a5e8c9;
+  --selfg: #04190f;
+  --dot: #f0fbff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(165,232,200,.25), 0 0 18px 5px rgba(165,232,200,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="bcave"] { /* 光洞：JUN HO LEE，編號 35569728，光照進海底的洞穴，來回播放成 13 秒的循環 */
+  --page: #030814;
+  --screen: #030814;
+  --ink: #eef5fd;
+  --ink-2: #cde8ff;
+  --accent: #93d4ff;
+  --accent-2: #bde6ff;
+  --line-2: #5b8fb8;
+  --line: #1c3555;
+  --soft-2: #0a1628;
+  --chip: #10203a;
+  --soft: #030814;
+  --line-3: #10203a;
+  --muted-2: #afc3d9;
+  --muted: #d0deec;
+  --track: #1f659c;
+  --guide: #5b8fb8;
+  --figure: #10203a;
+  --fade: rgba(3,8,20,0);
+  --shadow: rgba(0,0,0,.55);
+  --card: #091222;
+  --sel: #93d4ff;
+  --selfg: #04121f;
+  --dot: #f0fbff;
+  --dot-glow: 0 0 0 2px rgba(4,12,20,.85), 0 0 0 7px rgba(130,205,255,.25), 0 0 18px 5px rgba(130,205,255,.4);
+  --sky-pos: center;
+  --img-filter: brightness(1.9);
+}
+:root[data-theme="bsun"] .home::before,
+:root[data-theme="bjelly"] .home::before,
+:root[data-theme="bturtle"] .home::before,
+:root[data-theme="bcave"] .home::before { display: block; background: var(--page) var(--sky, none) center / cover; }
+:root[data-theme="bsun"] body, :root[data-theme="bsun"] .row,
+:root[data-theme="bjelly"] body, :root[data-theme="bjelly"] .row,
+:root[data-theme="bturtle"] body, :root[data-theme="bturtle"] .row,
+:root[data-theme="bcave"] body, :root[data-theme="bcave"] .row { text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); }
+:root[data-theme="bsun"] .home,
+:root[data-theme="bjelly"] .home,
+:root[data-theme="bturtle"] .home,
+:root[data-theme="bcave"] .home { background: none; }
+:root[data-theme="bsun"] .home::before, :root[data-theme="bsun"] .home > .sparks, :root[data-theme="bsun"] .home > .vidbg,
+:root[data-theme="bjelly"] .home::before, :root[data-theme="bjelly"] .home > .sparks, :root[data-theme="bjelly"] .home > .vidbg,
+:root[data-theme="bturtle"] .home::before, :root[data-theme="bturtle"] .home > .sparks, :root[data-theme="bturtle"] .home > .vidbg,
+:root[data-theme="bcave"] .home::before, :root[data-theme="bcave"] .home > .sparks, :root[data-theme="bcave"] .home > .vidbg { max-width: none; }
 /* 聆聽：中間的耳機和光圈換成大拇趾（畫在背景的畫布上）；變暗時放一個淡淡的大拇趾 */
 :root[data-theme^="bone"] .ls-orb { height: 230px; }
 :root[data-theme^="bone"] .ls-orb > * { display: none; }
