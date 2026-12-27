@@ -6489,3 +6489,91 @@ remindBack();
 remindRender();
 loadMine();
 startSync();
+
+// ---------- 手機的「返回」（從螢幕邊邊滑、返回鍵）：回到網站裡的上一層，在首頁才離開網站 ----------
+// 所有畫面都在同一個網址，所以自己留瀏覽紀錄：現在打開幾層，紀錄就有幾筆。按網站裡的按鈕往回走時，多的紀錄也一起收掉。
+// backLayers()：現在打開的每一層要怎麼關，最上面的一層排最後。新增一個畫面或小視窗時要加在這裡
+const BACK_RUN = { run: 'gPauseBtn', whRun: 'whPauseBtn', rbRun: 'rbPauseBtn', bpRun: 'bpPauseBtn', rcRun: 'rcPauseBtn', lsRun: 'lsPauseBtn' };   // 練習中、播放中：先暫停，再返回一次才停止
+const BACK_FORMS = ['rdForm', 'rpForm', 'vdForm', 'remindForm', 'remindBulk', 'deckNew'];   // 要按「儲存」才會留下來的表單
+let backN = 0, backWait = 0, backBusy = false, backForm = null, backWas = '';
+const backHit = q => () => { const b = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (b) b.click(); };
+const backFormVal = id => [...$(id).querySelectorAll('input:not([type=file]),textarea')].map(x => x.value).join('\n') + (id === 'rpForm' && rpUi.f ? rpUi.f.k + rpUi.f.ph.join() : '');
+function backLayers() {
+  const at = Object.keys(screens).find(k => !screens[k].hidden), L = [], up = n => { while (n--) L.push(backHit('#' + screens[at].id + ' .back')); };
+  if (at in BACK_RUN || at === 'whHold') {
+    L.push(closeEx, backHit('#' + screens[at].id + ' [data-action$="stop"]'));
+    if (at === 'whHold') L.push(whHoldPause); else if (!$(BACK_RUN[at]).hidden) L.push(() => { $(BACK_RUN[at]).click(); });
+  }
+  else if (/(Setup|setup|Done|done)$/.test(at)) L.push(closeEx);
+  else if (at === 'vizFull') L.push(() => show(null), () => vzAction('back'));
+  else if (at === 'video') { up(1); if (vdUi.scr !== 'list') L.push(() => vdAction(vdUi.scr === 'form' ? 'back' : 'stop')); }
+  else if (at === 'reader') up(rdUi.scr === 'list' ? 1 : 2);
+  else if (at === 'recipe') { up(rpUi.scr === 'list' ? 1 : rpUi.scr === 'form' && rpUi.f && rpUi.f.from === 'view' ? 3 : 2); if (!$('rpZoom').hidden) L.push(() => rpAction('zoom-off', $('rpZoom'))); }
+  else if (at === 'relisten') up(1 + !!rlUi.y + !!rlUi.note);
+  else if (at === 'draw') up(1 + (deckAll().length > 1 && drawUi.scr === 'deck'));
+  else if (at === 'remind') {
+    const U = remindUi, base = U.from === 'home' ? 0 : U.from === 'shelf' ? 1 : 1 + (deckAll().length > 1);
+    up(base + (U.mode === 'list' || U.mode === 'new' ? 1 : 2));
+  }
+  else if (at) up(1);
+  // 表單寫到一半：先問要不要離開
+  const form = BACK_FORMS.find(id => $(id).getClientRects().length) || null;
+  if (form !== backForm) { backForm = form; backWas = form === 'deckNew' || !form ? '' : backFormVal(form); }
+  if (!form && !$('leaveAsk').hidden) $('leaveAsk').hidden = true;   // 已經藏著就不要再設，不然下面的 MutationObserver 會一直跑
+  if (!$('leaveAsk').hidden) L.push(() => { $('leaveAsk').hidden = true; });
+  else if (form && backFormVal(form) !== backWas) L.push(() => { if (document.activeElement) document.activeElement.blur(); $('leaveAsk').hidden = false; });
+  // 小視窗
+  if (!$('vzSheet').hidden) L.push(() => vzAction('music-close'));
+  if (at === 'lsSetup' && !$('lqSheet').hidden) L.push(() => lsAction('sheet-close'));
+  if (at === 'lsSetup' && !$('lqOvBg').hidden) L.push(() => lsAction('list-close'));
+  for (const k of ['wh', 'rb', 'bp']) if (!$(k + 'Safety').hidden) L.push($(k + 'SafetyClose').hidden ? closeEx : () => { $(k + 'Safety').hidden = true; });
+  if (!$('menuPop').hidden) L.push(() => setMenu(false));
+  for (const k of ['offSheet', 'syncSheet', 'installSheet']) if (!$(k).hidden) L.push(() => { $(k).hidden = true; });
+  if (!$('award').hidden) L.push(() => { awards.shift(); showAward(); });
+  return L;
+}
+// 冰人呼吸閉氣中：記下這一次的閉氣時間，停在「深吸一口氣」之前；按「繼續」從那裡接著練
+function whHoldPause() {
+  if (wh.phase !== 'hold') return;
+  wh.holds.push((performance.now() - wh.t0) / 1000);
+  wh.phase = 'recover';
+  show('whRun'); whPause();
+}
+// 讓瀏覽紀錄的筆數和打開的層數一樣
+function backSync() {
+  if (backBusy || backWait) return;
+  const n = backLayers().length;
+  if (n < backN) {
+    backWait = setTimeout(() => { backWait = 0; backN = (history.state && history.state.hh) || 0; backSync(); }, 1000);   // 正常會收到 popstate；沒收到就照現在的位置重算
+    const d = n - backN; backN = n; history.go(d);
+    return;
+  }
+  const page = ['set', 'viz'].find(k => !screens[k].hidden) || '';
+  try { while (backN < n) { history.pushState({ hh: backN + 1, page }, ''); backN++; } } catch (e) {}
+}
+window.addEventListener('popstate', e => {
+  const n = (e.state && e.state.hh) || 0, mine = !!backWait;
+  clearTimeout(backWait); backWait = 0;
+  if (!(mine && n === backN)) {
+    const back = n < backN; backN = n;
+    if (back) {
+      backBusy = true;
+      try {
+        for (let L = backLayers(); L.length > n;) { L[L.length - 1](); const M = backLayers(); if (M.length >= L.length) break; L = M; }
+      } finally { backBusy = false; }
+    }
+  }
+  backSync();
+});
+$('leaveStay').addEventListener('click', () => { $('leaveAsk').hidden = true; });
+$('leaveGo').addEventListener('click', () => { $('leaveAsk').hidden = true; backHit('#' + backForm + ' .back')(); });
+document.addEventListener('click', backSync);
+document.addEventListener('input', backSync);
+new MutationObserver(backSync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+// 從使用說明、感謝、隱私權返回，而這一頁被手機重新載入：回到原本打開的「設定」或「觀想」
+backN = (history.state && history.state.hh) || 0;
+try {
+  const t = performance.getEntriesByType('navigation')[0], page = history.state && history.state.page;
+  if (t && t.type === 'back_forward' && page) (page === 'set' ? backHit('.row-set') : backHit('.row-viz'))();
+} catch (e) {}
+backSync();

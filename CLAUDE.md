@@ -32,6 +32,7 @@ index.html            只是轉到 docs/
 - 練習一定要用到的新圖片或提示音：加進 `sw.js` 的 `CORE` 清單，沒網路時才練得了。
 - 改了 `assets/visualize/` 裡觀想的播放程式（`.js`）或素材（`.bin`）：把 `app.js` 的 `VZ_VER` 加一。
 - 新增一個要記住的設定：`app.js` 的 `DEFAULTS`、`save()` 裡的兩串名字都要加；要跟著雲端同步的再加進 `SET_KEYS`。
+- 新增一個畫面或小視窗：`app.js` 最後面的 `backLayers()` 要加上它（要按「儲存」的表單再加進 `BACK_FORMS`），手機的「返回」才會回到上一層。
 - 新增一個主題：`index.html` 的主題按鈕（`data-theme-pick`）、`app.js` 的 `THEMES`（深色的再加 `DARK_THEMES`、`LQ_DARK`；有背景圖的加 `SKY`；有動畫的加 `FX_OF` 和 `FXS`）、`styles.css` 加一塊 `:root[data-theme="…"]`。照「櫻花」（淺色）或「螢火蟲」（深色）那一塊的寫法。
 
 ## 畫面的規矩
