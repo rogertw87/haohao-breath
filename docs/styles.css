@@ -203,6 +203,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 }
 .wip-title { font-size: calc(20px * var(--fs, 1)); font-weight: 500; }
 .setup-body { flex: 1; display: flex; flex-direction: column; }
+/* 電腦橫向分左右用的外框：其他畫面看不到它，裡面的東西照原本的順序排 */
+.dk-cards, .dk-cols, .dk-l, .dk-l2, .dk-r, .dk-set { display: contents; }
 .desc { margin: 0 4px 28px; font-size: calc(14px * var(--fs, 1)); color: var(--muted); }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 10px; }
 .section-title { font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: var(--ink-2); }
@@ -2110,11 +2112,12 @@ button.rp-ph { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rd-s { transition: none; } }
 
 /* ---------- 手機橫放 ---------- */
-/* 只在手機橫放（畫面矮）的時候才用：直立的手機、平板、電腦都照舊。
+/* 只在手機橫放（畫面矮）的時候才用：直立的手機、平板都照舊。
+   條件後面多一段 (min-width: 1000px) 的，電腦橫向也用同一套左右排法，尺寸在檔案最後「電腦橫向」再放大。
    練習中：左邊動畫，右邊提示文字、倒數和按鈕，一個畫面放得下、不用捲。
    完成畫面也分左右；首頁變寬、練習兩個一排；抽牌左邊是牌、右邊是按鈕。設定、說明、編輯這副牌照舊一欄往下捲。
    右欄由上到下：第 3 列空白、第 4～6 列文字、第 7 列空白、第 8 列「聲音已暫停」、第 9 列按鈕；左欄的動畫跨第 3～9 列、上下置中 */
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (max-height: 560px), (min-width: 1000px) and (min-height: 561px) {
   :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) > .run-inner {
     max-width: 900px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto auto auto minmax(0, 1fr) auto auto;
@@ -2177,6 +2180,8 @@ button.rp-ph { cursor: pointer; }
   #whHold .wh-breathe-in { grid-column: 2; grid-row: 4; height: 96px; }
   #whHold .wh-hold-stop { grid-column: 2; grid-row: 5; justify-self: center; }
 
+}
+@media (orientation: landscape) and (max-height: 560px) {
   /* 首頁：變寬，練習兩個一排；主題的背景圖、動畫、影片也跟著變寬 */
   .home, .home::before, .home > .sparks, .home > .vidbg { max-width: 960px; }
   .home-inner { padding: 28px 32px 40px; }
@@ -2189,7 +2194,7 @@ button.rp-ph { cursor: pointer; }
 }
 /* 抽牌：左邊是牌，右邊是返回、標題、開關、還有幾張和按鈕（選牌的畫面照舊）。舊的瀏覽器不認得 :has，就照直立的排法 */
 @supports selector(:has(a)) {
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (max-height: 560px), (min-width: 1000px) and (min-height: 561px) {
   .draw-inner:has(> .draw-one:not([hidden])) {
     max-width: 900px; display: grid; grid-template-columns: auto minmax(0, 400px); justify-content: center;
     grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto auto;
@@ -2245,7 +2250,7 @@ button.rp-ph { cursor: pointer; }
 }
 /* 影片：手機橫放時播放的畫面分左右，左邊影片放大，右邊名字、剩幾分鐘和「結束」 */
 @supports selector(:has(a)) {
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (max-height: 560px), (min-width: 1000px) and (min-height: 561px) {
   .vd-inner:has(> #vdPlay:not([hidden])) { max-width: 900px; padding: 16px 32px 18px; }
   #vdPlay { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 32px; row-gap: 10px; }
   #vdPlay .vd-head { grid-column: 2; grid-row: 1; }
@@ -2309,3 +2314,112 @@ button.rl-dl { color: var(--accent); text-decoration: underline; text-underline-
 #rlText { min-height: 42vh; padding: 16px; font-size: calc(17px * var(--fs, 1)); line-height: 1.8; resize: vertical; }
 .rl-done { min-height: 52px; border: none; border-radius: 26px; background: var(--ink); color: var(--screen); font: inherit; font-size: calc(17px * var(--fs, 1)); text-shadow: none; cursor: pointer; }
 :is(.rl-year, .rl-chip, .rl-dn, .rl-tick, .rl-hit, .rl-ic, .rl-note, .rl-done):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 電腦橫向 ---------- */
+/* 桌機、筆電（寬 1000 以上、高 561 以上）：首頁是一頁看完的格子（六個一排），設定頁分左右兩欄，練習中左邊圖形、右邊文字和按鈕。
+   手機（直的、橫的）和直放的平板都不會用到這一段。條件和 app.js 的 DESK_MQ 一樣，要改就一起改。
+   新增畫面時，記得在這裡加上電腦的排法 */
+@media (min-width: 1000px) and (min-height: 561px) {
+  /* 主題的背景鋪滿整個畫面 */
+  .home { max-width: none; }
+  .home::before, .home > .sparks, .home > .vidbg { max-width: none !important; }
+
+  /* 首頁 */
+  .home-inner { max-width: 1280px; min-height: 100vh; margin: 0 auto; padding: 24px 40px 32px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+  .title { margin: 0; font-size: calc(38px * var(--fsl, 1)); text-shadow: 0 0 5px var(--page), 0 0 12px var(--page), 0 0 24px var(--page); }
+  .menu { position: fixed; top: 20px; right: 24px; }
+  .dk-cards { display: flex; gap: 20px; align-items: stretch; justify-content: center; }
+  .dk-cards:not(:has(> :not([hidden]))) { display: none; }
+  .dk-cards > * { flex: 1 1 0; min-width: 0; max-width: 560px; margin: 0; }
+  .dk-cards > .remind { align-self: center; padding: 6px 8px; box-sizing: border-box; border-radius: 16px; background: color-mix(in srgb, var(--page) 72%, transparent); }
+  .list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; border: none; }
+  .list .row { position: relative; justify-content: center; height: clamp(118px, 17.8vh, 176px); padding: 0 8px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb, var(--card) 82%, transparent); transition: border-color .2s; }
+  /* 脈輪、中脈、仙女棒掛在格子外面的空白處，不用再替它們留右邊的位置 */
+  :root[data-theme] .list .row { padding: 0 8px; }
+  :root[data-theme] .dk-cards .remind-hit { padding-right: 8px; }
+  .list .row:hover { border-color: var(--accent); background: var(--card); }
+  .list .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row-main { flex-direction: column; gap: 12px; }
+  .row-tag { position: absolute; top: 8px; right: 8px; }
+  .row-icon { width: 56px; height: 56px; }
+  .row-icon svg { width: 30px; height: 30px; }
+  .row-name { font-size: calc(20px * var(--fsl, 1)); font-weight: 400; white-space: nowrap; }
+
+  /* 設定頁：左右兩欄 */
+  .setup-inner { max-width: 1080px; padding-top: 32px; }
+  .dk-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: start; padding-bottom: 20px; }
+  .dk-l, .dk-l2, .dk-r { display: flex; flex-direction: column; min-width: 0; }
+  .dk-cols:has(> .dk-l2) { grid-template-rows: auto 1fr; }
+  .dk-cols:has(> .dk-l2) > .dk-r { grid-column: 2; grid-row: 1 / span 2; }
+  .dk-l2 { grid-column: 1; }
+  .start-bar { padding: 16px 0 24px; background: var(--screen); box-shadow: 0 0 0 100vmax var(--screen); clip-path: inset(0 -100vmax); }
+  .start-bar .btn { display: block; max-width: 440px; margin: 0 auto; }
+  /* 字的底下墊一層淡淡的底色，亮的影片上也看得清楚 */
+  :root[data-theme] :is(.setup-inner, .badges-inner)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--screen) 58%, transparent); }
+
+  /* 練習中：圖形、文字放大（左右排法在上面「手機橫放」） */
+  :is(#run, #whRun, #rbRun, #lsRun) { --ls: 1.55; }
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) > .run-inner { max-width: 1120px; column-gap: 80px; padding: 40px 48px 56px; }
+  :root[data-theme] :is(#run, #whRun, #rbRun, #rcRun, #lsRun, #done, #whDone, #rbDone, #bpDone, #rcDone, #lsDone) > .run-inner::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--screen) 46%, transparent); }
+  #run .anim { --muted: var(--ink); }
+  #run .phase, #whRun .wh-text, #rbRun .wh-text, #bpRun .wh-text, #rcRun .rc-text { margin-bottom: 28px; }
+  #run .phase-label, #whRun .wh-label, #rbRun .wh-label, #bpRun .wh-label, #rcRun .wh-label { font-size: calc(30px * var(--fsl, 1)); min-height: 44px; }
+  #run .phase-count { font-size: calc(84px * var(--fsl, 1)); line-height: 1.1; min-height: 96px; }
+  #run .bs-rate { margin-bottom: 20px; }
+  #run .bs-chart { margin-bottom: 24px; }
+  #rbRun .rb-dots { margin-bottom: 20px; }
+  .box-frame, .n-frame { border-color: color-mix(in srgb, var(--ink) 45%, var(--line-2)); }
+  :is(#run .run-btns, #whRun .wh-actions, #rbRun .rb-actions, #bpRun .rb-actions, #rcRun .rb-actions, #lsRun) :is(.btn-secondary, .wh-btn:not(.wh-btn-primary)) { border-color: color-mix(in srgb, var(--ink) 25%, var(--line-2)); }
+  #bpRun .bp-cv { width: 100%; right: 0; }
+  #rcRun .bz-text { max-height: calc(100vh - 230px); }
+  #lsRun.lq-mode { --ls: 1; }
+  #lsRun.lq-mode .ls-orb { width: 150px; height: 150px; }
+
+  /* 完成、閉氣 */
+  :is(#done, #whDone, #rbDone, #bpDone, #rcDone, #lsDone, #whHold) > .run-inner { max-width: 1000px; column-gap: 72px; }
+
+  /* 朗讀、食譜、影片、觀想、共修重聽、編輯牌：表單和閱讀窄一點，清單寬一點 */
+  .vd-inner, .remind-inner, .draw-inner { max-width: 800px; padding-top: 32px; }
+  .vd-inner:has(> :is(#vdList, #rdList, #rpList):not([hidden])), .viz-page .vd-inner, .set-page .vd-inner, .badges-inner, .relisten-page .vd-inner:has(.rl-list), .draw-inner:has(> #drawShelf:not([hidden])) { max-width: 1080px; padding-top: 32px; }
+  .vd-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .vd-scr > .btn { width: 100%; max-width: 440px; }
+  .rl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .vz-card { display: grid; grid-template-columns: 1.5fr 1fr; align-items: center; }
+  .deck-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .vd-inner, .remind-inner, .draw-inner { background: none; }
+  :is(.vd-inner, .remind-inner, .draw-inner)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--screen) 74%, transparent); }
+
+  /* 設定、勳章 */
+  .set-page .vd-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 40px; align-items: start; }
+  .set-page .vd-inner > :is(.back, .ex-name) { grid-column: 1 / -1; justify-self: start; }
+  .dk-set { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .set-page .menu-theme-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .btabs { width: 100%; max-width: 440px; box-sizing: border-box; }
+  .bgal-wrap:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center; }
+  .bj:not(.sea) .bj-pic { width: min(100%, 44vh); align-self: center; }
+  .bstamps:not([hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+/* 影片播放、抽牌：左右分開 */
+@supports selector(:has(a)) {
+@media (min-width: 1000px) and (min-height: 561px) {
+  .vd-inner:has(> #vdPlay:not([hidden])) { max-width: 1200px; padding: 32px 40px 40px; }
+  #vdPlay { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 48px; }
+  .draw-inner:has(> .draw-one:not([hidden])) { max-width: 900px; padding: 32px 20px 40px; }
+  .draw-inner:has(> .draw-one:not([hidden])) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) repeat(5, auto) minmax(0, 1fr); }
+  .draw-inner:has(> .draw-one:not([hidden])) > :is(.back, .remind-title) { grid-column: 1 / -1; }
+  .draw-inner:has(> .draw-one:not([hidden])) > .remind-sw { grid-row: 4; }
+  .draw-one > .draw-count { grid-row: 5; }
+  .draw-one > .draw-deck, .draw-one > .draw-none { grid-row: 3 / -1; justify-self: center; }
+}
+}
+/* 電腦的畫面比較矮（例如小筆電、瀏覽器上面有好幾排工具列）：再縮小一點，首頁還是一頁放得下 */
+@media (min-width: 1000px) and (min-height: 561px) and (max-height: 740px) {
+  .home-inner { padding: 14px 40px 18px; gap: 16px; }
+  .title { font-size: calc(32px * var(--fsl, 1)); }
+  .list { gap: 12px; }
+  .list .row { height: clamp(92px, 15.6vh, 118px); }
+  .row-main { gap: 8px; }
+  .row-icon { width: 44px; height: 44px; }
+  :is(#run, #whRun, #rbRun, #bpRun, #rcRun, #lsRun) > .run-inner { padding: 28px 48px; }
+}
