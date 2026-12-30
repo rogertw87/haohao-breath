@@ -2082,7 +2082,9 @@ function bpDraw(st) {
   g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, c.width, c.height); g2.setTransform(d, 0, 0, d, 0, 0);
   // 手機橫放：畫布只佔左半邊（styles.css），腳畫大一點、放在左半邊的正中間。腳的範圍大約是 X−1.53S～X+0.33S、Y～Y+1.65S
   let S = Math.min(160, W * .4, H * .2), X = W / 2, Y = Math.max(84, H * .15);
-  if (landscape()) { S = Math.min(160, (W - 64) / 1.86 * .9, (H - 90) / 1.68); X = W / 2 + .6 * S; Y = (H + 33) / 2 - .81 * S; }
+  // 電腦橫向：畫布是整個畫面，腳放在左欄的正中間
+  if (deskLand()) { const cw = Math.min(W, 1120); S = Math.min(230, (cw / 2 - 64) / 1.86, (H - 150) / 1.68); X = (W - cw) / 2 + cw / 4 + .6 * S; Y = (H + 33) / 2 - .81 * S; }
+  else if (landscape()) { S = Math.min(160, (W - 64) / 1.86 * .9, (H - 90) / 1.68); X = W / 2 + .6 * S; Y = (H + 33) / 2 - .81 * S; }
   const pulse = (reducedMotion() ? .5 : .5 + .5 * Math.sin(t * 2 * Math.PI / 10)) * (1 - st.fade);
   c.style.opacity = (1 - .45 * st.fade).toFixed(3);
   bnToeC(g2, k, X, Y, S, st.ph, pulse, bp.cv.off, bp.cv.cache, 1, veil);
@@ -4931,6 +4933,11 @@ document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('
 // 手機開了「減少動態效果」：營火改用畫好火星的靜態背景；螢火蟲、櫻花只畫一張靜止的。
 // 手機橫放（畫面矮）：和 styles.css 最後「手機橫放」那一段用同一個條件
 const LAND_MQ = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 560px)') : null;
+// 電腦橫向：桌機、筆電的寬畫面（條件和 styles.css 最後「電腦橫向」那一段一樣，要改就一起改）
+const DESK_MQ = window.matchMedia ? window.matchMedia('(min-width: 1000px) and (min-height: 561px)') : null;
+function deskLand() { return !!(DESK_MQ && DESK_MQ.matches); }
+// 電腦橫向：內容右邊空白處的正中間（從左邊算）。掛在旁邊的脈輪、中脈、仙女棒放這裡，不壓到格子
+const deskEdge = (W, home) => W - Math.max(30, (W / 2 - (home ? 600 : 540)) / 2);
 function landscape() { return !!(LAND_MQ && LAND_MQ.matches); }
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', falls: 'fscrim', stream: 'fscrim', sea: 'wscrim', bsun: 'dscrim', bjelly: 'dscrim', bturtle: 'dscrim', bcave: 'cscrim', space: 'wscrim', aurora: 'wscrim', city: 'sscrim', milky: 'wscrim', sun: 'sscrim', fmist: 'gscrim', ftree: 'gscrim', frain: 'wscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
@@ -5025,7 +5032,7 @@ const glowC=(g,x,y,r,col,a,mid)=>{if(a<=.002)return;const gr=g.createRadialGradi
 const chLay=(st,W,H,beam)=>{const l=st.lay||{},v=l.vis;
   if(v){const top=96,bot=H-110,vc=v.y+v.h/2,hh=Math.min(v.h,260),cb=l.clear&&l.clear.length?Math.max(...l.clear.map(r=>r.y+r.h)):vc+hh/2+90,root=Math.min(bot-6,cb+70),crown=top+8,throat=vc-hh*.34;
     return {run:true,x:v.x+v.w/2,top,bot:beam?bot+6:bot,k:1,clear:l.clear,ys:[root,Math.min(root-34,cb+28),vc+hh*.34,vc,throat,(crown+throat)/2,crown]};}
-  const x=W/2+fxColW(W)/2-54,top=132,bot=beam?H+10:H-30,ys=[];for(let i=0;i<7;i++)ys.push(bot-(beam?40:18)+(top+10-(bot-(beam?40:18)))*i/6);
+  const x=deskLand()?deskEdge(W,l.home):W/2+fxColW(W)/2-54,top=132,bot=beam?H+10:H-30,ys=[];for(let i=0;i<7;i++)ys.push(bot-(beam?40:18)+(top+10-(bot-(beam?40:18)))*i/6);
   return {run:false,x,top,bot,k:l.home===false?0:1,ys};};
 const fxClear=(g,rs)=>{(rs||[]).forEach(r=>fxClear1(g,r));};
 const fxClear1=(g,r)=>{if(!r)return;g.save();g.globalCompositeOperation='destination-out';g.translate(r.x+r.w/2,r.y+r.h/2);g.scale(Math.max(r.w/2+60,110)/80,(r.h/2+16)/80);
@@ -5558,7 +5565,7 @@ const chkLay=(st,W,H)=>{const l=st.lay||{},v=l.vis,cl=l.clear||[];
   // 比較寬的呼吸圖形（例如諧振式呼吸的波形）底下有一行「一輪幾秒」的小字，脈輪停在小字上面
   if(v){const x=v.x+v.w/2,top=Math.max(100,v.y-52),bot=v.y+v.h-8-(v.w-v.h>40?30:0),sp=(bot-top)/6,ys=[];for(let i=0;i<7;i++)ys.push(bot-sp*i);
     return {run:true,x,ys,R:Math.max(12,Math.min(19,sp*.37)),k:1,clear:cl};}
-  const x=W/2+fxColW(W)/2-60,y1=H-64,y0=150,ys=[];for(let i=0;i<7;i++)ys.push(y1-(y1-y0)*i/6);
+  const x=deskLand()?deskEdge(W,l.home):W/2+fxColW(W)/2-60,y1=H-64,y0=150,ys=[];for(let i=0;i<7;i++)ys.push(y1-(y1-y0)*i/6);
   return {run:false,x,ys,R:Math.max(14,Math.min(25,(y1-y0)/6*.34)),k:l.home===false?0:1};};
 // 不動的底：星星，畫成一張和畫布一樣大的圖，每一格整張貼上去
 const chkBase=(st,g,W,H,key,paint)=>{const d=Math.min(2,window.devicePixelRatio||1),k2=key+'|'+W+'|'+H+'|'+d;
@@ -5585,6 +5592,7 @@ const oilFill=(g,R,n,x0,y0,x1,y1,col,ang,l0,l1,w0,w1,rim)=>{for(let i=0;i<n;i++)
   g.strokeStyle='rgba(0,0,0,'+rim+')';g.beginPath();g.moveTo(P[3][0],P[3][1]);g.lineTo(P[4][0],P[4][1]);g.lineTo(P[5][0],P[5][1]);g.stroke();}};
 // 畫放在哪裡：首頁畫寬是內容欄的 1.25 倍（放大一點點，只裁掉右邊一小條），靠左下；練習和其他畫面不放大，畫寬剛好等於內容欄、貼著上緣，整幅畫的左右都看得到
 const oilLay=(W,H,L)=>{const [c0,cw]=axCol(W),w=Math.round(cw*(L.home?1.25:1)),h=Math.round(OIL_H*w/OIL_W),x=Math.round(c0);
+  if(!L.home&&deskLand())return {x:Math.round(Math.max(0,(W-1120)/2)+284-w/2),y:Math.max(0,Math.round((H-h)/2)),w,h};   // 電腦橫向：畫放在左欄
   return L.home?{x,y:Math.round(Math.max(H-h,H*.45-.42*h)),w,h}:{x,y:0,w,h};};
 const oilAt=(r,u,v)=>[r.x+u*r.w,r.y+v*r.h];
 // 畫放不滿的地方：用畫裡同一帶的顏色接著刷（上面天空、兩邊樹林、下面地上），畫的邊緣淡淡地融進去；離畫越遠越暗
@@ -5651,6 +5659,7 @@ const oilStill=r=>{const R=oilRand(11),pts=[];for(let i=0;i<60;i++){const f=oilF
 // 字後面墊一點暗：首頁左邊（清單）和上面（標題）；設定頁整片壓暗一些；練習時上面、下面（按鈕）和「吸氣／數字」後面
 const oilScrim=(g,W,H,L)=>{let gr;const sh=(y0,y1,a)=>{gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'rgba(8,8,12,'+a+')');gr.addColorStop(1,'rgba(8,8,12,0)');g.fillStyle=gr;g.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0));},
     blob=(x,y,rx,ry,a)=>{g.save();g.translate(x,y);g.scale(rx/80,ry/80);axBlob(g,0,0,80,'rgba(10,6,4,'+a+')','rgba(10,6,4,0)');g.restore();};
+  if(L.home&&deskLand()){g.fillStyle='rgba(8,8,12,.4)';g.fillRect(0,0,W,H);return;}   // 電腦橫向：格子鋪滿整個畫面，暗影也鋪滿
   if(L.home){const [c0,cw]=axCol(W);gr=g.createLinearGradient(c0,0,c0+cw,0);gr.addColorStop(0,'rgba(8,8,12,.7)');gr.addColorStop(.55,'rgba(8,8,12,.46)');gr.addColorStop(.85,'rgba(8,8,12,.12)');gr.addColorStop(1,'rgba(8,8,12,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);sh(0,130,.5);return;}
   if(!L.vis){g.fillStyle='rgba(8,8,12,.42)';g.fillRect(0,0,W,H);sh(0,160,.4);return;}
   sh(0,100,.55);sh(H,H-190,.5);
@@ -5686,7 +5695,7 @@ const cdPlace=(st,W,H)=>{const L=st.lay||{},colW=Math.min(W,480),F=!L.home&&L.vi
   if(F){const k=.5*CD_RUN*Math.min(1.1,Math.max(.8,Math.min(L.vis.w,L.vis.h)/260))*(F.k||1),px=L.vis.x+L.vis.w/2,py=L.vis.y+L.vis.h/2+(F.dy||0);return {mode:'flame',k,px,py,fd:F.fd||[66,146],x:px-CD_GEO.fx*k,y:py-CD_GEO.fy*k};}
   const mode=L.home?'home':st.run?'side':'dim';
   // 手機橫放：蠟燭照螢幕高度縮放（高 390 時和直立差不多大）、靠右邊，火焰大約在四成高的地方，燭身下面超出畫面；字後面的暗影鋪滿整個寬度，左邊暗、右邊蠟燭那裡不暗
-  if(landscape()){const k=H/780,px=W-Math.max(96,.14*W),py=.42*H+(CD_GEO.by-CD_GEO.fy)*k;return {mode,k,px,py,colW:W,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};}
+  if(landscape()||deskLand()){const k=H/780,px=W-Math.max(96,.14*W),py=.42*H+(CD_GEO.by-CD_GEO.fy)*k;return {mode,k,px,py,colW:W,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};}
   const k=.5*colW/360,px=(W-colW)/2+.8*colW,py=Math.max(.694*H,H-.62*colW);return {mode,k,px,py,colW,x:px-CD_GEO.bx*k,y:py-CD_GEO.by*k};};
 const CD_FX={lay:true,layMs:60,relay:true,init(){},move(){},
   draw(st,g,W,H){const cv=g.canvas;
@@ -5717,9 +5726,9 @@ const FXS = {
     if(!rm&&!(st.cv&&st.cv.isConnected)){st.sp.length=0;st.em.length=0;st.gl.length=0;st.wl.length=0;st.pp.length=0;st.x=null;return;}   // 剛換畫面：等畫布接上再開始
     if(!rm)st.t+=dt;const T=st.t,v=(st.lay||{}).vis,lw=fxColW(W),col=[(W-lw)/2,lw],d=rm?null:this.dot(st);
     if(d){st.x=d[0];st.y=d[1];st.top=null;}
-    else if(v){st.x=(landscape()?v.x+v.w+20:col[0]+col[1]-46)+(rm?0:3*Math.sin(T*.8));st.y=Math.max(104,v.y-4);st.top=64;}   // 沒有圓點的練習：掛在呼吸圖形的右上方（手機橫放時圖形在左欄，掛在圖形右邊、兩欄中間）
-    else if((st.lay||{}).home){st.x=(landscape()?col[0]+col[1]-96:col[0]+col[1]*.8)+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=-4;}   // 首頁：從最上面垂下來，掛在右邊
-    else{st.x=col[0]+col[1]-46+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=88;}   // 其他畫面（白骨觀練習、設定頁）：靠右邊，從標題列下面垂下來，不穿過右上角的時間
+    else if(v){st.x=(deskLand()?v.x+v.w+70:landscape()?v.x+v.w+20:col[0]+col[1]-46)+(rm?0:3*Math.sin(T*.8));st.y=Math.max(104,v.y-4);st.top=64;}   // 沒有圓點的練習：掛在呼吸圖形的右上方（手機橫放時圖形在左欄，掛在圖形右邊、兩欄中間）
+    else if((st.lay||{}).home){st.x=(deskLand()?W-deskEdge(W,1):landscape()?col[0]+col[1]-96:col[0]+col[1]*.8)+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=-4;}   // 首頁：從最上面垂下來，掛在右邊
+    else{st.x=(deskLand()?deskEdge(W):col[0]+col[1]-46)+(rm?0:3*Math.sin(T*.8));st.y=Math.min(H*.37,320);st.top=88;}   // 其他畫面（白骨觀練習、設定頁）：靠右邊，從標題列下面垂下來，不穿過右上角的時間
     if(rm){st.inten=.8;return;}
     const n=this.stage(T);if(Math.abs(n-st.lk.n)>.04)st.lk=skLook(n);   // 越後面的段越旺：前面慢慢來，後面旺得快
     st.inten=(.14+.86*Math.pow(n/30,1.35))*(.92+.08*Math.sin(T*2.3));skStep(st,st.x,st.y,st.inten,dt);},
@@ -5916,6 +5925,7 @@ const FXS = {
    // 營火3：影片在畫布底下，畫布只負責字後面的暗影
  // 海洋：閃光很亮，暗影深一點，練習中整片再壓暗；寬螢幕的首頁鋪滿整個畫面，字在中間，暗影從中間往左右淡掉（手機橫放字排得很開，整片一樣暗）
  wscrim:{lay:true,init(){},move(){},draw(st,g,W,H){const L=st.lay||{};
+  if(L.home&&deskLand()){g.fillStyle='rgba(4,12,20,.3)';g.fillRect(0,0,W,H);return;}
   if(L.home&&landscape()){g.fillStyle='rgba(4,12,20,.36)';g.fillRect(0,0,W,H);return;}
   if(L.home&&W>600){const c=W/2,w=Math.min(W/2,420),gr=g.createLinearGradient(c-w,0,c+w,0);[[0,0],[.25,.3],[.5,.36],[.75,.3],[1,0]].forEach(([p,a])=>gr.addColorStop(p,'rgba(4,12,20,'+a+')'));g.fillStyle=gr;g.fillRect(c-w,0,w*2,H);return;}
   if(L.vis){g.fillStyle='rgba(4,12,20,.34)';g.fillRect(0,0,W,H);}

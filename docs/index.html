@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=112">
+<link rel="stylesheet" href="styles.css?v=113">
 </head>
 <body>
 <main class="home">
@@ -46,6 +46,7 @@
     <h1 class="title">好好呼吸</h1>
     <!-- 提醒自己：抽牌的牌裡自己加的句子（「首頁」那一格開著的牌），每天在這裡看到（還沒有就不出現）；點一下收起來，今天不再出現，明天再出現 -->
     <!-- 首頁的提醒：一直都在（不想看就關掉抽牌畫面上方的開關）。句子超過兩行時，下面多一個「看全文」，點句子也一樣會展開／收合 -->
+    <div class="dk-cards">
     <div class="remind" id="remindHome" hidden><div class="remind-hit" data-action="remind-tap"><span class="remind-in"><span class="remind-lines"></span></span></div><button class="remind-more" id="remindMore" data-action="remind-full" aria-expanded="false" hidden><span id="remindMoreT">看全文</span><i aria-hidden="true">▾</i></button></div>
     <!-- 點亮：銀河（或地藏王菩薩的畫）練到哪裡，提醒今天練了沒；點一下打開勳章 -->
     <button class="lit" id="lit" data-action="lit-close" hidden>
@@ -63,6 +64,7 @@
       </div>
       <div class="today-rows" id="todayRows"></div>
     </button>
+    </div>
     <div class="list" id="list"></div>
   </div>
 </main>
@@ -80,6 +82,7 @@
     <div class="setup-body" id="setupBody">
       <p class="desc" data-bind="desc"></p>
 
+      <div class="dk-cols"><div class="dk-l">
       <div id="nModeBox" hidden>
         <span class="section-title music-title">練習方式</span>
         <div class="n-modes" id="nModes"></div>
@@ -109,6 +112,7 @@
         <p class="len-note" id="lenNote" hidden>沒有時間限制，練到你按「結束」為止。練習時上面會顯示已經練了多久。</p>
       </div>
 
+      </div><div class="dk-r">
       <span class="section-title music-title">背景音樂</span>
       <div class="music-grid" id="music"></div>
       <input type="file" id="mineFile" accept="audio/*" hidden>
@@ -121,6 +125,8 @@
         <span class="section-title cue-title">提示音</span>
         <div class="music-grid" id="cueGrid"></div>
       </div>
+
+      </div></div>
 
       <div class="start-bar">
         <button class="btn btn-primary" data-action="start">開始 · <span id="startLen">3 分鐘</span></button>
@@ -535,6 +541,7 @@
   <div class="vd-inner">
     <button class="back" data-action="set-close">← 返回</button>
     <h2 class="ex-name remind-title">設定</h2>
+    <div class="dk-set">
     <h3 class="set-title">畫面</h3>
     <div class="set-card">
       <button class="menu-item" id="themeItem" aria-expanded="false" aria-controls="themeOpts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.8 1.7-1.6 0-.9-.8-1.3-.8-2.2 0-.9.7-1.5 1.6-1.5h2.3a4.2 4.2 0 0 0 4.2-4.2C21 6.7 17 3 12 3Z"></path><circle class="dot" cx="7.5" cy="11.5" r="1.3"></circle><circle class="dot" cx="10" cy="7.5" r="1.3"></circle><circle class="dot" cx="15" cy="7.5" r="1.3"></circle></svg><span>主題</span><span class="menu-theme-cur" id="themeCur"></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
@@ -579,6 +586,7 @@
         </div>
       </div>
     </div>
+    </div><div class="dk-set">
     <h3 class="set-title">資料和手機</h3>
     <div class="set-card">
       <button class="menu-item" id="offItem" data-action="off-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.8 10.6 12 14.8l4.2-4.2M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"></path></svg><span>離線使用</span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
@@ -588,6 +596,7 @@
     <h3 class="set-title">幫忙</h3>
     <div class="set-card">
       <a class="menu-item" href="help.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01"></path></svg><span>使用說明</span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+    </div>
     </div>
   </div>
 </section>
@@ -697,6 +706,7 @@
     <p class="desc wh-desc">這是 Wim Hof 推廣的呼吸法，由多輪快速深呼吸與閉氣組成。很多人練完覺得精神變好、比較清醒。</p>
     <button class="wh-safety-btn" data-action="wh-safety"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3ZM12 10v4.5M12 17.5h.01"></path></svg><span>安全須知</span></button>
 
+    <div class="dk-cols"><div class="dk-l">
     <span class="section-title music-title">練習流程</span>
     <div class="panel wh-flow">
       <div class="wh-flow-row">
@@ -709,10 +719,12 @@
       <div class="wh-flow-rounds">重複 <span id="whRounds"></span> 輪</div>
     </div>
 
+    </div><div class="dk-r">
     <span class="section-title music-title">背景音樂</span>
     <div class="music-grid" id="whMusic"></div>
     <p class="wh-music-hint">練習時音樂會自動調小，讓呼吸提示音聽得清楚。建議選沒有明顯節拍的音樂。</p>
 
+    </div><div class="dk-l2">
     <div class="wh-settings" id="whSettings">
       <div class="panel rows" id="whRows"></div>
       <div class="wh-group">
@@ -725,6 +737,8 @@
         <p class="wh-note">iPhone 的瀏覽器不支援震動，會改用聲音提示。</p>
       </div>
     </div>
+
+    </div></div>
 
     <div class="start-bar">
       <button class="btn btn-primary" data-action="wh-start">開始</button>
@@ -818,6 +832,7 @@
     <p class="desc wh-desc">用鼻子輕鬆吸氣、爽快吐氣（吐氣有點用力），吸吐之間沒有空檔。先做幾次短呼吸，再做一次大呼吸：吸長一點，再爽快地吐出去。</p>
     <button class="wh-safety-btn" data-action="rb-safety"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3ZM12 10v4.5M12 17.5h.01"></path></svg><span>練習前請先閱讀</span></button>
 
+    <div class="dk-cols"><div class="dk-l">
     <span class="section-title music-title">練習方式</span>
     <div class="n-modes rb-modes" id="rbModes"></div>
     <p class="hint rb-hint" id="rbModeNote"></p>
@@ -836,6 +851,7 @@
     <div class="panel rows rb-rows" id="rbRows"></div>
     <div class="rb-note-row"><span id="rbSpeedNote">設成 0 秒就不做那一種呼吸。</span><button class="rb-reset" id="rbReset" data-action="rb-reset">恢復預設</button></div>
 
+    </div><div class="dk-r">
     <span class="section-title music-title">背景音樂</span>
     <div class="music-grid" id="rbMusic"></div>
     <div class="mine" id="rbMineBox" hidden>
@@ -847,6 +863,8 @@
     <span class="section-title cue-title">提示音</span>
     <div class="music-grid rb-snds" id="rbSnds"></div>
     <p class="hint rb-hint" id="rbSndNote"></p>
+
+    </div></div>
 
     <div class="start-bar">
       <button class="btn btn-primary" data-action="rb-start">開始 · <span data-bind="minutes"></span> 分鐘</button>
@@ -925,6 +943,7 @@
     <p class="desc wh-desc">一種靜坐觀想：把注意力放在左腳的大拇趾，想像皮、肉、筋膜一層層剝除，直到只剩白骨，然後只專注在這裡，其他一概不理。</p>
     <button class="wh-safety-btn" data-action="bp-safety"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3ZM12 10v4.5M12 17.5h.01"></path></svg><span>練習前請先閱讀</span></button>
 
+    <div class="dk-cols"><div class="dk-l">
     <div class="section-head">
       <span class="section-title">總練習長度</span>
       <span class="minutes-val"><span id="bpMinVal"></span> 分鐘</span>
@@ -943,6 +962,7 @@
     <div class="music-grid" id="bpSkinOpts"></div>
     <p class="hint rb-hint" id="bpSkinNote"></p>
 
+    </div><div class="dk-r">
     <span class="section-title music-title">背景音樂</span>
     <div class="music-grid" id="bpMusic"></div>
     <div class="mine" id="bpMineBox" hidden>
@@ -950,6 +970,8 @@
       <div id="bpMineRows"></div>
     </div>
     <p class="hint music-hint" id="bpMusicHint" hidden>練習開始時播放。</p>
+
+    </div></div>
 
     <div class="start-bar">
       <button class="btn btn-primary" data-action="bp-start">開始 · <span id="bpMinBtn"></span> 分鐘</button>
@@ -1022,6 +1044,7 @@
     <h2 class="ex-name">朗誦</h2>
     <p class="desc wh-desc rc-desc" id="rcDesc"></p>
 
+    <div class="dk-cols"><div class="dk-l">
     <span class="section-title music-title">唸什麼</span>
     <div class="music-grid rc-what" id="rcWhatOpts"></div>
 
@@ -1030,6 +1053,7 @@
       <div class="music-grid rc-dbn" id="rcDbNOpts"></div>
     </div>
 
+    </div><div class="dk-r">
     <span class="section-title music-title">這段錄音</span>
     <div class="panel rows">
       <div class="rc-rec"><div class="rc-rec-top"><span class="phase-row-label">長度</span><span class="rc-rec-len" id="rcRecLen"></span></div><div class="rc-rec-note" id="rcRecLenNote"></div></div>
@@ -1038,6 +1062,8 @@
     <p class="hint rb-hint rc-foot" id="rcRecFoot">畫面會跟著錄音裡的聲音走，一起唸就好。</p>
     <p class="hint rc-nomusic" id="rcNoMusic">朗誦的時候不放背景音樂，只聽錄音。</p>
     <p class="rc-err" id="rcErr" role="alert" hidden></p>
+
+    </div></div>
 
     <div class="start-bar">
       <button class="btn btn-primary" data-action="rc-start">開始 · <span id="rcStartT"></span></button>
@@ -1093,6 +1119,7 @@
     <p class="desc ls-desc">不做呼吸練習，單純聽聲音：放鬆、專心，或準備入睡。</p>
 
     <!-- 一起播：最多 3 種聲音同時播；接著播：一段播完接下一段 -->
+    <div class="dk-cols"><div class="dk-l">
     <div class="ls-mode" id="lsMode" role="group" aria-label="播放方式"></div>
 
     <div class="ls-col" id="lsMixBox">
@@ -1121,6 +1148,7 @@
       <div id="lsMineRows"></div>
     </div>
 
+    </div><div class="dk-r">
     <div class="ls-col" id="lqXfBox" hidden>
       <span class="section-title music-title ls-gap">換段的方式</span>
       <div class="music-grid" id="lqXf"></div>
@@ -1139,6 +1167,8 @@
     <span class="section-title music-title">畫面</span>
     <div class="panel rows" id="lsDimBox"></div>
     <p class="hint ls-note" id="lsDimNote"></p>
+
+    </div></div>
 
     <div class="start-bar">
       <button class="btn btn-primary" id="lsStartBtn" data-action="ls-start">開始聆聽</button>
@@ -1239,6 +1269,6 @@
   </div>
 </section>
 
-<script src="app.js?v=140"></script>
+<script src="app.js?v=141"></script>
 </body>
 </html>
