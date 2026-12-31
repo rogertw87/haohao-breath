@@ -4939,6 +4939,17 @@ function deskLand() { return !!(DESK_MQ && DESK_MQ.matches); }
 // 電腦橫向：內容右邊空白處的正中間（從左邊算）。掛在旁邊的脈輪、中脈、仙女棒放這裡，不壓到格子
 const deskEdge = (W, home) => W - Math.max(30, (W / 2 - (home ? 600 : 540)) / 2);
 function landscape() { return !!(LAND_MQ && LAND_MQ.matches); }
+// 電腦橫向：首頁右上角的「⋯」和「好好呼吸」同一條線，點點的右邊停在格子右邊往內 32（按鈕寬高 40，點點右邊本來就有 12 的空白）。手機用 styles.css 原本的位置
+function deskDots() {
+  if (!deskLand()) return;
+  const m = $('menu'), P = m.parentElement.getBoundingClientRect(), T = document.querySelector('.title').getBoundingClientRect(), G = $('list').getBoundingClientRect();
+  if (!T.height || !G.width) return;
+  m.style.setProperty('--dk-top', Math.max(0, Math.round(T.top + T.height / 2 - P.top - 20)) + 'px');
+  m.style.setProperty('--dk-right', Math.round(P.right - G.right + 20) + 'px');
+}
+addEventListener('resize', deskDots);
+if (window.ResizeObserver) { const ro = new ResizeObserver(deskDots); [document.querySelector('.home'), document.querySelector('.title'), document.querySelector('.dk-cards'), $('list')].forEach(e => ro.observe(e)); }
+deskDots();
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 const FX_OF = { fire: 'sparks', oil: 'oil', vfire: 'vscrim', falls: 'fscrim', stream: 'fscrim', sea: 'wscrim', bsun: 'dscrim', bjelly: 'dscrim', bturtle: 'dscrim', bcave: 'cscrim', space: 'wscrim', aurora: 'wscrim', city: 'sscrim', milky: 'wscrim', sun: 'sscrim', fmist: 'gscrim', ftree: 'gscrim', frain: 'wscrim', candle: 'candle', fireflies: 'fireflies', sakura: 'sakura', night: 'meteors', chakra: 'chakra', chakra7: 'chakra7', gold: 'goldbeam', bone1: 'bone1', bone2: 'bone2', bone3: 'bone3', senko: 'senko' };
 const fx = { c: null, raf: 0, last: null, kind: null, st: null, w: 0, h: 0, drawn: null };
